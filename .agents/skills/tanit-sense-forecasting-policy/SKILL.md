@@ -1,0 +1,68 @@
+---
+name: tanit-sense-forecasting-policy
+description: Technical instructions and mathematical procedures for time-series demand forecasting, Syntetos-Boylan demand classification, the two-level Prophet + XGBoost ensemble, and rolling-origin backtesting. Activate when working on ML models, features, or evaluation.
+---
+
+# Tanit-Sense Forecasting Policy Skill
+
+## 1. Description & Purpose
+Defines the machine learning, statistical modeling, and backtesting policies for Tanit-Sense. Enforces strict mathematical rigor, anti-temporal leakage checks, and quantitative evaluation targets.
+
+## 2. Activation Conditions
+Activate this skill whenever:
+- Implementing, tuning, or refactoring forecasting algorithms (Prophet, XGBoost, EWMA, Croston/SBA).
+- Generating feature matrices (lags, rolling statistics, calendar indicators).
+- Running offline rolling-origin backtesting or computing evaluation metrics (WMAPE, Bias, RMSE).
+- Routing store–SKU time series according to demand taxonomy.
+
+## 3. Prerequisites
+- `phase_2_domain_data_forecasting_spec.md` Section 4.
+- Familiarity with Meta Prophet, XGBoost, and the Syntetos-Boylan demand classification framework.
+
+## 4. Instructions & Procedures
+1. **Demand Classification Funnel:**
+   - Compute $ADI$ (cutoff $1.32$) and $CV^2$ (cutoff $0.49$) over a 90-day window.
+   - Smooth ($ADI < 1.32, CV^2 < 0.49$) $\rightarrow$ Prophet + XGBoost.
+   - Intermittent ($ADI \ge 1.32, CV^2 < 0.49$) $\rightarrow$ Croston / SBA.
+   - Erratic ($ADI < 1.32, CV^2 \ge 0.49$) $\rightarrow$ XGBoost with Huber loss.
+   - Lumpy ($ADI \ge 1.32, CV^2 \ge 0.49$) $\rightarrow$ SBA with inflated safety factor or manual review.
+2. **Two-Level Ensemble Formulation:**
+   - Level 1: Meta-Prophet fits macroscopic trend, day-of-week seasonality, and holidays $\rightarrow \hat{y}_{\text{prophet}}(t)$.
+   - Compute residuals: $r(t) = y(t) - \hat{y}_{\text{prophet}}(t)$.
+   - Level 2: XGBoost regresses external signals (weather, payday, trends) onto residuals $\rightarrow \hat{r}(t)$.
+   - Final forecast: $\hat{d}(t) = \max(0, \hat{y}_{\text{prophet}}(t) + \hat{r}(t))$.
+3. **Anti-Leakage Enforcement:**
+   - All lag features must strictly reference $t-k$ where $k \ge 1$. Target sales on day $t$ must never leak into feature columns for day $t$.
+4. **Evaluation Thresholds:**
+   - WMAPE $\le 22\%$ across core catalog.
+   - Forecast Bias within $[-2\%, +2\%]$.
+   - Tolerance Coverage Rate ($< 10\%$ error) $\ge 85\%$.
+
+## 5. Standard Workflow
+1. Ingest clean, de-censored daily demand series $\tilde{d}(t)$.
+2. Classify series via Syntetos-Boylan funnel.
+3. Construct leak-free feature matrix with historical lags and external signals.
+4. Fit baseline models and the two-level ensemble.
+5. Execute rolling-origin cross-validation (e.g., 6 folds, 7-day step).
+6. Log metrics, parameters, and model artifacts to MLflow.
+
+## 6. Constraints & Invariants
+- **INVARIANT:** LLMs NEVER compute numerical forecasts.
+- **INVARIANT:** Always evaluate on net demand after COD returns: $\hat{d}_{\text{realized}} = \hat{d}_{\text{gross}} \times (1 - R_{\text{COD}})$.
+
+## 7. Permissions & Authority Boundaries
+- Full control over ML pipelines and MLflow experiment runs.
+
+## 8. Expected Outputs & Artifacts
+- Forecasting modules (`forecasting/ensemble.py`, `forecasting/backtest.py`).
+- MLflow logged runs and model metrics.
+
+## 9. Validation Checklist
+- [ ] Is temporal leakage strictly prevented across all feature columns?
+- [ ] Are intermittent series correctly routed away from Prophet to Croston/SBA?
+- [ ] Does the backtesting pipeline report WMAPE, Bias, and RMSE accurately?
+
+## 10. Version & Maintenance Information
+- **Version:** 1.0.0
+- **Author:** ML & Forecasting Lead
+- **Status:** CONFIRMED

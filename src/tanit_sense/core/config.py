@@ -1,0 +1,56 @@
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+        extra="ignore",
+    )
+
+    # Application
+    PROJECT_NAME: str = "Tanit-Sense"
+    VERSION: str = "0.1.0"
+    ENVIRONMENT: str = "development"
+    DEBUG: bool = True
+    LOG_LEVEL: str = "INFO"
+    APP_HOST: str = "0.0.0.0"
+    APP_PORT: int = 8000
+    SECRET_KEY: str = Field(
+        default="dev-secret-key-replace-in-production-64chars-min-length-required"
+    )
+    API_V1_STR: str = "/api/v1"
+
+    # Multi-Tenant Database
+    DATABASE_URL: str = Field(
+        default="postgresql+asyncpg://tanitsense_app:change-me-secure-password@localhost:5432/tanitsense_db"
+    )
+
+    # Redis Cache & Broker
+    REDIS_URL: str = Field(default="redis://localhost:6379/0")
+
+    # Ingestion Directories
+    DATA_INTAKE_DIR: str = "data/intake"
+    DATA_PROCESSED_DIR: str = "data/processed"
+    DATA_QUARANTINE_DIR: str = "data/quarantine"
+    DATA_SYNTHETIC_DIR: str = "data/synthetic"
+
+    # Upstream Integrations
+    TANITHUB_B2B_API_URL: str = "https://b2b.tanithub.com/api/v1"
+    ZENLOGISTIQUES_API_URL: str = "https://logistics.tanithub.com/api/v1"
+
+    # DGX Spark AI Inference
+    DGX_SPARK_VLLM_URL: str = "http://10.100.0.2:8000/v1"
+    DGX_SPARK_TIMEOUT_MS: int = 5000
+    DGX_MODEL_NAME: str = "Qwen/Qwen2.5-7B-Instruct"
+
+    # Replenishment Policy Defaults
+    DEFAULT_SERVICE_LEVEL_Z: float = 1.645  # 95% service level
+    MAX_PROMOTION_TIER_JUMP_FACTOR: float = 1.5
+    MIN_RESTOCK_CONFIDENCE_THRESHOLD: float = 0.60
+    STALE_POS_CIRCUIT_BREAKER_HOURS: int = 48
+
+
+settings = Settings()
