@@ -48,4 +48,4 @@ class StockoutDecensor:
                     # Fallback to current observation if no prior history
                     decensored[t] = sales_arr[t]
 
-        return decensored.tolist()
+        return [float(x) for x in decensored.tolist()]

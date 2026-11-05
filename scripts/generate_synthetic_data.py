@@ -2,7 +2,7 @@
 """Synthetic Retail Dataset Generator for Tanit-Sense.
 
 Generates realistic, reproducible synthetic data simulating 50 Tunisian retail stores,
-500 SKUs, weekly seasonality, payday liquidity surges, micro-climates, and COD returns.
+100 SKUs, weekly seasonality, payday liquidity surges, micro-climates, and COD returns.
 Exports the 4 canonical CSV manifests into data/synthetic/.
 """
 
@@ -13,7 +13,6 @@ import uuid
 from datetime import date, timedelta
 
 SEED = 42
-random.seed(SEED)
 
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "synthetic")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -26,7 +25,15 @@ START_DATE = date(2026, 8, 1)
 NUM_DAYS = 90
 
 
+def deterministic_uuid() -> str:
+    """Generates deterministic UUIDv4 based on seeded PRNG state."""
+    return str(uuid.UUID(int=random.getrandbits(128), version=4))
+
+
 def generate_synthetic_ecosystem():
+    # Explicitly reset PRNG seed at generation entrypoint for 100% reproducibility
+    random.seed(SEED)
+
     print(
         f"Generating synthetic dataset: {NUM_STORES} stores, "
         f"{NUM_SKUS} SKUs over {NUM_DAYS} days..."
@@ -35,20 +42,23 @@ def generate_synthetic_ecosystem():
     # 1. Create Stores
     stores = []
     for i in range(1, NUM_STORES + 1):
-        store_id = uuid.uuid4()
+        store_id = deterministic_uuid()
         zone = GEO_ZONES[(i - 1) % len(GEO_ZONES)]
         sector = SECTORS[(i - 1) % len(SECTORS)]
+        # 40% of physical stores close on Sundays (traditional street merchants)
+        closes_on_sunday = (i % 5) in (0, 1)
         stores.append(
             {
-                "store_id": str(store_id),
+                "store_id": store_id,
                 "name": f"Magasin {zone} #{i}",
                 "geo_zone": zone,
                 "sector": sector,
+                "closes_on_sunday": closes_on_sunday,
             }
         )
 
     # 2. Create Suppliers & SKUs
-    suppliers = [str(uuid.uuid4()) for _ in range(10)]
+    suppliers = [deterministic_uuid() for _ in range(10)]
     skus = []
     supplier_catalog_rows = []
 
@@ -129,33 +139,52 @@ def generate_synthetic_ecosystem():
 
         for s in store_skus:
             current_stock = random.randint(30, 80)
+            in_transit = 0
+            transit_days_remaining = 0
             retail_price = round(s["base_price"] * 1.45, 2)
 
             for d in range(NUM_DAYS):
                 current_date = START_DATE + timedelta(days=d)
                 is_payday = 25 <= current_date.day or current_date.day <= 5
-                is_weekend = current_date.weekday() in (5, 6)
+                is_saturday = current_date.weekday() == 5
+                is_sunday = current_date.weekday() == 6
 
-                base_velocity = random.uniform(2.0, 8.0)
-                if is_weekend:
-                    base_velocity *= 1.4
-                if is_payday:
-                    base_velocity *= 1.3
+                # Handle inbound transit arrivals
+                if transit_days_remaining > 0:
+                    transit_days_remaining -= 1
+                    if transit_days_remaining == 0:
+                        current_stock += in_transit
+                        in_transit = 0
 
-                daily_demand = int(round(base_velocity))
+                # Check store operating status
+                is_closed = is_sunday and store["closes_on_sunday"]
 
-                if current_stock <= 0:
+                if is_closed:
                     units_sold = 0
-                    current_stock = 0
                 else:
-                    units_sold = min(current_stock, daily_demand)
-                    current_stock -= units_sold
+                    base_velocity = random.uniform(2.0, 8.0)
+                    if is_saturday:
+                        base_velocity *= 1.4
+                    if is_payday:
+                        base_velocity *= 1.3
+
+                    daily_demand = int(round(base_velocity))
+
+                    if current_stock <= 0:
+                        units_sold = 0
+                        current_stock = 0
+                    else:
+                        units_sold = min(current_stock, daily_demand)
+                        current_stock -= units_sold
 
                 gross_rev = round(units_sold * retail_price, 2)
                 cod_returns = int(round(units_sold * random.uniform(0.15, 0.25)))
 
-                if current_stock < 10 and random.random() < 0.35:
-                    current_stock += s["carton_qty"] * random.randint(2, 5)
+                # Order replenishment when stock is low
+                if current_stock < 10 and in_transit == 0 and random.random() < 0.35:
+                    ordered_cartons = random.randint(2, 5)
+                    in_transit = s["carton_qty"] * ordered_cartons
+                    transit_days_remaining = 2  # 2-day delivery window
 
                 sales_rows.append(
                     {
@@ -174,7 +203,7 @@ def generate_synthetic_ecosystem():
                         "date": str(current_date),
                         "sku_bcu": s["sku_bcu"],
                         "on_hand_units": current_stock,
-                        "in_transit_units": 0,
+                        "in_transit_units": in_transit,
                         "unit_shelf_price_tnd": retail_price,
                     }
                 )

@@ -1,7 +1,7 @@
 from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 
 class SalesDailyRecord(BaseModel):
@@ -14,8 +14,8 @@ class SalesDailyRecord(BaseModel):
 
     @field_validator("gross_revenue_tnd")
     @classmethod
-    def validate_revenue_consistent(cls, v: float, info) -> float:
-        units = info.data.get("units_sold", 0)
+    def validate_revenue_consistent(cls, v: float, info: ValidationInfo) -> float:
+        units = info.data.get("units_sold", 0) if info.data else 0
         if units == 0 and v > 0.0:
             raise ValueError("gross_revenue_tnd must be 0.0 if units_sold is 0")
         return v

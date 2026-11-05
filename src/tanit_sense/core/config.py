@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
     LOG_LEVEL: str = "INFO"
-    APP_HOST: str = "0.0.0.0"
+    # Local default binds strictly to loopback interface (prevents CWE-605 / Bandit B104).
+    # Containerized production overrides this to 0.0.0.0 via environment variables.
+    APP_HOST: str = "127.0.0.1"
     APP_PORT: int = 8000
     SECRET_KEY: str = Field(
         default="dev-secret-key-replace-in-production-64chars-min-length-required"

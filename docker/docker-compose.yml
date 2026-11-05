@@ -9,6 +9,7 @@ services:
       - "8000:8000"
     environment:
       - ENVIRONMENT=development
+      - APP_HOST=0.0.0.0
       - DATABASE_URL=postgresql+asyncpg://tanitsense_app:dev_secret_pw@postgres:5432/tanitsense_db
       - REDIS_URL=redis://redis:6379/0
       - MLFLOW_TRACKING_URI=http://mlflow:5000
