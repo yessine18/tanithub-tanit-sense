@@ -1,9 +1,19 @@
 ---
 name: tanit-sense-security-policy
 description: Comprehensive security standards, OWASP mitigations, IDOR prevention, prompt-injection defenses, non-root Docker hardening, and secret management. Activate during code review, security audits, or infrastructure configuration.
+color: "#E53935"
+tags:
+  - skill
+  - role/security-engineer
+  - role/backend-engineer
+  - role/devops-sre-lead
+  - role/qa-lead
+  - domain/security
 ---
 
 # Tanit-Sense Security Policy Skill
+
+<span style="display:inline-block; background-color:#E53935; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/security-engineer</span> <span style="display:inline-block; background-color:#1E88E5; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/backend-engineer</span> <span style="display:inline-block; background-color:#546E7A; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/devops-sre-lead</span> <span style="display:inline-block; background-color:#FDD835; color:#000000; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/qa-lead</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/security</span>
 
 ## 1. Description & Purpose
 Enforces the mandatory enterprise security baseline across all components of Tanit-Sense. Protects against multi-tenant data leakage, adversarial prompt injection, supply-chain vulnerabilities, and unauthorized procurement execution.

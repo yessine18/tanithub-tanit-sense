@@ -1,9 +1,17 @@
 ---
 name: tanit-sense-stockout-awareness
 description: Principles and algorithms for distinguishing observed sales from true consumer demand, detecting out-of-stock periods, and executing latent demand dé-censuration via Poisson imputation. Activate when handling sales logs, inventory depletion, or data preprocessing.
+color: "#00897B"
+tags:
+  - skill
+  - role/data-engineer
+  - role/forecasting-ml-engineer
+  - domain/data
 ---
 
 # Tanit-Sense Stockout Awareness Skill
+
+<span style="display:inline-block; background-color:#00897B; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/data-engineer</span> <span style="display:inline-block; background-color:#FB8C00; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/forecasting-ml-engineer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/data</span>
 
 ## 1. Description & Purpose
 Provides technical guidance on handling censored demand. Enforces that sales during out-of-stock periods are never treated as zero demand, preventing downward forecast bias and chronic supply-chain starvation.

@@ -1,9 +1,17 @@
 ---
 name: tanit-sense-data-quality
 description: Data quality contracts, Pydantic schemas, SHA-256 deduplication, freshness circuit breakers, and graceful degradation rules for the 4 canonical CSV intake manifests. Activate when building data ingestion, validation, or ETL pipelines.
+color: "#00897B"
+tags:
+  - skill
+  - role/data-engineer
+  - role/qa-lead
+  - domain/data
 ---
 
 # Tanit-Sense Data Quality Skill
+
+<span style="display:inline-block; background-color:#00897B; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/data-engineer</span> <span style="display:inline-block; background-color:#FDD835; color:#000000; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/qa-lead</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/data</span>
 
 ## 1. Description & Purpose
 Enforces enterprise-grade data hygiene, schema validation, and pipeline reliability. Preserves the foundational project invariant: **Degrade gracefully: block required, neutralise optional.**

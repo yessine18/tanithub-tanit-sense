@@ -1,9 +1,17 @@
 ---
 name: tanit-sense-architecture-governance
 description: Architecture governance standards, Architecture Decision Records (ADRs), source-of-truth hierarchy, and change review protocols. Activate when proposing structural design changes or creating ADRs.
+color: "#7E57C2"
+tags:
+  - skill
+  - role/principal-architect
+  - role/technical-writer
+  - domain/governance
 ---
 
 # Tanit-Sense Architecture Governance Skill
+
+<span style="display:inline-block; background-color:#7E57C2; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/principal-architect</span> <span style="display:inline-block; background-color:#D81B60; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/technical-writer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/governance</span>
 
 ## 1. Description & Purpose
 Maintains the architectural integrity and structural coherence of the TanitHub × Tanit-Sense codebase. Prevents architectural erosion, uncontrolled dependency sprawl, and undocumented technical drift.

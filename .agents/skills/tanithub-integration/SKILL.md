@@ -1,9 +1,16 @@
 ---
 name: tanithub-integration
 description: Guides the technical integration between Tanit-Sense, b2b.tanithub.com, and ZenLogistiques WMS. Enforces idempotent draft Purchase Order creation, inventory query contracts, and failure recovery.
+color: "#1E88E5"
+tags:
+  - skill
+  - role/backend-engineer
+  - domain/integration
 ---
 
 # TanitHub Integration Skill
+
+<span style="display:inline-block; background-color:#1E88E5; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/backend-engineer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/integration</span>
 
 ## 1. Description & Purpose
 Governs all network communication, API client contracts, and synchronization flows between Tanit-Sense and the authoritative TanitHub B2B marketplace (`b2b.tanithub.com`) and logistics system (ZenLogistiques).

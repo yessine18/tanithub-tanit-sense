@@ -1,9 +1,17 @@
 ---
 name: tanit-sense-forecasting-policy
 description: Technical instructions and mathematical procedures for time-series demand forecasting, Syntetos-Boylan demand classification, the two-level Prophet + XGBoost ensemble, and rolling-origin backtesting. Activate when working on ML models, features, or evaluation.
+color: "#FB8C00"
+tags:
+  - skill
+  - role/forecasting-ml-engineer
+  - role/qa-lead
+  - domain/forecasting
 ---
 
 # Tanit-Sense Forecasting Policy Skill
+
+<span style="display:inline-block; background-color:#FB8C00; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/forecasting-ml-engineer</span> <span style="display:inline-block; background-color:#FDD835; color:#000000; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/qa-lead</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/forecasting</span>
 
 ## 1. Description & Purpose
 Defines the machine learning, statistical modeling, and backtesting policies for Tanit-Sense. Enforces strict mathematical rigor, anti-temporal leakage checks, and quantitative evaluation targets.

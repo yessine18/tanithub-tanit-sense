@@ -1,9 +1,17 @@
 ---
 name: tanit-sense-human-approval
 description: Procedures and state machines for Human-in-the-Loop (HITL) approval gates, omnichannel restock card delivery, manager feedback capture, and audit trails. Activate when handling approval workflows or merchant notifications.
+color: "#00ACC1"
+tags:
+  - skill
+  - role/agentic-ai-engineer
+  - role/backend-engineer
+  - domain/orchestration
 ---
 
 # Tanit-Sense Human Approval & HITL Skill
+
+<span style="display:inline-block; background-color:#00ACC1; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/agentic-ai-engineer</span> <span style="display:inline-block; background-color:#1E88E5; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/backend-engineer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/orchestration</span>
 
 ## 1. Description & Purpose
 Governs the Human-in-the-Loop (HITL) approval subsystem. Enforces that no financial commitment or B2B purchase order is created without explicit, authenticated validation from an authorized store purchasing manager.

@@ -1,9 +1,19 @@
 ---
 name: tanit-sense-project-context
 description: Core identity, architectural invariants, and engineering mission of Tanit-Sense. Explains the multi-tier retail context, hardware topology (OVHcloud CPU + DGX Spark), and the 9-step closed-loop decision model. Activate during project onboarding and general orientation.
+color: "#7E57C2"
+tags:
+  - skill
+  - role/principal-architect
+  - role/forecasting-ml-engineer
+  - role/agentic-ai-engineer
+  - role/technical-writer
+  - domain/architecture
 ---
 
 # Tanit-Sense Project Context Skill
+
+<span style="display:inline-block; background-color:#7E57C2; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/principal-architect</span> <span style="display:inline-block; background-color:#FB8C00; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/forecasting-ml-engineer</span> <span style="display:inline-block; background-color:#00ACC1; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/agentic-ai-engineer</span> <span style="display:inline-block; background-color:#D81B60; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/technical-writer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/architecture</span>
 
 ## 1. Description & Purpose
 Provides the foundational context, philosophy, and architectural boundaries of Tanit-Sense. Serves as the primary orientation guide for all AI coding agents working on this project.

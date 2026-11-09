@@ -1,9 +1,16 @@
 ---
 name: tanit-sense-change-management
 description: Governs the 11-step change management procedure for requesting, evaluating, approving, and incrementally executing modifications to data contracts, models, APIs, or business logic. Activate when a stakeholder or engineer requests a modification.
+color: "#7E57C2"
+tags:
+  - skill
+  - role/principal-architect
+  - domain/governance
 ---
 
 # Tanit-Sense Change Management Skill
+
+<span style="display:inline-block; background-color:#7E57C2; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/principal-architect</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/governance</span>
 
 ## 1. Description & Purpose
 Provides a disciplined, structured methodology for managing changes to the Tanit-Sense ecosystem. Ensures that changes are evaluated for compatibility, security, testing impact, and operational risk before implementation.

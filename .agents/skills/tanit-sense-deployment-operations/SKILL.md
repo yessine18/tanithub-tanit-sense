@@ -1,9 +1,16 @@
 ---
 name: tanit-sense-deployment-operations
 description: Production operations, Docker Compose deployment, OVHcloud maintenance, WireGuard VPN configuration, database backup/restoration (RPO 24h, RTO 2h), and incident runbooks. Activate during deployment or operations tasks.
+color: "#546E7A"
+tags:
+  - skill
+  - role/devops-sre-lead
+  - domain/operations
 ---
 
 # Tanit-Sense Deployment & Operations Skill
+
+<span style="display:inline-block; background-color:#546E7A; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/devops-sre-lead</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/operations</span>
 
 ## 1. Description & Purpose
 Guides the deployment, infrastructure provisioning, container orchestration, backup automation, and disaster recovery procedures for the TanitHub × Tanit-Sense production environment across OVHcloud and NVIDIA DGX Spark.

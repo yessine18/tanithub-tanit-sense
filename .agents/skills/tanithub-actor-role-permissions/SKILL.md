@@ -1,9 +1,17 @@
 ---
 name: tanithub-actor-role-permissions
 description: Authoritative reference and validation engine for TanitHub actor roles, subscription tiers (Starter, Premium, Premium Tanithub), and PostgreSQL Row-Level Security (RLS) enforcement. Activate when handling authentication, authorization, or multi-tenancy.
+color: "#1E88E5"
+tags:
+  - skill
+  - role/backend-engineer
+  - role/security-engineer
+  - domain/security
 ---
 
 # TanitHub Actor, Role & Permissions Skill
+
+<span style="display:inline-block; background-color:#1E88E5; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/backend-engineer</span> <span style="display:inline-block; background-color:#E53935; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/security-engineer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/security</span>
 
 ## 1. Description & Purpose
 Defines the authoritative role-based access control (RBAC) and tenant isolation rules for the TanitHub × Tanit-Sense ecosystem. Enforces that authorization is deterministic and never delegated to LLM decision-making.

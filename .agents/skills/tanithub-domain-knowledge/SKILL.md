@@ -1,9 +1,18 @@
 ---
 name: tanithub-domain-knowledge
 description: Understand and enforce TanitHub business entities, commerce workflows, supplier/distributor/retailer boundaries, C1-C5 pricing coefficients, G. Flux clearing (+3%), and ZenLogistiques WaaS fulfillment. Activate when working on domain modeling, business rules, or commercial logic.
+color: "#7E57C2"
+tags:
+  - skill
+  - role/principal-architect
+  - role/data-engineer
+  - role/technical-writer
+  - domain/commerce
 ---
 
 # TanitHub Domain Knowledge Skill
+
+<span style="display:inline-block; background-color:#7E57C2; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/principal-architect</span> <span style="display:inline-block; background-color:#00897B; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/data-engineer</span> <span style="display:inline-block; background-color:#D81B60; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/technical-writer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/commerce</span>
 
 ## 1. Description & Purpose
 Provides comprehensive, authoritative guidance on the TanitHub commercial ecosystem. Enforces strict domain boundaries between suppliers, distributors, retailers, dropshippers, influencers, commercial delegates, and end customers.

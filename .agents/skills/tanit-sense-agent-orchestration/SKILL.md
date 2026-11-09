@@ -1,9 +1,16 @@
 ---
 name: tanit-sense-agent-orchestration
 description: LangGraph state machine design, node definitions, conditional edges, error recovery, and tool contracts for Tanit-Sense agentic workflows. Activate when designing agents, LangGraph nodes, or LLM tools.
+color: "#00ACC1"
+tags:
+  - skill
+  - role/agentic-ai-engineer
+  - domain/orchestration
 ---
 
 # Tanit-Sense Agent Orchestration Skill
+
+<span style="display:inline-block; background-color:#00ACC1; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/agentic-ai-engineer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/orchestration</span>
 
 ## 1. Description & Purpose
 Guides the design and execution of agentic workflows in Tanit-Sense using LangGraph. Enforces a strict demarcation between deterministic computational nodes and generative reasoning nodes.
