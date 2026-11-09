@@ -60,3 +60,11 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Data Engineering Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Data Engineer & Ingestion Lead](../../profiles/data_engineer.md) — Implementation of Pydantic contracts, batch hashing, and circuit-breaker handlers.
+- [QA & Quality Engineering Lead](../../profiles/qa_lead.md) — Automated verification of ingestion data contracts and circuit-breaker trip conditions.
+
+## 12. Related Skills
+- [tanit-sense-stockout-awareness](../tanit-sense-stockout-awareness/SKILL.md) — Preprocessing and latent demand imputation following intake validation.
+- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Retail SKU BCU master records and merchant store catalog semantics.

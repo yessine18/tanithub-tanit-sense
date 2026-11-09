@@ -65,3 +65,11 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Solution Architect & Retail Ops Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Agentic AI & Orchestration Engineer](../../profiles/agentic_ai_engineer.md) — Generates grounded, explainable restock cards with driver attribution and pre-computed numbers.
+- [Backend & API Engineer](../../profiles/backend_engineer.md) — Omnichannel webhook endpoints, manager feedback state machine, and audit trail persistence.
+
+## 12. Related Skills
+- [tanit-sense-agent-orchestration](../tanit-sense-agent-orchestration/SKILL.md) — LangGraph state graph routing from analysis to restock card emission.
+- [tanithub-integration](../tanithub-integration/SKILL.md) — Idempotent draft purchase order submission upon explicit manager approval.

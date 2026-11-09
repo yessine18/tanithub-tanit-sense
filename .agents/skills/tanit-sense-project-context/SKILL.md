@@ -56,3 +56,13 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Principal Software Architect
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Principal Software Architect & CTO Technical Lead](../../profiles/principal_architect.md) — Architectural invariants (INV-01 to INV-08) enforcement and hardware topology governance.
+- [Forecasting & Machine Learning Engineer](../../profiles/forecasting_ml_engineer.md) — Statistical core outside LLMs constraint and closed-loop demand sensing.
+- [Agentic AI & Orchestration Engineer](../../profiles/agentic_ai_engineer.md) — Dual-server execution model (OVH CPU + DGX Spark via WireGuard).
+- [Technical Writer & Governance Reviewer](../../profiles/technical_writer.md) — System constitution alignment and architecture diagrams.
+
+## 12. Related Skills
+- [tanit-sense-architecture-governance](../tanit-sense-architecture-governance/SKILL.md) — Source-of-truth precedence hierarchy and ADR lifecycles.
+- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Commercial platform relationships, C1–C5 pricing, and ZenLogistiques logistics.

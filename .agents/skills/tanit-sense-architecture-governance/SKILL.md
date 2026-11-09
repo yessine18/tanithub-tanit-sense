@@ -64,3 +64,11 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Principal Software Architect
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Principal Software Architect & CTO Technical Lead](../../profiles/principal_architect.md) — System boundaries, ADR register governance, and lifecycle gate enforcement.
+- [Technical Writer & Governance Reviewer](../../profiles/technical_writer.md) — Documentation maintenance, constitution integrity, and ADR cataloging.
+
+## 12. Related Skills
+- [tanit-sense-change-management](../tanit-sense-change-management/SKILL.md) — 11-step procedure for handling requested architectural modifications.
+- [tanit-sense-project-context](../tanit-sense-project-context/SKILL.md) — Core architectural philosophy, invariants, and hardware topology.

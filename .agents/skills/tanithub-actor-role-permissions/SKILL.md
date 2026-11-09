@@ -59,3 +59,11 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Security Architect & CTO Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Backend & API Engineer](../../profiles/backend_engineer.md) — FastAPI auth middleware, session tenant context setting, and endpoint permission enforcement.
+- [Security & Compliance Engineer](../../profiles/security_engineer.md) — PostgreSQL RLS policy design, threat modeling, and multi-tenant boundary audits.
+
+## 12. Related Skills
+- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Business actor boundaries (Suppliers, Retailers, Distributors) and subscription packages.
+- [tanit-sense-security-policy](../tanit-sense-security-policy/SKILL.md) — Multi-tenant database security, OWASP defenses, and token validation.

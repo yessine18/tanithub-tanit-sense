@@ -58,3 +58,11 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Data Engineering Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Data Engineer & Ingestion Lead](../../profiles/data_engineer.md) — Implements stockout detection and Poisson latent demand imputation in the intake pipeline.
+- [Forecasting & Machine Learning Engineer](../../profiles/forecasting_ml_engineer.md) — Consumes dé-censored demand series to train unbiased time-series models.
+
+## 12. Related Skills
+- [tanit-sense-data-quality](../tanit-sense-data-quality/SKILL.md) — Intake manifest validation and historical inventory tracking contracts.
+- [tanit-sense-forecasting-policy](../tanit-sense-forecasting-policy/SKILL.md) — Two-level ensemble forecasting trained on reconstructed latent demand.

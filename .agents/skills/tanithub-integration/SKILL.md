@@ -58,3 +58,10 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Backend Integration Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Backend & API Engineer](../../profiles/backend_engineer.md) — Implementation of HTTP clients, Redis idempotency locks (`SETNX`), and B2B draft PO submission.
+
+## 12. Related Skills
+- [tanit-sense-human-approval](../tanit-sense-human-approval/SKILL.md) — Omnichannel restock card triggers leading to draft PO dispatch.
+- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Commercial workflows, ZenLogistiques WaaS fulfillment, and C1–C5 pricing coefficients.

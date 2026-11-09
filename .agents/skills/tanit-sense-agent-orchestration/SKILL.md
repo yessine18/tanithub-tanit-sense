@@ -64,3 +64,11 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Agentic AI Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Agentic AI & Orchestration Engineer](../../profiles/agentic_ai_engineer.md) — Primary owner and implementer of the LangGraph state machine and tool contracts.
+
+## 12. Related Skills
+- [tanit-sense-human-approval](../tanit-sense-human-approval/SKILL.md) — Omnichannel restock card generation and HITL approval state machine.
+- [tanit-sense-project-context](../tanit-sense-project-context/SKILL.md) — Invariants (INV-01/INV-02), 9-step decision model, hardware topology.
+- [tanit-sense-forecasting-policy](../tanit-sense-forecasting-policy/SKILL.md) — Pre-computed statistical demand forecasts feeding agent reasoning nodes.

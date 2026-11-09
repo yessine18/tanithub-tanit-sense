@@ -64,3 +64,10 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** DevOps / SRE Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [DevOps & Site Reliability Engineer (SRE)](../../profiles/devops_sre_lead.md) — Multi-stage Dockerfiles, Docker Compose, WireGuard VPN, Prometheus/Grafana alerts, and disaster recovery.
+
+## 12. Related Skills
+- [tanit-sense-security-policy](../tanit-sense-security-policy/SKILL.md) — Container hardening, non-root execution (`appuser`), and secret isolation.
+- [tanit-sense-project-context](../tanit-sense-project-context/SKILL.md) — Hardware topology (OVHcloud CPU server + NVIDIA DGX Spark GPU server).

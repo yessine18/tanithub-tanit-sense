@@ -63,3 +63,13 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Security Architect
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Security & Compliance Engineer](../../profiles/security_engineer.md) — Threat modeling, SAST audits, PostgreSQL RLS policies, and prompt-injection defense.
+- [Backend & API Engineer](../../profiles/backend_engineer.md) — Multi-tenant API security, token verification, and IDOR prevention.
+- [DevOps & Site Reliability Engineer (SRE)](../../profiles/devops_sre_lead.md) — Container hardening (`USER appuser`), network isolation, and secret management.
+- [QA & Quality Engineering Lead](../../profiles/qa_lead.md) — Automated security test suites, dependency vulnerability checks, and RLS penetration tests.
+
+## 12. Related Skills
+- [tanithub-actor-role-permissions](../tanithub-actor-role-permissions/SKILL.md) — Multi-tenant actor permissions and PostgreSQL RLS tenant context setting.
+- [tanit-sense-deployment-operations](../tanit-sense-deployment-operations/SKILL.md) — Infrastructure security, non-root Docker execution, and WireGuard VPN encryption.

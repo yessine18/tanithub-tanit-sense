@@ -58,3 +58,12 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** Principal Software Architect
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Principal Software Architect & CTO Technical Lead](../../profiles/principal_architect.md) — System boundaries, business model integrity, and commercial invariant alignment.
+- [Data Engineer & Ingestion Lead](../../profiles/data_engineer.md) — Catalog structures, retailer inventory models, and supplier pricing tiers.
+- [Technical Writer & Governance Reviewer](../../profiles/technical_writer.md) — Master constitution documentation and business domain models.
+
+## 12. Related Skills
+- [tanithub-actor-role-permissions](../tanithub-actor-role-permissions/SKILL.md) — Mapping commercial roles to technical permissions and database RLS.
+- [tanithub-integration](../tanithub-integration/SKILL.md) — B2B marketplace API contracts and draft purchase order schemas.

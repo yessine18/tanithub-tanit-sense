@@ -57,3 +57,10 @@ Change Request -> Impact Analysis -> Security & Test Audit -> Owner Approval -> 
 - **Version:** 1.0.0
 - **Author:** Engineering Governance Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Principal Software Architect & CTO Technical Lead](../../profiles/principal_architect.md) — Approves change requests, evaluates architectural impacts, and executes lifecycle gates.
+
+## 12. Related Skills
+- [tanit-sense-architecture-governance](../tanit-sense-architecture-governance/SKILL.md) — Source-of-truth precedence hierarchy and ADR creation requirements.
+- [tanit-sense-data-quality](../tanit-sense-data-quality/SKILL.md) — Evaluation of data contract modifications and freshness implications.

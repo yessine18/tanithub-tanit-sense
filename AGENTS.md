@@ -43,34 +43,34 @@ Every agent working on this codebase must strictly adhere to these non-negotiabl
 
 The agent ecosystem includes 13 custom progressive-disclosure skills located in `.agents/skills/`. The agent must reference and activate these skills whenever performing relevant tasks:
 
-1. `tanithub-domain-knowledge`: Business actors, C1–C5 pricing, G. Flux (+3%), ZenLogistiques WaaS.
-2. `tanithub-actor-role-permissions`: RBAC, subscription packages (Starter, Premium, Premium Tanithub), RLS policies.
-3. `tanithub-integration`: B2B marketplace API contracts, idempotency, draft PO submission.
-4. `tanit-sense-project-context`: Architecture philosophy, 9-step closed-loop model, hardware topology.
-5. `tanit-sense-forecasting-policy`: Syntetos-Boylan ADI/$CV^2$ taxonomy, Prophet+XGBoost ensemble, rolling-origin backtesting.
-6. `tanit-sense-stockout-awareness`: Stockout detection, censored demand imputation, run-rate extrapolation.
-7. `tanit-sense-data-quality`: 4 canonical CSV contracts (`sales_daily`, `inventory_snapshot`, `external_signals`, `supplier_catalog`), SHA-256 watermarks, circuit breakers.
-8. `tanit-sense-agent-orchestration`: LangGraph state machine, deterministic vs. LLM node separation, tool contracts.
-9. `tanit-sense-human-approval`: Omnichannel restock cards, manager feedback state machine, audit logging.
-10. `tanit-sense-security-policy`: OWASP Top 10, IDOR prevention, prompt-injection defense, non-root Docker hardening.
-11. `tanit-sense-architecture-governance`: ADR lifecycle, source-of-truth precedence hierarchy, assertion labels.
-12. `tanit-sense-change-management`: 11-step change management procedure for requirements and schema changes.
-13. `tanit-sense-deployment-operations`: Docker Compose production stack, WireGuard VPN, backup/recovery (RPO 24h, RTO 2h).
+1. [`tanithub-domain-knowledge`](.agents/skills/tanithub-domain-knowledge/SKILL.md): Business actors, C1–C5 pricing, G. Flux (+3%), ZenLogistiques WaaS.
+2. [`tanithub-actor-role-permissions`](.agents/skills/tanithub-actor-role-permissions/SKILL.md): RBAC, subscription packages (Starter, Premium, Premium Tanithub), RLS policies.
+3. [`tanithub-integration`](.agents/skills/tanithub-integration/SKILL.md): B2B marketplace API contracts, idempotency, draft PO submission.
+4. [`tanit-sense-project-context`](.agents/skills/tanit-sense-project-context/SKILL.md): Architecture philosophy, 9-step closed-loop model, hardware topology.
+5. [`tanit-sense-forecasting-policy`](.agents/skills/tanit-sense-forecasting-policy/SKILL.md): Syntetos-Boylan ADI/$CV^2$ taxonomy, Prophet+XGBoost ensemble, rolling-origin backtesting.
+6. [`tanit-sense-stockout-awareness`](.agents/skills/tanit-sense-stockout-awareness/SKILL.md): Stockout detection, censored demand imputation, run-rate extrapolation.
+7. [`tanit-sense-data-quality`](.agents/skills/tanit-sense-data-quality/SKILL.md): 4 canonical CSV contracts (`sales_daily`, `inventory_snapshot`, `external_signals`, `supplier_catalog`), SHA-256 watermarks, circuit breakers.
+8. [`tanit-sense-agent-orchestration`](.agents/skills/tanit-sense-agent-orchestration/SKILL.md): LangGraph state machine, deterministic vs. LLM node separation, tool contracts.
+9. [`tanit-sense-human-approval`](.agents/skills/tanit-sense-human-approval/SKILL.md): Omnichannel restock cards, manager feedback state machine, audit logging.
+10. [`tanit-sense-security-policy`](.agents/skills/tanit-sense-security-policy/SKILL.md): OWASP Top 10, IDOR prevention, prompt-injection defense, non-root Docker hardening.
+11. [`tanit-sense-architecture-governance`](.agents/skills/tanit-sense-architecture-governance/SKILL.md): ADR lifecycle, source-of-truth precedence hierarchy, assertion labels.
+12. [`tanit-sense-change-management`](.agents/skills/tanit-sense-change-management/SKILL.md): 11-step change management procedure for requirements and schema changes.
+13. [`tanit-sense-deployment-operations`](.agents/skills/tanit-sense-deployment-operations/SKILL.md): Docker Compose production stack, WireGuard VPN, backup/recovery (RPO 24h, RTO 2h).
 
 ---
 
 ## 4. Specialized Agent Roles & Handoff Protocols
 
 When tackling complex cross-functional challenges, the agent adopts or delegates to specialized personas:
-* **Principal Architect:** System boundaries, ADRs, high-level design, lifecycle gates.
-* **Backend Engineer:** FastAPI endpoints, SQLAlchemy 2.0 ORM, Celery workers, Redis locks.
-* **Data Engineer:** Ingestion parsers, Pydantic data contracts, dé-censuration, synthetic data generator.
-* **Forecasting / ML Engineer:** Time-series algorithms, feature engineering, backtesting, MLflow tracking.
-* **Agentic AI Engineer:** LangGraph state graph, prompt templates, tool contracts, DGX vLLM client.
-* **Security Engineer:** Threat modeling, PostgreSQL RLS policies, SAST scans, prompt-injection fuzzing.
-* **QA Lead:** 16-category test suite, unit/integration/contract tests, regression verification.
-* **DevOps / SRE Lead:** Docker Compose, WireGuard VPN, CI/CD pipelines, Prometheus/Grafana alerts, disaster recovery drills.
-* **Technical Writer:** API documentation, runbooks, changelogs, architecture diagrams.
+* [**Principal Architect**](.agents/profiles/principal_architect.md): System boundaries, ADRs, high-level design, lifecycle gates.
+* [**Backend Engineer**](.agents/profiles/backend_engineer.md): FastAPI endpoints, SQLAlchemy 2.0 ORM, Celery workers, Redis locks.
+* [**Data Engineer**](.agents/profiles/data_engineer.md): Ingestion parsers, Pydantic data contracts, dé-censuration, synthetic data generator.
+* [**Forecasting / ML Engineer**](.agents/profiles/forecasting_ml_engineer.md): Time-series algorithms, feature engineering, backtesting, MLflow tracking.
+* [**Agentic AI Engineer**](.agents/profiles/agentic_ai_engineer.md): LangGraph state graph, prompt templates, tool contracts, DGX vLLM client.
+* [**Security Engineer**](.agents/profiles/security_engineer.md): Threat modeling, PostgreSQL RLS policies, SAST scans, prompt-injection fuzzing.
+* [**QA Lead**](.agents/profiles/qa_lead.md): 16-category test suite, unit/integration/contract tests, regression verification.
+* [**DevOps / SRE Lead**](.agents/profiles/devops_sre_lead.md): Docker Compose, WireGuard VPN, CI/CD pipelines, Prometheus/Grafana alerts, disaster recovery drills.
+* [**Technical Writer**](.agents/profiles/technical_writer.md): API documentation, runbooks, changelogs, architecture diagrams.
 
 ---
 

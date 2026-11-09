@@ -66,3 +66,12 @@ Activate this skill whenever:
 - **Version:** 1.0.0
 - **Author:** ML & Forecasting Lead
 - **Status:** CONFIRMED
+
+## 11. Associated Agent Profiles
+- [Forecasting & Machine Learning Engineer](../../profiles/forecasting_ml_engineer.md) — Syntetos-Boylan classifier, Prophet+XGBoost ensemble, and backtesting harnesses.
+- [QA & Quality Engineering Lead](../../profiles/qa_lead.md) — Validation of forecasting accuracy benchmarks, WMAPE/Bias thresholds, and numerical test suites.
+
+## 12. Related Skills
+- [tanit-sense-stockout-awareness](../tanit-sense-stockout-awareness/SKILL.md) — Input dé-censuration to avoid downward forecast bias on zero-sales stockout days.
+- [tanit-sense-project-context](../tanit-sense-project-context/SKILL.md) — Architectural invariants (INV-01: math runs strictly outside LLMs).
+- [tanit-sense-agent-orchestration](../tanit-sense-agent-orchestration/SKILL.md) — Integration of forecasts into LangGraph state machine.

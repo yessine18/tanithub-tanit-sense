@@ -72,4 +72,6 @@ Thumbs.db
 .vscode/
 .idea/
 .qodo/
+.obsidian/
+**/.obsidian/
 *.log
