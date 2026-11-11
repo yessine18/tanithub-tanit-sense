@@ -552,53 +552,15 @@ def _build_quality_flags(var_rec: dict[str, str], prod_rec: dict[str, str] | Non
     return flags
 
 
-def run_etl(
-    xlsx_path: Path,
-    link_csv_path: Path,
-    processed_dir: Path,
-    quarantine_dir: Path,
-) -> ETLStats:
-    """Execute end-to-end cleaning, linking, validation, and CSV export."""
-    processed_dir.mkdir(parents=True, exist_ok=True)
-    quarantine_dir.mkdir(parents=True, exist_ok=True)
-
-    sheets = _read_xlsx_sheets(xlsx_path)
-    _, raw_products = sheets["products"]
-    _, raw_variations = sheets["products_variations"]
-
-    clean_products, seed_quarantine, reconstructed_cnt = reconstruct_products(raw_products)
-    clean_variations = reconstruct_variations(raw_variations)
-
-    prod_by_id = {rec["product_id"]: rec for rec in clean_products}
-
-    with link_csv_path.open("r", encoding="utf-8-sig", newline="") as lf:
-        link_map: dict[str, tuple[str, str]] = {
-            row["product_variation_id"].strip(): (
-                row["product_id"].strip(),
-                row["product_variation_ord"].strip(),
-            )
-            for row in csv.DictReader(lf)
-        }
-
-    # Write clean normalized products
-    products_out = processed_dir / "products_clean.csv"
-    if clean_products:
-        with products_out.open("w", encoding="utf-8-sig", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(clean_products[0].keys()))
-            writer.writeheader()
-            writer.writerows(clean_products)
-
-    # Write clean normalized variations
-    variations_out = processed_dir / "products_variations_clean.csv"
-    if clean_variations:
-        with variations_out.open("w", encoding="utf-8-sig", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(clean_variations[0].keys()))
-            writer.writeheader()
-            writer.writerows(clean_variations)
-
-    # Build unified joined catalog + quarantine audit register
-    joined_rows: list[dict[str, str]] = []
-    quarantine_rows: list[dict[str, str]] = list(seed_quarantine)
+def build_linked_variations(
+    clean_variations: list[dict[str, str]],
+    prod_by_id: dict[str, dict[str, str]],
+    link_map: dict[str, tuple[str, str]],
+    initial_quarantine: list[dict[str, str]] | None = None,
+) -> tuple[list[dict[str, str]], list[dict[str, str]], int, int, int]:
+    """Attach parent product FKs, sellability flags, and quarantine audit rows to variations."""
+    enriched_vars: list[dict[str, str]] = []
+    quarantine_rows: list[dict[str, str]] = list(initial_quarantine or [])
     linked_cnt = 0
     orphan_cnt = 0
     dup_sku_cnt = 0
@@ -622,7 +584,6 @@ def run_etl(
 
         flags = _build_quality_flags(var_rec, prod_rec)
         if flags:
-            # Record critical defects in quarantine audit register for review
             critical = [
                 flg
                 for flg in flags
@@ -651,15 +612,121 @@ def run_etl(
                     }
                 )
 
-        p150 = int(float(var_rec["stock_physical_150"] or 0))
-        p111 = int(float(var_rec["stock_physical_111"] or 0))
+        p150 = int(float(var_rec.get("stock_physical_150") or 0))
+        p111 = int(float(var_rec.get("stock_physical_111") or 0))
         is_sellable = (
             prod_rec is not None
-            and prod_rec["status"] == "ACTIVE"
-            and var_rec["variation_active"] == "true"
-            and var_rec["stock_status"] == "INSTOCK"
+            and prod_rec.get("status") == "ACTIVE"
+            and var_rec.get("variation_active") == "true"
+            and var_rec.get("stock_status") == "INSTOCK"
             and (p150 + p111) > 0
         )
+
+        enriched_vars.append(
+            {
+                **var_rec,
+                "parent_product_id": parent_id,
+                "parent_product_document_id": prod_rec["product_document_id"] if prod_rec else "",
+                "parent_link_status": link_status,
+                "product_variation_ord": ord_val,
+                "is_sellable_consistent": "true" if is_sellable else "false",
+                "data_quality_flags": "|".join(flags) if flags else "OK",
+            }
+        )
+
+    return enriched_vars, quarantine_rows, linked_cnt, orphan_cnt, dup_sku_cnt
+
+
+def load_repaired_catalog(
+    xlsx_path: Path,
+    link_csv_path: Path,
+) -> tuple[
+    list[dict[str, str]], list[dict[str, str]], list[dict[str, str]], int, int, int, int, int, int
+]:
+    """Reconstruct and link products & variations in memory without writing intermediate CSVs."""
+    sheets = _read_xlsx_sheets(xlsx_path)
+    _, raw_products = sheets["products"]
+    _, raw_variations = sheets["products_variations"]
+
+    clean_products, seed_quarantine, reconstructed_cnt = reconstruct_products(raw_products)
+    clean_variations = reconstruct_variations(raw_variations)
+    prod_by_id = {rec["product_id"]: rec for rec in clean_products}
+
+    with link_csv_path.open("r", encoding="utf-8-sig", newline="") as lf:
+        link_map: dict[str, tuple[str, str]] = {
+            row["product_variation_id"].strip(): (
+                row["product_id"].strip(),
+                row["product_variation_ord"].strip(),
+            )
+            for row in csv.DictReader(lf)
+        }
+
+    linked_variations, quarantine_rows, linked_cnt, orphan_cnt, _ = build_linked_variations(
+        clean_variations, prod_by_id, link_map, seed_quarantine
+    )
+    return (
+        clean_products,
+        linked_variations,
+        quarantine_rows,
+        len(raw_products),
+        len(seed_quarantine),
+        reconstructed_cnt,
+        len(raw_variations),
+        linked_cnt,
+        orphan_cnt,
+    )
+
+
+def run_etl(
+    xlsx_path: Path,
+    link_csv_path: Path,
+    processed_dir: Path,
+    quarantine_dir: Path,
+) -> ETLStats:
+    """Execute end-to-end cleaning, linking, validation, and CSV export."""
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    quarantine_dir.mkdir(parents=True, exist_ok=True)
+
+    (
+        clean_products,
+        linked_variations,
+        quarantine_rows,
+        raw_prod_len,
+        seed_cnt,
+        reconstructed_cnt,
+        raw_var_len,
+        linked_cnt,
+        orphan_cnt,
+    ) = load_repaired_catalog(xlsx_path, link_csv_path)
+    prod_by_id = {rec["product_id"]: rec for rec in clean_products}
+    dup_sku_cnt = sum(1 for v in linked_variations if v["is_duplicate_variation_sku"] == "true")
+
+    # Write clean normalized products
+    products_out = processed_dir / "products_clean.csv"
+    if clean_products:
+        with products_out.open("w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(clean_products[0].keys()))
+            writer.writeheader()
+            writer.writerows(clean_products)
+
+    # Write clean normalized variations (with parent_product_id & quality flags included)
+    variations_out = processed_dir / "products_variations_clean.csv"
+    if linked_variations:
+        with variations_out.open("w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(linked_variations[0].keys()))
+            writer.writeheader()
+            writer.writerows(linked_variations)
+
+    # Build unified joined catalog + quarantine audit register
+    joined_rows: list[dict[str, str]] = []
+    for var_rec in linked_variations:
+        vid = var_rec["variation_id"]
+        parent_id = var_rec["parent_product_id"]
+        prod_rec = prod_by_id.get(parent_id) if parent_id else None
+        link_status = var_rec["parent_link_status"]
+        ord_val = var_rec["product_variation_ord"]
+        is_sellable_str = var_rec["is_sellable_consistent"]
+        flags_str = var_rec["data_quality_flags"]
 
         joined_rows.append(
             {
@@ -697,7 +764,7 @@ def run_etl(
                 "parent_status": prod_rec["status"] if prod_rec else "",
                 "variation_active": var_rec["variation_active"],
                 "stock_status": var_rec["stock_status"],
-                "is_sellable_consistent": "true" if is_sellable else "false",
+                "is_sellable_consistent": is_sellable_str,
                 "inventory_policy": var_rec["inventory_policy"],
                 "stock_quantity": var_rec["stock_quantity"],
                 "stock_physical_150": var_rec["stock_physical_150"],
@@ -719,7 +786,7 @@ def run_etl(
                 "date_active_b2b": prod_rec["date_active_b2b"] if prod_rec else "",
                 "parent_image_url": prod_rec["parent_image_url"] if prod_rec else "",
                 "variation_image_url": var_rec["variation_image_url"],
-                "data_quality_flags": "|".join(flags) if flags else "OK",
+                "data_quality_flags": flags_str,
             }
         )
 
@@ -738,12 +805,12 @@ def run_etl(
             writer.writerows(quarantine_rows)
 
     return ETLStats(
-        raw_product_rows=len(raw_products),
+        raw_product_rows=raw_prod_len,
         clean_products_count=len(clean_products),
-        quarantined_seed_products=len(seed_quarantine),
+        quarantined_seed_products=seed_cnt,
         reconstructed_multiline_products=reconstructed_cnt,
-        raw_variation_rows=len(raw_variations),
-        clean_variations_count=len(clean_variations),
+        raw_variation_rows=raw_var_len,
+        clean_variations_count=len(linked_variations),
         linked_variations_count=linked_cnt,
         orphan_variations_count=orphan_cnt,
         duplicate_sku_rows_count=dup_sku_cnt,
