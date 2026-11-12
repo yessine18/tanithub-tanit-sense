@@ -1,8 +1,14 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from tanit_sense.api.v1.router import api_v1_router
 from tanit_sense.core.config import settings
+
+_DASHBOARD_DIR = Path(__file__).resolve().parents[1] / "dashboard"
 
 
 def create_application() -> FastAPI:
@@ -25,6 +31,21 @@ def create_application() -> FastAPI:
 
     # Mount API routers
     application.include_router(api_v1_router, prefix=settings.API_V1_STR)
+
+    # Mount branded control-tower dashboard web app
+    application.mount(
+        "/dashboard/static",
+        StaticFiles(directory=_DASHBOARD_DIR),
+        name="dashboard_static",
+    )
+
+    @application.get("/", include_in_schema=False)
+    async def root_redirect() -> RedirectResponse:
+        return RedirectResponse(url="/dashboard")
+
+    @application.get("/dashboard", include_in_schema=False)
+    async def serve_dashboard() -> FileResponse:
+        return FileResponse(_DASHBOARD_DIR / "index.html")
 
     return application
 
