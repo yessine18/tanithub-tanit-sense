@@ -1,16 +1,17 @@
 /* TanitHub × Tanit-Sense Control Tower & Live Real-Data Monitor */
 
 const COLORS = {
-  primary: "#0F172A",
-  secondary: "#EA580C",
-  tertiary: "#059669",
-  neutral: "#4F46E5",
-  danger: "#E11D48",
-  slate: "#64748B",
+  primary: "#ffc900",
+  secondary: "#c6ff00",
+  tertiary: "#5fd27a",
+  neutral: "#5291c9",
+  danger: "#e5352b",
+  slate: "#a6abb9",
 };
 
 const VIEW_META = {
   overview: { eyebrow: "REAL-DATA MONITORING", title: "Vue d'ensemble" },
+  simulation: { eyebrow: "LABORATOIRE PRÉDICTIF & STRESS-TEST", title: "What-If Simulation Studio" },
   catalog: { eyebrow: "INVENTAIRE & PRIX DE GROS", title: "Catalogue & Stocks" },
   orders: { eyebrow: "MAGASINS & FULFILLMENT B2B", title: "Commandes & Magasins" },
   data: { eyebrow: "QUALITÉ & QUARANTAINE", title: "Données & Lignage" },
@@ -23,6 +24,7 @@ const state = {
   snapshot: null,
   activeView: "overview",
   query: "",
+  selectedStore: "BARSHA",
 };
 
 const el = {
@@ -30,6 +32,8 @@ const el = {
   search: document.getElementById("globalSearch"),
   refreshBtn: document.getElementById("refreshBtn"),
   exportBtn: document.getElementById("exportBtn"),
+  storeSelector: document.getElementById("storeSelector"),
+  toastContainer: document.getElementById("toastContainer"),
   syntheticBadge: document.getElementById("syntheticBadge"),
   dataWindowBadge: document.getElementById("dataWindowBadge"),
   quarantineBadge: document.getElementById("quarantineBadge"),
@@ -61,6 +65,8 @@ function fmtTnd(n) {
     maximumFractionDigits: 2,
   })} TND`;
 }
+
+const fmtTND = fmtTnd;
 
 function showTooltip(evt, html) {
   el.tooltip.innerHTML = html;
@@ -2775,6 +2781,664 @@ function renderAutomationView(snap) {
   `;
 }
 
+/* ==========================================================================
+   What-If Simulation Studio: Deterministic Mathematical Model (INV-01)
+   ========================================================================== */
+
+function showToast(message, type = "success") {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${type}`;
+  const icon = type === "success" ? "✅" : type === "info" ? "ℹ️" : "⚠️";
+  toast.innerHTML = `<span style="font-size:16px;">${icon}</span><span>${esc(message)}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(12px)";
+    toast.style.transition = "all 0.3s ease";
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+const SIM_CATALOG = {
+  "5000004039902": {
+    sku: "5000004039902",
+    title: "Robe Ete Fleurie",
+    category: "WOMEN",
+    store: "Magasin Barsha (Grand Tunis)",
+    store_id: "98bc96ff-4480-4464-aad7-da81948ea604",
+    on_hand: 2,
+    base_daily_demand: 14.9,
+    demand_std: 3.8,
+    lead_time_std: 1.2,
+    wholesale_price: 30.0,
+    retail_price: 65.0,
+    carton_pack: 6,
+    min_order_qty: 12,
+  },
+  "5000004039919": {
+    sku: "5000004039919",
+    title: "Chemise Lin Casual",
+    category: "MAN",
+    store: "Magasin Barsha (Grand Tunis)",
+    store_id: "98bc96ff-4480-4464-aad7-da81948ea604",
+    on_hand: 0,
+    base_daily_demand: 8.3,
+    demand_std: 2.5,
+    lead_time_std: 1.0,
+    wholesale_price: 24.5,
+    retail_price: 55.0,
+    carton_pack: 12,
+    min_order_qty: 12,
+  },
+  "5000004039988": {
+    sku: "5000004039988",
+    title: "Jean Denim Slim",
+    category: "TEXTILE",
+    store: "Magasin Barsha (Grand Tunis)",
+    store_id: "98bc96ff-4480-4464-aad7-da81948ea604",
+    on_hand: 2,
+    base_daily_demand: 12.1,
+    demand_std: 3.2,
+    lead_time_std: 1.1,
+    wholesale_price: 35.0,
+    retail_price: 79.0,
+    carton_pack: 6,
+    min_order_qty: 6,
+  },
+  "5000004039926": {
+    sku: "5000004039926",
+    title: "Pantalon Chino Slim",
+    category: "MAN",
+    store: "Magasin Lac 2 (Tunis Nord)",
+    store_id: "17e0f536-6048-438b-9617-4f862e352804",
+    on_hand: 6,
+    base_daily_demand: 4.6,
+    demand_std: 1.5,
+    lead_time_std: 0.8,
+    wholesale_price: 38.0,
+    retail_price: 79.0,
+    carton_pack: 12,
+    min_order_qty: 12,
+  },
+  "5000004039933": {
+    sku: "5000004039933",
+    title: "Veste Blazer Casual",
+    category: "WOMEN",
+    store: "Magasin Sousse Centre (Sahel)",
+    store_id: "28f1a647-7159-449c-a728-5e973f463915",
+    on_hand: 1,
+    base_daily_demand: 3.0,
+    demand_std: 1.1,
+    lead_time_std: 0.7,
+    wholesale_price: 62.0,
+    retail_price: 129.0,
+    carton_pack: 6,
+    min_order_qty: 6,
+  },
+};
+
+const simParams = {
+  selectedSku: "5000004039902",
+  serviceLevel: 0.95,
+  leadTimeDays: 4,
+  demandShock: 0.0,
+  budgetLimit: 3000,
+  activeScenario: "nominal",
+};
+
+function invNormal(p) {
+  if (p >= 0.999) return 3.09;
+  if (p >= 0.995) return 2.58;
+  if (p >= 0.99) return 2.33;
+  if (p >= 0.98) return 2.05;
+  if (p >= 0.95) return 1.645;
+  if (p >= 0.90) return 1.28;
+  if (p >= 0.85) return 1.04;
+  return 0.84;
+}
+
+function computeSimulation(skuData, sl, lt, shock, budget) {
+  const baseDemand = skuData.base_daily_demand;
+  const effDemand = baseDemand * (1 + shock);
+  const z = invNormal(sl);
+
+  const ltdVariance =
+    lt * Math.pow(skuData.demand_std * (1 + shock * 0.4), 2) +
+    Math.pow(effDemand, 2) * Math.pow(skuData.lead_time_std, 2);
+  const sigmaLTD = Math.sqrt(ltdVariance);
+  const safetyStock = Math.ceil(z * sigmaLTD);
+  const reorderPoint = Math.ceil(effDemand * lt + safetyStock);
+  const rawDeficit = Math.max(0, reorderPoint - skuData.on_hand);
+  const targetPacks = Math.ceil(Math.max(rawDeficit, skuData.min_order_qty) / skuData.carton_pack);
+  const recommendedQty = targetPacks * skuData.carton_pack;
+  const landedCost = Math.round(recommendedQty * skuData.wholesale_price * 1.03 * 100) / 100;
+  const projectedRevenue = Math.round(recommendedQty * skuData.retail_price * 100) / 100;
+  const projectedProfit = Math.round((projectedRevenue - landedCost) * 100) / 100;
+  const marginPct = Math.round(((projectedProfit / projectedRevenue) * 100) * 10) / 10;
+  const budgetExceeded = landedCost > budget;
+  const stockoutRisk = (1 - sl) * 100;
+
+  // 30-Day Trajectory projection
+  const trajectory = [];
+  let currentStock = skuData.on_hand;
+  let stockoutDays = 0;
+  const arrivalDay = lt;
+
+  for (let day = 0; day <= 30; day++) {
+    if (day > 0) {
+      const dayFactor = day % 7 === 5 || day % 7 === 6 ? 1.25 : 0.92;
+      const dailyConsumption = effDemand * dayFactor;
+      currentStock = Math.max(0, currentStock - dailyConsumption);
+
+      if (day === arrivalDay) {
+        currentStock += recommendedQty;
+      }
+      if (currentStock === 0) {
+        stockoutDays++;
+      }
+    }
+    trajectory.push({
+      day,
+      stock: Math.round(currentStock * 10) / 10,
+      safetyStock,
+      reorderPoint,
+      isStockout: currentStock === 0,
+      isArrival: day === arrivalDay,
+    });
+  }
+
+  return {
+    effDemand: Math.round(effDemand * 10) / 10,
+    z: Math.round(z * 100) / 100,
+    sigmaLTD: Math.round(sigmaLTD * 10) / 10,
+    safetyStock,
+    reorderPoint,
+    recommendedQty,
+    cartonCount: targetPacks,
+    landedCost,
+    projectedProfit,
+    marginPct,
+    budgetExceeded,
+    stockoutRisk: Math.round(stockoutRisk * 10) / 10,
+    stockoutDays,
+    trajectory,
+  };
+}
+
+function renderSimulationTrajectoryChart(trajectory, reorderPoint, safetyStock, lt) {
+  const width = 800;
+  const height = 240;
+  const padL = 48;
+  const padR = 24;
+  const padT = 20;
+  const padB = 30;
+  const chartW = width - padL - padR;
+  const chartH = height - padT - padB;
+
+  const maxVal = Math.max(
+    ...trajectory.map((p) => p.stock),
+    reorderPoint * 1.15,
+    25
+  );
+
+  const getX = (d) => padL + (d / 30) * chartW;
+  const getY = (v) => padT + chartH - (v / maxVal) * chartH;
+
+  const gridYVals = [0, Math.round(maxVal * 0.5), Math.round(maxVal)];
+  const gridLines = gridYVals
+    .map((val) => {
+      const y = getY(val);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2,2"/>
+        <text x="${padL - 8}" y="${y + 4}" fill="#94A3B8" font-size="10" font-family="'JetBrains Mono', monospace" text-anchor="end">${val}</text>
+      `;
+    })
+    .join("");
+
+  const ySS = getY(safetyStock);
+  const yROP = getY(reorderPoint);
+
+  const ssLine = `
+    <line x1="${padL}" y1="${ySS}" x2="${width - padR}" y2="${ySS}" stroke="#5fd27a" stroke-width="2" stroke-dasharray="4,4"/>
+    <text x="${width - padR - 4}" y="${ySS - 4}" fill="#5fd27a" font-size="10" font-weight="800" text-anchor="end">SS (${safetyStock} u)</text>
+  `;
+
+  const ropLine = `
+    <line x1="${padL}" y1="${yROP}" x2="${width - padR}" y2="${yROP}" stroke="#e5352b" stroke-width="2" stroke-dasharray="4,4"/>
+    <text x="${width - padR - 4}" y="${yROP - 4}" fill="#e5352b" font-size="10" font-weight="800" text-anchor="end">ROP (${reorderPoint} u)</text>
+  `;
+
+  const xArrival = getX(lt);
+  const arrivalMarker = `
+    <line x1="${xArrival}" y1="${padT}" x2="${xArrival}" y2="${padT + chartH}" stroke="#c6ff00" stroke-width="2.5" stroke-dasharray="3,3"/>
+    <rect x="${xArrival - 38}" y="${padT}" width="76" height="20" rx="6" fill="#c6ff00" stroke="#17181f" stroke-width="2"/>
+    <text x="${xArrival}" y="${padT + 14}" fill="#17181f" font-size="9.5" font-weight="900" text-anchor="middle">📦 J+${lt} Arrivée</text>
+  `;
+
+  const points = trajectory.map((p) => `${getX(p.day)},${getY(p.stock)}`).join(" ");
+  const areaPoints = `${getX(0)},${getY(0)} ${points} ${getX(30)},${getY(0)}`;
+
+  const nodes = trajectory
+    .filter((_, idx) => idx % 2 === 0 || idx === lt)
+    .map((p) => {
+      const cx = getX(p.day);
+      const cy = getY(p.stock);
+      const isCritical = p.stock === 0;
+      const fillColor = isCritical ? "#e5352b" : p.day === lt ? "#c6ff00" : "#ffc900";
+      const strokeColor = "#17181f";
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${p.day === lt ? 6 : 4}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5" class="chart-point" data-tooltip="Jour ${p.day} : Stock projeté = ${p.stock} unités ${p.isStockout ? '⚠️ RUPTURE !' : ''}"/>
+      `;
+    })
+    .join("");
+
+  const xLabels = [0, 5, 10, 15, 20, 25, 30]
+    .map((d) => {
+      const x = getX(d);
+      return `<text x="${x}" y="${height - 8}" fill="#a6abb9" font-size="10" font-family="'JetBrains Mono', monospace" font-weight="700" text-anchor="middle">J${d}</text>`;
+    })
+    .join("");
+
+  return `
+    <svg viewBox="0 0 ${width} ${height}" style="inline-size:100%;max-block-size:${height}px;overflow:visible;">
+      <defs>
+        <linearGradient id="simAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffc900" stop-opacity="0.35"/>
+          <stop offset="60%" stop-color="#ffc900" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#ffc900" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      ${ssLine}
+      ${ropLine}
+      ${arrivalMarker}
+      <polygon points="${areaPoints}" fill="url(#simAreaGrad)"/>
+      <polyline points="${points}" fill="none" stroke="#ffc900" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${nodes}
+      ${xLabels}
+    </svg>
+  `;
+}
+
+function renderSimulationView(snap) {
+  const item = SIM_CATALOG[simParams.selectedSku] || SIM_CATALOG["5000004039902"];
+  const sim = computeSimulation(
+    item,
+    simParams.serviceLevel,
+    simParams.leadTimeDays,
+    simParams.demandShock,
+    simParams.budgetLimit
+  );
+
+  const baseline = computeSimulation(item, 0.95, 4, 0.0, 3000);
+  const ssDelta = sim.safetyStock - baseline.safetyStock;
+  const qtyDelta = sim.recommendedQty - baseline.recommendedQty;
+  const costDelta = Math.round((sim.landedCost - baseline.landedCost) * 100) / 100;
+  const profitDelta = Math.round((sim.projectedProfit - baseline.projectedProfit) * 100) / 100;
+
+  const skuOptions = Object.values(SIM_CATALOG)
+    .map(
+      (c) =>
+        `<option value="${c.sku}" ${c.sku === item.sku ? "selected" : ""}>${esc(c.title)} (${c.sku}) · ${esc(c.store)}</option>`
+    )
+    .join("");
+
+  return `
+    <div class="sim-studio-shell">
+      <!-- Scenario Presets Bar -->
+      <section class="sim-preset-bar" aria-label="Scénarios pré-configurés">
+        <span class="sim-preset-label">Scénarios Rapides :</span>
+        <button class="sim-preset-btn ${simParams.activeScenario === "nominal" ? "active" : ""}" data-scenario="nominal" type="button">
+          ⚡ Nominal (95% SL · 4j délai)
+        </button>
+        <button class="sim-preset-btn ${simParams.activeScenario === "crisis" ? "active" : ""}" data-scenario="crisis" type="button">
+          🚨 Retard Douane/Fournisseur (+5j)
+        </button>
+        <button class="sim-preset-btn ${simParams.activeScenario === "ramadan" ? "active" : ""}" data-scenario="ramadan" type="button">
+          🌙 Pic Ramadan / Soldes (+60% vol)
+        </button>
+        <button class="sim-preset-btn ${simParams.activeScenario === "budget_tight" ? "active" : ""}" data-scenario="budget_tight" type="button">
+          💰 Budget Serré (Cap 1 200 DT)
+        </button>
+        <button class="sim-preset-btn ${simParams.activeScenario === "vip_zero_stockout" ? "active" : ""}" data-scenario="vip_zero_stockout" type="button">
+          🛡️ Zéro Rupture VIP (99.5% SL)
+        </button>
+      </section>
+
+      <!-- Main Workbench Grid Layout -->
+      <div class="sim-grid-layout">
+        <!-- Left: Interactive Controller Card -->
+        <aside class="sim-controller-card" aria-label="Paramètres de simulation">
+          <div class="sim-panel-title">
+            <span>🎛️ Contrôleur de Scénario</span>
+            <button id="simResetBtn" class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" type="button">Reset</button>
+          </div>
+
+          <!-- SKU Selector -->
+          <div class="sim-control-group">
+            <label for="simSkuSelect" class="sim-slider-label">Article &amp; Magasin Évalué</label>
+            <select id="simSkuSelect" class="sim-select">
+              ${skuOptions}
+            </select>
+            <div class="sim-sub-hint">Stock actuel rayon : <strong>${item.on_hand} unités</strong> | Carton PCB : <strong>${item.carton_pack} u</strong></div>
+          </div>
+
+          <!-- Slider 1: Service Level -->
+          <div class="sim-control-group">
+            <div class="sim-label-row">
+              <span class="sim-slider-label">Niveau de Service Cible</span>
+              <span class="sim-val-badge" id="simValSL">${Math.round(simParams.serviceLevel * 1000) / 10}%</span>
+            </div>
+            <input type="range" id="simSliderSL" class="sim-slider" min="0.85" max="0.999" step="0.005" value="${simParams.serviceLevel}"/>
+            <div class="sim-sub-hint">Quantile Gaussien Z = <strong>${sim.z}</strong> (Probabilité de non-rupture)</div>
+          </div>
+
+          <!-- Slider 2: Lead Time Days -->
+          <div class="sim-control-group">
+            <div class="sim-label-row">
+              <span class="sim-slider-label">Délai Fournisseur (Lead Time)</span>
+              <span class="sim-val-badge" id="simValLT">${simParams.leadTimeDays} jours</span>
+            </div>
+            <input type="range" id="simSliderLT" class="sim-slider" min="1" max="14" step="1" value="${simParams.leadTimeDays}"/>
+            <div class="sim-sub-hint">Délai standard : 4j | Retard simulé : <strong>${simParams.leadTimeDays - 4 > 0 ? "+" + (simParams.leadTimeDays - 4) + "j" : "0j"}</strong></div>
+          </div>
+
+          <!-- Slider 3: Demand Shock -->
+          <div class="sim-control-group">
+            <div class="sim-label-row">
+              <span class="sim-slider-label">Choc de Demande Volumétrique</span>
+              <span class="sim-val-badge" id="simValShock">${simParams.demandShock >= 0 ? "+" : ""}${Math.round(simParams.demandShock * 100)}%</span>
+            </div>
+            <input type="range" id="simSliderShock" class="sim-slider" min="-0.5" max="1.5" step="0.05" value="${simParams.demandShock}"/>
+            <div class="sim-sub-hint">Demande quotidienne effective : <strong>${sim.effDemand} unités / jour</strong></div>
+          </div>
+
+          <!-- Slider 4: Budget Limit -->
+          <div class="sim-control-group">
+            <div class="sim-label-row">
+              <span class="sim-slider-label">Plafond Budgétaire Alloué</span>
+              <span class="sim-val-badge" id="simValBudget">${fmtTND(simParams.budgetLimit)}</span>
+            </div>
+            <input type="range" id="simSliderBudget" class="sim-slider" min="500" max="8000" step="100" value="${simParams.budgetLimit}"/>
+            <div class="sim-sub-hint ${sim.budgetExceeded ? 'val-critical' : ''}">
+              ${sim.budgetExceeded ? '⚠️ Dépassement de budget détecté !' : 'Budget suffisant pour cette commande'}
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right: Live Analytical & Visual Deck -->
+        <main class="sim-analytics-deck">
+          <!-- 4 KPI Tiles -->
+          <section class="sim-kpi-row" aria-label="Indicateurs clés simulés">
+            <div class="sim-kpi-tile">
+              <span class="sim-kpi-kicker">Stock de Sécurité (SS)</span>
+              <span class="sim-kpi-num">${sim.safetyStock} <span style="font-size:14px;color:var(--slate-400);font-weight:600;">u</span></span>
+              <span class="sim-kpi-delta ${ssDelta >= 0 ? 'pos' : 'neg'}">
+                ${ssDelta >= 0 ? '+' : ''}${ssDelta} u vs nominal
+              </span>
+            </div>
+
+            <div class="sim-kpi-tile">
+              <span class="sim-kpi-kicker">Point de Commande (ROP)</span>
+              <span class="sim-kpi-num">${sim.reorderPoint} <span style="font-size:14px;color:var(--slate-400);font-weight:600;">u</span></span>
+              <span class="sim-kpi-delta neutral">
+                Seuil de déclenchement
+              </span>
+            </div>
+
+            <div class="sim-kpi-tile">
+              <span class="sim-kpi-kicker">Commande Proposée</span>
+              <span class="sim-kpi-num">${sim.recommendedQty} <span style="font-size:14px;color:var(--slate-400);font-weight:600;">u</span></span>
+              <span class="sim-kpi-delta ${qtyDelta >= 0 ? 'pos' : 'neg'}">
+                ${sim.cartonCount} cartons PCB (${qtyDelta >= 0 ? '+' : ''}${qtyDelta} u)
+              </span>
+            </div>
+
+            <div class="sim-kpi-tile">
+              <span class="sim-kpi-kicker">Budget &amp; Marge Nette</span>
+              <span class="sim-kpi-num">${fmtTND(sim.landedCost)}</span>
+              <span class="sim-kpi-delta pos">
+                +${fmtTND(sim.projectedProfit)} marge (${sim.marginPct}%)
+              </span>
+            </div>
+          </section>
+
+          <!-- 30-Day Trajectory Interactive Chart -->
+          <section class="sim-chart-card">
+            <div class="sim-chart-head">
+              <div>
+                <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);margin-bottom:2px;">
+                  Projection d'Épuisement &amp; Réapprovisionnement à 30 Jours
+                </h3>
+                <p style="font-size:12px;color:var(--slate-500);">
+                  Simulation jour par jour intégrant la variabilité du week-end, le seuil de sécurité et l'arrivée du carton au jour J+${simParams.leadTimeDays}.
+                </p>
+              </div>
+
+              <div class="sim-chart-legend">
+                <span><span class="legend-dot" style="background:#4F46E5;"></span> Stock projeté</span>
+                <span><span class="legend-line" style="background:#F59E0B;"></span> Stock Sécurité</span>
+                <span><span class="legend-line" style="background:#DC2626;"></span> ROP Seuil</span>
+              </div>
+            </div>
+
+            ${renderSimulationTrajectoryChart(sim.trajectory, sim.reorderPoint, sim.safetyStock, simParams.leadTimeDays)}
+          </section>
+
+          <!-- Side-by-side Comparative Table -->
+          <section class="sim-matrix-card">
+            <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);margin-bottom:4px;">
+              Tableau Comparatif : Scénario Nominal vs Scénario Simulé
+            </h3>
+            <p style="font-size:12px;color:var(--slate-500);margin-bottom:12px;">
+              Mesure directe de la sensibilité logistique et financière pour l'article <strong>${esc(item.title)}</strong>.
+            </p>
+
+            <table class="sim-diff-table" aria-label="Tableau comparatif des scénarios">
+              <thead>
+                <tr>
+                  <th>Indicateur d'Approvisionnement</th>
+                  <th>Configuration Nominale</th>
+                  <th>Scénario Simulé</th>
+                  <th>Impact / Écart (Δ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Niveau de service ciblé (SL)</strong></td>
+                  <td>95.0% (Z = 1.645)</td>
+                  <td><strong>${Math.round(simParams.serviceLevel * 1000) / 10}% (Z = ${sim.z})</strong></td>
+                  <td><span class="badge ${simParams.serviceLevel >= 0.95 ? 'badge-ok' : 'badge-warn'}">${simParams.serviceLevel >= 0.95 ? 'Protection Renforcée' : 'Tolérance Rupture'}</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Délai fournisseur (Lead Time)</strong></td>
+                  <td>4 jours ouvrés</td>
+                  <td><strong>${simParams.leadTimeDays} jours</strong></td>
+                  <td><span class="badge ${simParams.leadTimeDays > 4 ? 'badge-danger' : 'badge-ok'}">${simParams.leadTimeDays > 4 ? '+' + (simParams.leadTimeDays - 4) + ' jours de retard' : 'Délai standard'}</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Stock de Sécurité (SS)</strong></td>
+                  <td>${baseline.safetyStock} unités</td>
+                  <td><strong>${sim.safetyStock} unités</strong></td>
+                  <td><strong>${ssDelta >= 0 ? '+' : ''}${ssDelta} unités</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Seuil de réappro (ROP)</strong></td>
+                  <td>${baseline.reorderPoint} unités</td>
+                  <td><strong>${sim.reorderPoint} unités</strong></td>
+                  <td><strong>${sim.reorderPoint - baseline.reorderPoint >= 0 ? '+' : ''}${sim.reorderPoint - baseline.reorderPoint} unités</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Volume recommandé (Cartons PCB)</strong></td>
+                  <td>${baseline.cartonCount} cartons (${baseline.recommendedQty} u)</td>
+                  <td><strong>${sim.cartonCount} cartons (${sim.recommendedQty} u)</strong></td>
+                  <td><strong>${qtyDelta >= 0 ? '+' : ''}${qtyDelta} unités</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Coût d'achat total (avec +3% G. Flux)</strong></td>
+                  <td>${fmtTND(baseline.landedCost)}</td>
+                  <td><strong>${fmtTND(sim.landedCost)}</strong></td>
+                  <td><strong>${costDelta >= 0 ? '+' : ''}${fmtTND(costDelta)}</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Marge brute prévisionnelle</strong></td>
+                  <td>${fmtTND(baseline.projectedProfit)} (${baseline.marginPct}%)</td>
+                  <td><strong>${fmtTND(sim.projectedProfit)} (${sim.marginPct}%)</strong></td>
+                  <td><strong style="color:var(--emerald)">${profitDelta >= 0 ? '+' : ''}${fmtTND(profitDelta)}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Bridge Banner to HITL Restock Portal -->
+          <section class="sim-bridge-banner" aria-label="Action de validation HITL">
+            <div class="sim-bridge-info">
+              <div class="sim-bridge-title">
+                <span>⚡ Passer de la Simulation à l'Action</span>
+              </div>
+              <div class="sim-bridge-desc">
+                Vous souhaitez appliquer cette recommandation optimisée (<strong>${sim.recommendedQty} unités / ${sim.cartonCount} cartons</strong>) 
+                à la fiche de réapprovisionnement du <strong>${esc(item.store)}</strong> ? La fiche sera immédiatement mise à jour dans le Store Restock Portal pour validation par le gérant.
+              </div>
+            </div>
+
+            <button id="simInjectHitlBtn" class="btn" style="background:#FFFFFF;color:var(--primary);font-weight:700;padding:12px 20px;border:none;box-shadow:0 4px 14px rgba(0,0,0,0.18);" type="button">
+              ⚡ Injecter dans la Fiche HITL
+            </button>
+          </section>
+        </main>
+      </div>
+    </div>
+  `;
+}
+
+function bindSimulationEvents() {
+  document.querySelectorAll(".sim-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const scenario = btn.getAttribute("data-scenario");
+      simParams.activeScenario = scenario;
+      if (scenario === "nominal") {
+        simParams.serviceLevel = 0.95;
+        simParams.leadTimeDays = 4;
+        simParams.demandShock = 0.0;
+        simParams.budgetLimit = 3000;
+      } else if (scenario === "crisis") {
+        simParams.serviceLevel = 0.95;
+        simParams.leadTimeDays = 9;
+        simParams.demandShock = 0.0;
+        simParams.budgetLimit = 4000;
+      } else if (scenario === "ramadan") {
+        simParams.serviceLevel = 0.98;
+        simParams.leadTimeDays = 4;
+        simParams.demandShock = 0.6;
+        simParams.budgetLimit = 6000;
+      } else if (scenario === "budget_tight") {
+        simParams.serviceLevel = 0.90;
+        simParams.leadTimeDays = 4;
+        simParams.demandShock = 0.0;
+        simParams.budgetLimit = 1200;
+      } else if (scenario === "vip_zero_stockout") {
+        simParams.serviceLevel = 0.995;
+        simParams.leadTimeDays = 4;
+        simParams.demandShock = 0.0;
+        simParams.budgetLimit = 5000;
+      }
+      renderActiveView();
+      showToast(`Scénario activé : ${btn.textContent.trim()}`, "info");
+    });
+  });
+
+  const skuSelect = document.getElementById("simSkuSelect");
+  if (skuSelect) {
+    skuSelect.addEventListener("change", (e) => {
+      simParams.selectedSku = e.target.value;
+      renderActiveView();
+    });
+  }
+
+  const slSlider = document.getElementById("simSliderSL");
+  if (slSlider) {
+    slSlider.addEventListener("input", (e) => {
+      simParams.serviceLevel = parseFloat(e.target.value);
+      simParams.activeScenario = "custom";
+      renderActiveView();
+    });
+  }
+
+  const ltSlider = document.getElementById("simSliderLT");
+  if (ltSlider) {
+    ltSlider.addEventListener("input", (e) => {
+      simParams.leadTimeDays = parseInt(e.target.value, 10);
+      simParams.activeScenario = "custom";
+      renderActiveView();
+    });
+  }
+
+  const shockSlider = document.getElementById("simSliderShock");
+  if (shockSlider) {
+    shockSlider.addEventListener("input", (e) => {
+      simParams.demandShock = parseFloat(e.target.value);
+      simParams.activeScenario = "custom";
+      renderActiveView();
+    });
+  }
+
+  const budgetSlider = document.getElementById("simSliderBudget");
+  if (budgetSlider) {
+    budgetSlider.addEventListener("input", (e) => {
+      simParams.budgetLimit = parseInt(e.target.value, 10);
+      simParams.activeScenario = "custom";
+      renderActiveView();
+    });
+  }
+
+  const resetBtn = document.getElementById("simResetBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      simParams.serviceLevel = 0.95;
+      simParams.leadTimeDays = 4;
+      simParams.demandShock = 0.0;
+      simParams.budgetLimit = 3000;
+      simParams.activeScenario = "nominal";
+      renderActiveView();
+      showToast("Paramètres réinitialisés au scénario nominal.", "info");
+    });
+  }
+
+  const injectBtn = document.getElementById("simInjectHitlBtn");
+  if (injectBtn) {
+    injectBtn.addEventListener("click", () => {
+      const item = SIM_CATALOG[simParams.selectedSku];
+      const sim = computeSimulation(
+        item,
+        simParams.serviceLevel,
+        simParams.leadTimeDays,
+        simParams.demandShock,
+        simParams.budgetLimit
+      );
+
+      const cards = (typeof portalState !== "undefined" && portalState.cards) ? portalState.cards : [];
+      const matchingCard = cards.find((c) => c.sku_bcu === item.sku);
+      if (matchingCard) {
+        matchingCard.recommended_quantity = sim.recommendedQty;
+        matchingCard.carton_count = sim.cartonCount;
+        matchingCard.safety_stock = sim.safetyStock;
+        matchingCard.reorder_point = sim.reorderPoint;
+        matchingCard.total_landed_cost_tnd = sim.landedCost;
+        matchingCard.status = "PENDING_REVIEW";
+        matchingCard.ai_rationale = `Paramètres optimisés depuis le What-If Simulation Studio : Niveau de service = ${Math.round(simParams.serviceLevel * 100)}%, Délai = ${simParams.leadTimeDays}j, Demande = ${sim.effDemand} u/j. Commande recommandée : ${sim.recommendedQty} unités (${sim.cartonCount} cartons).`;
+      }
+
+      showToast(`✅ Fiche HITL mise à jour : ${sim.recommendedQty} unités (${sim.cartonCount} cartons) pour ${item.title}.`, "success");
+      setTimeout(() => {
+        switchView("automation");
+      }, 900);
+    });
+  }
+}
+
 function renderActiveView() {
   const snap = state.snapshot;
   if (!snap) return;
@@ -2798,6 +3462,9 @@ function renderActiveView() {
 
   if (state.activeView === "overview") {
     el.container.innerHTML = renderOverview(snap);
+  } else if (state.activeView === "simulation") {
+    el.container.innerHTML = renderSimulationView(snap);
+    bindSimulationEvents();
   } else if (state.activeView === "catalog") {
     el.container.innerHTML = renderCatalogView(snap);
   } else if (state.activeView === "orders") {
@@ -2859,6 +3526,15 @@ el.search.addEventListener("input", (evt) => {
 });
 
 el.refreshBtn.addEventListener("click", fetchSnapshot);
+
+if (el.storeSelector) {
+  el.storeSelector.addEventListener("change", (e) => {
+    state.selectedStore = e.target.value;
+    const storeLabel = e.target.options[e.target.selectedIndex].text;
+    showToast(`Filtre magasin actif : ${storeLabel}`, "info");
+    renderActiveView();
+  });
+}
 
 el.exportBtn.addEventListener("click", () => {
   if (!state.snapshot) return;

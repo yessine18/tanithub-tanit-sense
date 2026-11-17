@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800;9..144,900&amp;family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/dashboard/static/styles.css?v=8.0" />
+  <link rel="stylesheet" href="/dashboard/static/styles.css?v=12.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -87,7 +87,7 @@
           </button>
 
           <!-- Section 2: Réapprovisionnement & HITL -->
-          <div class="nav-section-label">RÉAPPROVISIONNEMENT (HITL)</div>
+          <div class="nav-section-label">RÉAPPROVISIONNEMENT &amp; DÉCISIONS</div>
 
           <button class="nav-item nav-item-highlight" data-view="automation" type="button" title="Store Restock Portal">
             <span class="nav-icon nav-icon-accent" aria-hidden="true">
@@ -101,6 +101,27 @@
               <span class="nav-hint">Validation Décisions</span>
             </span>
             <span class="nav-badge-pill">⚡ HITL</span>
+          </button>
+
+          <button class="nav-item nav-item-simulation" data-view="simulation" type="button" title="Simulateur What-If">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+            </span>
+            <span class="nav-copy">
+              <span class="nav-label">Simulateur What-If</span>
+              <span class="nav-hint">Scénarios &amp; Sensibilité</span>
+            </span>
+            <span class="nav-badge-pill" style="background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE;font-weight:700;">Studio</span>
           </button>
 
           <!-- Section 3: Données & Architecture -->
@@ -195,6 +216,20 @@
         </div>
 
         <div class="topbar-right">
+          <!-- Topbar Store Switcher -->
+          <div class="topbar-store-selector" title="Filtrer par magasin">
+            <svg class="store-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <select id="storeSelector" class="store-select" aria-label="Sélectionner le magasin actif">
+              <option value="ALL">Tous les magasins (Réseau)</option>
+              <option value="BARSHA" selected>Magasin Barsha (Grand Tunis)</option>
+              <option value="LAC_NORD">Magasin Lac (Tunis Nord)</option>
+              <option value="SOUSSE">Magasin Sousse Centre (Sahel)</option>
+            </select>
+          </div>
+
           <label class="search-box" aria-label="Rechercher des articles, magasins ou décisions">
             <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -228,6 +263,7 @@
       <!-- Mobile Compact Pill Bar (shown only on small screens) -->
       <nav class="mobile-pill-switcher" aria-label="Navigation mobile">
         <button class="mob-pill active" data-view="overview" type="button">Vue d'ensemble</button>
+        <button class="mob-pill" data-view="simulation" type="button">What-If Studio</button>
         <button class="mob-pill" data-view="catalog" type="button">Catalogue</button>
         <button class="mob-pill" data-view="orders" type="button">Commandes</button>
         <button class="mob-pill" data-view="automation" type="button">Réappro (HITL)</button>
@@ -251,6 +287,9 @@
   <!-- Shared Interactive SVG Tooltip -->
   <div id="chartTooltip" class="chart-tooltip hidden" role="status" aria-live="polite"></div>
 
-  <script src="/dashboard/static/app.js?v=8.0" defer></script>
+  <!-- Modern Floating Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/dashboard/static/app.js?v=12.0" defer></script>
 </body>
 </html>
