@@ -45,7 +45,14 @@ def create_application() -> FastAPI:
 
     @application.get("/dashboard", include_in_schema=False)
     async def serve_dashboard() -> FileResponse:
-        return FileResponse(_DASHBOARD_DIR / "index.html")
+        return FileResponse(
+            _DASHBOARD_DIR / "index.html",
+            headers={
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0",
+            },
+        )
 
     return application
 

@@ -1,6 +1,6 @@
 import math
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 
 class ReplenishmentInput(BaseModel):
@@ -21,13 +21,21 @@ class ReplenishmentInput(BaseModel):
     carton_pack_qty: int = Field(default=1, ge=1, description="Packaging multiple (PCB)")
     min_order_qty: int = Field(default=1, ge=1, description="Supplier Minimum Order Quantity (MOQ)")
     unit_retail_price: float = Field(gt=0.0, description="Store selling price in TND")
-    c1_wholesale_price: float = Field(gt=0.0, description="Base wholesale unit price in TND")
+    base_wholesale_price: float = Field(
+        gt=0.0,
+        validation_alias=AliasChoices("base_wholesale_price", "c1_wholesale_price"),
+        description="Base wholesale unit price in TND",
+    )
     tiered_prices: dict[int, float] | None = Field(
         default=None, description="Volume tier brackets: {min_units: unit_price}"
     )
     holding_cost_rate_annual: float = Field(
         default=0.20, description="Annual inventory holding cost rate (20%)"
     )
+
+    @property
+    def c1_wholesale_price(self) -> float:
+        return self.base_wholesale_price
 
 
 class ReplenishmentDecision(BaseModel):
@@ -107,10 +115,10 @@ class ReplenishmentSolver:
         pack_units = math.ceil(raw_deficit / inp.carton_pack_qty) * inp.carton_pack_qty
         base_order_qty = max(inp.min_order_qty, pack_units)
 
-        # Evaluate C1-C5 tier jump if tiered pricing exists
+        # Evaluate volume discount tier jump if tiered pricing exists
         selected_qty = base_order_qty
         selected_price = inp.c1_wholesale_price
-        selected_tier = "C1"
+        selected_tier = "STANDARD"
 
         if inp.tiered_prices:
             holding_cost_daily = (inp.holding_cost_rate_annual / 365.0) * inp.c1_wholesale_price

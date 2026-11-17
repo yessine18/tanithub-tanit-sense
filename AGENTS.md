@@ -28,7 +28,7 @@ Every agent working on this codebase must strictly adhere to these non-negotiabl
 
 | # | Invariant Rule | Operational Enforcement |
 |---|---|---|
-| **INV-01** | **Statistical Core Runs Outside LLMs** | All demand forecasts, smoothing, and optimization math (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, C1–C5) execute in deterministic Python/PostgreSQL. **LLMs NEVER compute numerical forecasts.** |
+| **INV-01** | **Statistical Core Runs Outside LLMs** | All demand forecasts, smoothing, and optimization math (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, volume discounts) execute in deterministic Python/PostgreSQL. **LLMs NEVER compute numerical forecasts.** |
 | **INV-02** | **Strict Human-in-the-Loop (HITL)** | Tanit-Sense only prepares explainable restock recommendations. **ZERO automated B2B purchase orders** are submitted without explicit, authenticated store manager approval. |
 | **INV-03** | **Multi-Tenancy via PostgreSQL RLS** | Multi-tenant isolation is enforced at the database engine layer via `SET LOCAL app.current_tenant_id`. No application query or LLM prompt can bypass tenant boundaries. |
 | **INV-04** | **Degrade Gracefully: Block Required, Neutralize Optional** | Stale ($> 48\text{h}$) or corrupted POS sales/stock data **BLOCKS** forecasting for the affected store. Stale or failing external signals (weather, trends) are safely **NEUTRALIZED** ($\delta=0$). |
@@ -43,7 +43,7 @@ Every agent working on this codebase must strictly adhere to these non-negotiabl
 
 The agent ecosystem includes 13 custom progressive-disclosure skills located in `.agents/skills/`. The agent must reference and activate these skills whenever performing relevant tasks:
 
-1. [`tanithub-domain-knowledge`](.agents/skills/tanithub-domain-knowledge/SKILL.md): Business actors, C1–C5 pricing, G. Flux (+3%), ZenLogistiques WaaS.
+1. [`tanithub-domain-knowledge`](.agents/skills/tanithub-domain-knowledge/SKILL.md): Business actors, wholesale pricing, G. Flux (+3%), ZenLogistiques WaaS.
 2. [`tanithub-actor-role-permissions`](.agents/skills/tanithub-actor-role-permissions/SKILL.md): RBAC, subscription packages (Starter, Premium, Premium Tanithub), RLS policies.
 3. [`tanithub-integration`](.agents/skills/tanithub-integration/SKILL.md): B2B marketplace API contracts, idempotency, draft PO submission.
 4. [`tanit-sense-project-context`](.agents/skills/tanit-sense-project-context/SKILL.md): Architecture philosophy, 9-step closed-loop model, hardware topology.

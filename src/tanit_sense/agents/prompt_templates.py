@@ -54,19 +54,19 @@ def build_deterministic_template_narrative(facts: dict[str, object]) -> Narrativ
     cartons = facts.get("carton_count", 0)
     eff_inv = facts.get("effective_inventory", 0)
     rop = facts.get("reorder_point", 0)
-    tier = str(facts.get("unlocked_price_tier", "C1"))
+    tier = str(facts.get("unlocked_price_tier", "STANDARD"))
     category = str(facts.get("demand_category", "SMOOTH"))
     conf = float(str(facts.get("confidence_score", 0.0)))
 
     label = f"{title} ({sku})" if title else sku
     summary = (
         f"Restock recommended for {label}: effective stock ({eff_inv} units) is below "
-        f"reorder point ({rop} units). Proposed order: {qty} units ({cartons} packs, tier {tier})."
+        f"reorder point ({rop} units). Proposed order: {qty} units ({cartons} packs, {tier} tier)."
     )
     drivers = [
         f"Demand pattern classified as {category}",
         f"Deterministic confidence score: {conf:.0%}",
-        f"Pricing tier selected: {tier}",
+        f"Order packaging: {cartons} cartons ({qty} units total)",
     ]
     risk_note = "Generated via deterministic fallback template (DGX Spark LLM offline or bypassed)."
     return NarrativeOutput(summary=summary[:500], key_drivers=drivers, risk_note=risk_note[:250])

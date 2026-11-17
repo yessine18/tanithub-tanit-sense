@@ -75,4 +75,4 @@ Activate this skill whenever:
 
 ## 12. Related Skills
 - [tanit-sense-architecture-governance](../tanit-sense-architecture-governance/SKILL.md) — Source-of-truth precedence hierarchy and ADR lifecycles.
-- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Commercial platform relationships, C1–C5 pricing, and ZenLogistiques logistics.
+- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Commercial platform relationships, wholesale pricing, and ZenLogistiques logistics.

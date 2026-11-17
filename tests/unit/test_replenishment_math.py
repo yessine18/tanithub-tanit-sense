@@ -74,13 +74,13 @@ def test_restock_rounds_to_carton_and_satisfies_moq():
     assert decision.total_landed_procurement_cost == expected_landed
 
 
-def test_c1_c5_volume_tier_jump_optimization():
+def test_volume_tier_jump_optimization():
     # Deficit requires 40 units. Carton = 10. MOQ = 20.
-    # Base order would be 40 units @ C1 = 50 DT (cost = 2000 DT)
-    # Tier 50 units @ C2 = 45 DT (cost = 2250 DT)
+    # Base order would be 40 units @ base price = 50 DT (cost = 2000 DT)
+    # Tier 50 units @ discounted price = 45 DT (cost = 2250 DT)
     # Savings per unit = 5 DT. Total savings on 50 units = 250 DT.
     # Holding cost on 10 extra units for 30 days is much smaller than 250 DT.
-    # Solver should recommend jumping to 50 units to unlock C2 tier.
+    # Solver should recommend jumping to 50 units to unlock discount tier.
     inp = ReplenishmentInput(
         on_hand_units=5,
         in_transit_units=0,

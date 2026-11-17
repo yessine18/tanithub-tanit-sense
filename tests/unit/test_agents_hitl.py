@@ -127,7 +127,7 @@ async def test_dgx_client_success_and_offline_fallback() -> None:
         "carton_count": 2,
         "effective_inventory": 4,
         "reorder_point": 18,
-        "unlocked_price_tier": "C1",
+        "unlocked_price_tier": "STANDARD",
         "demand_category": "SMOOTH",
         "confidence_score": 0.85,
     }

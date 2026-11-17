@@ -10,12 +10,40 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tanit_sense.api.auth import AuthenticatedPrincipal, get_current_principal
 from tanit_sense.core.config import settings
-from tanit_sense.infrastructure.cache import IdempotencyStore, RedisIdempotencyCache
+from tanit_sense.infrastructure.cache import (
+    IdempotencyStore,
+    InMemoryIdempotencyCache,
+    RedisIdempotencyCache,
+)
 from tanit_sense.infrastructure.db.session import (
     create_async_engine_from_url,
     create_session_factory,
     get_tenant_session,
 )
+
+
+class ResilientIdempotencyCache:
+    """Wrapper that delegates to Redis when online, falling back to memory when Redis is offline."""
+
+    def __init__(
+        self,
+        redis_cache: RedisIdempotencyCache,
+        fallback: InMemoryIdempotencyCache,
+    ) -> None:
+        self._redis = redis_cache
+        self._fallback = fallback
+
+    async def acquire_lock(self, key: str, value: str, ttl_seconds: int = 86400) -> bool:
+        try:
+            return await self._redis.acquire_lock(key, value, ttl_seconds)
+        except Exception:
+            return await self._fallback.acquire_lock(key, value, ttl_seconds)
+
+    async def release_lock_if_matches(self, key: str, value: str) -> bool:
+        try:
+            return await self._redis.release_lock_if_matches(key, value)
+        except Exception:
+            return await self._fallback.release_lock_if_matches(key, value)
 
 
 @lru_cache(maxsize=1)
@@ -27,8 +55,10 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 @lru_cache(maxsize=1)
 def get_idempotency_store() -> IdempotencyStore:
-    """Lazily initialize singleton Redis SETNX idempotency store."""
-    return RedisIdempotencyCache.from_url(settings.REDIS_URL)
+    """Lazily initialize resilient Redis/Memory idempotency store."""
+    redis_cache = RedisIdempotencyCache.from_url(settings.REDIS_URL)
+    fallback = InMemoryIdempotencyCache()
+    return ResilientIdempotencyCache(redis_cache, fallback)
 
 
 async def get_tenant_db_session(

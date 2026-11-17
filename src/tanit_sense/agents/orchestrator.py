@@ -176,7 +176,7 @@ class RestockOrchestrator:
             carton_pack_qty=candidate.carton_pack_qty,
             min_order_qty=candidate.min_order_qty,
             unit_retail_price=candidate.unit_retail_price_tnd,
-            c1_wholesale_price=candidate.c1_wholesale_price_tnd,
+            base_wholesale_price=candidate.wholesale_price_tnd,
             tiered_prices=candidate.tiered_prices,
         )
         decision = ReplenishmentSolver.optimize_order_quantity(inp)
@@ -318,7 +318,7 @@ class RestockOrchestrator:
         builder.add_conditional_edges(
             "node_policy_gate",
             self._route_policy_gate,
-            {"pass": "node_context_reasoning", "abstain": END},
+            {"pass": "node_context_reasoning", "abstain": END},  # nosec B105
         )
         builder.add_edge("node_context_reasoning", "node_emit_restock_card")
         builder.add_edge("node_emit_restock_card", END)

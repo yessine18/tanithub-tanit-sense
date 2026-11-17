@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from tanit_sense.agents.prompt_templates import NarrativeOutput
 from tanit_sense.domain.replenishment import ReplenishmentDecision
@@ -34,8 +34,17 @@ class StoreCandidateContext(BaseModel):
     carton_pack_qty: int = Field(default=1, ge=1)
     min_order_qty: int = Field(default=1, ge=1)
     unit_retail_price_tnd: float = Field(gt=0.0)
-    c1_wholesale_price_tnd: float = Field(gt=0.0)
+    wholesale_price_tnd: float = Field(
+        gt=0.0,
+        validation_alias=AliasChoices("wholesale_price_tnd", "c1_wholesale_price_tnd"),
+        description="Base wholesale unit price in TND",
+    )
     tiered_prices: dict[int, float] | None = None
+
+    @property
+    def c1_wholesale_price_tnd(self) -> float:
+        return self.wholesale_price_tnd
+
     monthly_budget_remaining_tnd: float | None = Field(default=None, ge=0.0)
     cod_return_rate: float = Field(default=0.0, ge=0.0, lt=1.0)
     external_signals: dict[date, ExternalFeaturePoint] | None = None

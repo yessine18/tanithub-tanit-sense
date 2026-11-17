@@ -1,0 +1,105 @@
+{
+  "name": "n8n to Tanit-Sense Dashboard - Sales Recommendation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "Click Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 260]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "node-weekly-cron",
+      "name": "Weekly Trigger (Every Monday 06:00 AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 440]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "declencher-recommandation",
+        "options": {}
+      },
+      "id": "node-terminal-webhook",
+      "name": "Terminal Trigger (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 620],
+      "webhookId": "declencher-recommandation"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://survey-karma-patents-egg.trycloudflare.com/api/v1/hitl/cards/recommendation",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"product_title\": \"Jean Denim Slim\",\n  \"sku_bcu\": \"5000004039988\",\n  \"store_name\": \"Magasin Barsha (Grand Tunis)\",\n  \"recommended_quantity\": 30,\n  \"unit_wholesale_price_tnd\": 35.0,\n  \"unit_retail_price_tnd\": 79.0,\n  \"carton_pack_qty\": 6,\n  \"carton_count\": 5,\n  \"stockout_risk\": \"CRITICAL\",\n  \"ai_rationale\": \"Recommandation hebdomadaire envoyée par l'automatisation n8n suite à l'analyse des ventes.\"\n}",
+        "options": {}
+      },
+      "id": "node-send-to-dashboard",
+      "name": "Send Sales Recommendation to Dashboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [560, 440]
+    }
+  ],
+  "connections": {
+    "Click Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Send Sales Recommendation to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Trigger (Every Monday 06:00 AM)": {
+      "main": [
+        [
+          {
+            "node": "Send Sales Recommendation to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminal Trigger (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Send Sales Recommendation to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

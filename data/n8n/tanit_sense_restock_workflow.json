@@ -1,0 +1,129 @@
+{
+  "name": "Tanit-Sense Full End-to-End Test Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-manual-trigger",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://allowance-magic-inside-logo.trycloudflare.com/api/v1/automation/trigger-run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "dry_run",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-step-1-batch",
+      "name": "Step 1: Run Replenishment Engine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://allowance-magic-inside-logo.trycloudflare.com/api/v1/hitl/cards/pending",
+        "options": {}
+      },
+      "id": "node-step-2-fetch",
+      "name": "Step 2: Fetch Store Restock Cards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://allowance-magic-inside-logo.trycloudflare.com/api/v1/hitl/cards/3810aee6-cc84-4a8e-9baf-56c7373480ad/decision",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"store_id\": \"98bc96ff-4480-4464-aad7-da81948ea604\",\n  \"sku_bcu\": \"5000004039902\",\n  \"batch_date\": \"2026-11-16\",\n  \"action\": \"APPROVE\",\n  \"recommended_quantity\": 42,\n  \"carton_pack_qty\": 6,\n  \"expected_unit_price_tnd\": 30.0,\n  \"channel\": \"N8N_WEBHOOK\",\n  \"manager_comment\": \"Approved via n8n 1-click test workflow\"\n}",
+        "options": {}
+      },
+      "id": "node-step-3-approve",
+      "name": "Step 3: Approve Order for Card 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Step 1: Run Replenishment Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 1: Run Replenishment Engine": {
+      "main": [
+        [
+          {
+            "node": "Step 2: Fetch Store Restock Cards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 2: Fetch Store Restock Cards": {
+      "main": [
+        [
+          {
+            "node": "Step 3: Approve Order for Card 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

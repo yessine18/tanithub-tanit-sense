@@ -1,6 +1,6 @@
 ---
 name: tanithub-domain-knowledge
-description: Understand and enforce TanitHub business entities, commerce workflows, supplier/distributor/retailer boundaries, C1-C5 pricing coefficients, G. Flux clearing (+3%), and ZenLogistiques WaaS fulfillment. Activate when working on domain modeling, business rules, or commercial logic.
+description: Understand and enforce TanitHub business entities, commerce workflows, supplier/distributor/retailer boundaries, wholesale pricing structures, G. Flux clearing (+3%), and ZenLogistiques WaaS fulfillment. Activate when working on domain modeling, business rules, or commercial logic.
 color: "#7E57C2"
 tags:
   - skill
@@ -21,7 +21,7 @@ Provides comprehensive, authoritative guidance on the TanitHub commercial ecosys
 Activate this skill whenever:
 - Designing or modifying database entities representing stores, catalogs, inventory, or orders.
 - Calculating wholesale landed costs, supplier margins, or retailer profitability.
-- Evaluating C1–C5 volume tier pricing or ZenLogistiques fulfillment options.
+- Evaluating wholesale volume tier pricing or ZenLogistiques fulfillment options.
 - Interfacing with G. Flux financial clearing or platform fee structures.
 
 ## 3. Prerequisites
@@ -33,8 +33,8 @@ Activate this skill whenever:
    - Retailers (Magasins) own stock and sell to consumers.
    - Dropshippers do not own physical stock.
    - Distributors sell wholesale to retailers and dropshippers.
-   - Suppliers own master product listings and define C1–C5 price schedules.
-2. **Pricing Coefficients (C1–C5):** Model wholesale prices as piecewise step-functions. Never assume linear discounts. Always verify supplier pack sizes (PCB) and Minimum Order Quantities (MOQ).
+   - Suppliers own master product listings and define wholesale price schedules.
+2. **Wholesale Pricing & Volume Tiers:** Model wholesale prices as piecewise step-functions. Never assume linear discounts. Always verify supplier pack sizes (PCB) and Minimum Order Quantities (MOQ).
 3. **Financial Deductions:** Every profit or margin assertion must subtract:
    - TanitHub Platform Commission: $+3\%$ (G. Flux).
    - Carrier transport fees: $5\%\text{--}15\%$.
@@ -61,7 +61,7 @@ Activate this skill whenever:
 ## 9. Validation Checklist
 - [ ] Are all financial deductions (+3%, logistics, COD) accounted for?
 - [ ] Is inventory ownership explicitly respected?
-- [ ] Are C1–C5 price tiers validated against supplier MOQ?
+- [ ] Are volume discount price tiers validated against supplier MOQ?
 
 ## 10. Version & Maintenance Information
 - **Version:** 1.0.0

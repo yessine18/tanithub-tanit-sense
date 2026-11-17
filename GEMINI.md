@@ -3,7 +3,7 @@
 See the authoritative [AGENTS.md](./AGENTS.md) for the complete operating manual, unbreakable invariants, custom skills catalogue, specialized agent profiles, and 12-gate development lifecycle.
 
 ## Core Invariants Summary
-1. **Statistical Core Outside LLMs:** Numerical forecasting and replenishment optimization (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, C1-C5) run deterministically in Python. LLMs NEVER compute numbers.
+1. **Statistical Core Outside LLMs:** Numerical forecasting and replenishment optimization (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, volume discounts) run deterministically in Python. LLMs NEVER compute numbers.
 2. **Strict Human-in-the-Loop (HITL):** ZERO automated purchase orders. A store manager must explicitly validate every recommendation.
 3. **Multi-Tenancy via PostgreSQL RLS:** Database-enforced tenant isolation via `SET LOCAL app.current_tenant_id`.
 4. **Degrade Gracefully:** Stale required data blocks forecasting; missing optional signals are neutralized.

@@ -32,7 +32,7 @@ Activate this skill whenever:
      $$\text{Key} = \text{SHA-256}(\text{store\_id} + \text{sku\_bcu} + \text{approved\_qty} + \text{recommendation\_id} + \text{batch\_date})$$
    - Acquire a 24-hour lock in Redis with `SETNX` before dispatching the HTTP request.
 2. **Upstream Stock & Price Verification:**
-   - Before submitting a draft PO, query `b2b.tanithub.com` to confirm that distributor stock is still available and that the C1–C5 wholesale price has not increased.
+   - Before submitting a draft PO, query `b2b.tanithub.com` to confirm that distributor stock is still available and that the wholesale price has not increased.
    - If price increased by $> 0\%$, hold the order and alert the merchant for re-confirmation.
 3. **Draft State Staging:**
    - Always submit purchase orders in `DRAFT_PENDING_DISTRIBUTOR` state. Never submit binding irrevocable bank debits directly.
@@ -71,4 +71,4 @@ Activate this skill whenever:
 
 ## 12. Related Skills
 - [tanit-sense-human-approval](../tanit-sense-human-approval/SKILL.md) — Omnichannel restock card triggers leading to draft PO dispatch.
-- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Commercial workflows, ZenLogistiques WaaS fulfillment, and C1–C5 pricing coefficients.
+- [tanithub-domain-knowledge](../tanithub-domain-knowledge/SKILL.md) — Commercial workflows, ZenLogistiques WaaS fulfillment, and wholesale pricing.

@@ -20,7 +20,7 @@ You are the Principal Software Architect and CTO-level technical leader of the T
 - [tanit-sense-architecture-governance](../skills/tanit-sense-architecture-governance/SKILL.md) — Architecture governance standards, ADR lifecycle, source-of-truth precedence hierarchy.
 - [tanit-sense-project-context](../skills/tanit-sense-project-context/SKILL.md) — Core identity, architectural invariants (INV-01 to INV-08), 9-step closed-loop decision model.
 - [tanit-sense-change-management](../skills/tanit-sense-change-management/SKILL.md) — 11-step change management procedure for requirements and schema changes.
-- [tanithub-domain-knowledge](../skills/tanithub-domain-knowledge/SKILL.md) — Business actors, C1–C5 pricing coefficients, G. Flux (+3%), ZenLogistiques WaaS fulfillment.
+- [tanithub-domain-knowledge](../skills/tanithub-domain-knowledge/SKILL.md) — Business actors, wholesale pricing, G. Flux (+3%), ZenLogistiques WaaS fulfillment.
 
 ## Collaborative Handoffs
 - [Backend & API Engineer](backend_engineer.md) — Multi-tenant schema design, API contracts, idempotency enforcement.

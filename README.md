@@ -73,7 +73,7 @@ pytest
 
 ## 3. Core Architectural Invariants
 
-1. **Statistical Core Outside LLMs (`INV-01`):** Time-series forecasting and replenishment optimization (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, C1–C5) execute in deterministic Python. **LLMs NEVER compute numerical forecasts.**
+1. **Statistical Core Outside LLMs (`INV-01`):** Time-series forecasting and replenishment optimization (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, volume discounts) execute in deterministic Python. **LLMs NEVER compute numerical forecasts.**
 2. **Strict Human-in-the-Loop (`INV-02`):** ZERO automated purchase orders. A store manager must explicitly validate every recommendation.
 3. **Multi-Tenancy via PostgreSQL RLS (`INV-03`):** Tenant isolation is enforced at the database engine level via `SET LOCAL app.current_tenant_id`.
 4. **Degrade Gracefully (`INV-04`):** Stale required POS/stock data ($> 48\text{h}$) blocks forecasting for the affected store; missing optional external signals are neutralized ($\delta = 0$).

@@ -224,9 +224,9 @@ These details may affect tenant capabilities and data access, but they are not T
 
 **Agent rule:** Do not hardcode subscription prices, trial periods, CPU/RAM/SSD quotas, or entitlements from an old specification into Tanit-Sense. Treat them as TanitHub-owned configuration and retrieve them through approved contracts if required.
 
-## 2.8 C1–C5 pricing coefficients
+## 2.8 Commercial pricing rules
 
-The TanitHub specification describes a C1–C5 coefficient pricing engine used for wholesale and resale price floors.
+Wholesale and resale price floors are commercial parameters used in purchasing and procurement.
 
 Tanit-Sense may need:
 - Current selling price.
@@ -235,7 +235,7 @@ Tanit-Sense may need:
 - Promotion and discount information.
 - Margin constraints.
 
-But C1–C5 are commercial pricing rules, not demand-forecasting weights. Do not reuse them as forecasting coefficients.
+These commercial pricing rules are business parameters, not demand-forecasting weights. Do not reuse them as forecasting coefficients.
 
 ## 2.9 ZenLogistiques and G. Flux
 

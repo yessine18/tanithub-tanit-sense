@@ -1,171 +1,248 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TanitHub × Tanit-Sense — Control Tower &amp; Real-Data Monitor</title>
+  <title>TanitHub × Tanit-Sense — Tour de Contrôle Décisionnelle &amp; Réapprovisionnement</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/dashboard/static/styles.css" />
+  <link rel="stylesheet" href="/dashboard/static/styles.css?v=8.0" />
 </head>
 <body>
-  <div class="workspace">
-    <!-- Left Architectural Sidebar -->
-    <aside class="sidebar card" aria-label="Primary navigation">
-      <div class="sidebar-top">
+  <div class="app-shell" id="appShell">
+    <!-- Edge-to-Edge Attached Sidebar (Not detached, perfectly flush!) -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="Navigation principale">
+      <!-- Sidebar Header (Aligned with Topbar height) -->
+      <div class="sidebar-header">
         <div class="brand-lockup">
           <div class="brand-emblem" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="3" width="8" height="8" rx="2.2" fill="#FFFFFF" />
-              <rect x="13" y="3" width="8" height="8" rx="2.2" fill="#C74D26" />
-              <rect x="3" y="13" width="8" height="8" rx="2.2" fill="#0D7A6B" />
-              <rect x="13" y="13" width="8" height="8" rx="2.2" stroke="#FFFFFF" stroke-width="2" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="8" height="8" rx="2.5" fill="#FFFFFF" />
+              <rect x="13" y="3" width="8" height="8" rx="2.5" fill="#C74D26" />
+              <rect x="3" y="13" width="8" height="8" rx="2.5" fill="#059669" />
+              <rect x="13" y="13" width="8" height="8" rx="2.5" stroke="#FFFFFF" stroke-width="2" />
             </svg>
           </div>
-          <div>
+          <div class="brand-meta">
             <div class="brand-kicker label-text">TANITHUB × SENSE</div>
-            <div class="brand-name headline-text">Control Tower</div>
+            <div class="brand-name headline-text">Tour de Contrôle</div>
           </div>
         </div>
 
-        <!-- Branded Mode Switcher -->
-        <nav class="side-nav" aria-label="Dashboard sections">
-          <button class="nav-item active" data-view="overview" type="button">
-            <span class="nav-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <!-- Two Arrows Toggle Button to Collapse Sidebar («) -->
+        <button class="sidebar-toggle-btn" id="sidebarCollapseBtn" type="button" title="Réduire la barre latérale (Ctrl+B)" aria-label="Réduire la barre latérale">
+          <svg class="toggle-icon-arrows" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="11 17 6 12 11 7"></polyline>
+            <polyline points="18 17 13 12 18 7"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Content -->
+      <div class="sidebar-content">
+        <nav class="side-nav" aria-label="Sections du tableau de bord">
+          <!-- Section 1: Pilotage & Demande -->
+          <div class="nav-section-label">PILOTAGE &amp; DEMANDE</div>
+
+          <button class="nav-item active" data-view="overview" type="button" title="Vue d'ensemble">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
               </svg>
             </span>
             <span class="nav-copy">
-              <span class="nav-label">Overview</span>
-              <span class="nav-hint">KPIs &amp; Milestones</span>
+              <span class="nav-label">Vue d'ensemble</span>
+              <span class="nav-hint">KPIs &amp; Télémétrie</span>
             </span>
           </button>
 
-          <button class="nav-item" data-view="catalog" type="button">
-            <span class="nav-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button class="nav-item" data-view="catalog" type="button" title="Catalogue & Stocks">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
                 <line x1="7" y1="7" x2="7.01" y2="7" />
               </svg>
             </span>
             <span class="nav-copy">
-              <span class="nav-label">Catalog &amp; Stock</span>
-              <span class="nav-hint">Margins &amp; Depots</span>
+              <span class="nav-label">Catalogue &amp; Stocks</span>
+              <span class="nav-hint">Marges &amp; Entrepôts</span>
             </span>
           </button>
 
-          <button class="nav-item" data-view="orders" type="button">
-            <span class="nav-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button class="nav-item" data-view="orders" type="button" title="Commandes & Magasins">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <rect x="3" y="4" width="18" height="16" rx="2" />
                 <path d="M7 14l3-3 3 2 4-5" />
               </svg>
             </span>
             <span class="nav-copy">
-              <span class="nav-label">Orders &amp; Stores</span>
-              <span class="nav-hint">B2B Fulfillment</span>
+              <span class="nav-label">Commandes &amp; Magasins</span>
+              <span class="nav-hint">Fulfillment B2B</span>
             </span>
           </button>
 
-          <button class="nav-item" data-view="project" type="button">
-            <span class="nav-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Section 2: Réapprovisionnement & HITL -->
+          <div class="nav-section-label">RÉAPPROVISIONNEMENT (HITL)</div>
+
+          <button class="nav-item nav-item-highlight" data-view="automation" type="button" title="Store Restock Portal">
+            <span class="nav-icon nav-icon-accent" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </span>
+            <span class="nav-copy">
+              <span class="nav-label">Store Restock Portal</span>
+              <span class="nav-hint">Validation Décisions</span>
+            </span>
+            <span class="nav-badge-pill">⚡ HITL</span>
+          </button>
+
+          <!-- Section 3: Données & Architecture -->
+          <div class="nav-section-label">QUALITÉ &amp; SYSTÈME</div>
+
+          <button class="nav-item" data-view="data" type="button" title="Données & Lignage">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </span>
+            <span class="nav-copy">
+              <span class="nav-label">Données &amp; Lignage</span>
+              <span class="nav-hint">Nettoyage &amp; Quarantaine</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-view="pipeline" type="button" title="Pipeline & Roadmap">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="6" y1="3" x2="6" y2="15"></line>
+                <circle cx="18" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <path d="M18 9a9 9 0 0 1-9 9"></path>
+              </svg>
+            </span>
+            <span class="nav-copy">
+              <span class="nav-label">Pipeline &amp; Roadmap</span>
+              <span class="nav-hint">Construit vs En Cours</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-view="project" type="button" title="Projet & Code">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="16 18 22 12 16 6" />
                 <polyline points="8 6 2 12 8 18" />
               </svg>
             </span>
             <span class="nav-copy">
-              <span class="nav-label">Project &amp; Code</span>
-              <span class="nav-hint">Files, Tests &amp; ADRs</span>
+              <span class="nav-label">Projet &amp; Code</span>
+              <span class="nav-hint">Tests, ADRs &amp; RLS</span>
             </span>
           </button>
         </nav>
       </div>
 
-      <!-- Brand Signal Box + Compact Quick Switcher -->
-      <div class="sidebar-bottom">
+      <!-- Modern Sidebar Footer -->
+      <footer class="sidebar-footer">
         <div class="guard-card">
           <div class="guard-head">
-            <span class="pulse-dot"></span>
-            <span class="label-text" style="font-size:10px;font-weight:700;">DATA INTEGRITY</span>
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="guard-badge-text">INTÉGRITÉ DES DONNÉES</span>
           </div>
-          <div class="guard-title" id="syntheticBadge">Checking data guard...</div>
-          <div class="guard-sub" id="dataWindowBadge">Window: —</div>
-          <div class="guard-sub" id="quarantineBadge">Quarantine: —</div>
+          <div class="guard-title" id="syntheticBadge">Vérification en cours...</div>
+          <div class="guard-sub-row">
+            <span class="guard-sub" id="dataWindowBadge">Fenêtre : —</span>
+            <span class="guard-sub" id="quarantineBadge">Quarantaine : —</span>
+          </div>
         </div>
 
-        <div class="orb-dock" aria-label="Quick view shortcuts">
-          <button class="icon-orb orb-primary" title="Overview" data-jump="overview" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z" />
-            </svg>
-          </button>
-          <button class="icon-orb orb-secondary" title="Orders &amp; Stores" data-jump="orders" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
-            </svg>
-          </button>
-          <button class="icon-orb orb-tertiary" title="Catalog &amp; Tags" data-jump="catalog" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-            </svg>
-          </button>
-          <button class="icon-orb orb-danger" title="Anomalies &amp; Project Health" data-jump="project" type="button">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="9" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          </button>
+        <div class="store-user-card" aria-label="Responsable connecté">
+          <div class="user-avatar" aria-hidden="true">MB</div>
+          <div class="user-info">
+            <div class="user-name">Mohamed Ben Salem</div>
+            <div class="user-role">Magasin Barsha · Gérant</div>
+          </div>
+          <span class="user-status-dot" title="Session active" aria-label="En ligne"></span>
         </div>
-      </div>
+      </footer>
     </aside>
 
-    <!-- Main Right Workspace -->
-    <div class="main-column">
-      <!-- Sleek Single-Row Command Bar -->
-      <header class="command-bar card card-pure">
-        <div class="command-title-group">
-          <div class="label-text command-eyebrow" id="viewEyebrow">REAL-DATA MONITORING</div>
-          <h1 class="command-title headline-text" id="viewHeading">Executive Overview</h1>
+    <!-- Main Workspace Container (Flush with Sidebar) -->
+    <div class="main-viewport">
+      <!-- Flush Horizontal Top Bar (Aligned with Sidebar Header) -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <!-- Two Arrows Expand Button when sidebar is collapsed (») -->
+          <button class="topbar-toggle-btn" id="sidebarExpandBtn" type="button" title="Déployer la barre latérale (Ctrl+B)" aria-label="Déployer la barre latérale">
+            <svg class="toggle-icon-expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="13 17 18 12 13 7"></polyline>
+              <polyline points="6 17 11 12 6 7"></polyline>
+            </svg>
+          </button>
+
+          <div class="topbar-title-group">
+            <span class="label-text topbar-eyebrow" id="viewEyebrow">REAL-DATA MONITORING</span>
+            <h1 class="topbar-title headline-text" id="viewHeading">Vue d'ensemble</h1>
+          </div>
         </div>
 
-        <div class="command-controls">
-          <label class="search-box" aria-label="Filter dashboard records">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="topbar-right">
+          <label class="search-box" aria-label="Rechercher des articles, magasins ou décisions">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <input id="globalSearch" type="search" placeholder="Filter SKUs, stores, flags, ADRs..." />
+            <input id="globalSearch" type="search" placeholder="Rechercher SKU, magasin, alerte, ADR..." autocomplete="off" />
+            <kbd class="search-kbd" title="Raccourci recherche">⌘K</kbd>
           </label>
-          <span class="sync-pill" id="lastSyncText">Syncing...</span>
-          <button id="refreshBtn" class="btn btn-primary" type="button">Refresh</button>
-          <button id="exportBtn" class="btn btn-secondary" type="button">Export JSON</button>
-          <a class="btn btn-outlined" href="/api/v1/docs" target="_blank" rel="noopener">API Docs</a>
+          <span class="sync-pill" id="lastSyncText">Synchronisation...</span>
+          <button id="refreshBtn" class="btn btn-primary" type="button" title="Synchroniser la télémétrie en temps réel">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M23 4v6h-6"></path>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Actualiser
+          </button>
+          <button id="exportBtn" class="btn btn-secondary" type="button" title="Exporter les données au format JSON">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Exporter JSON
+          </button>
+          <a class="btn btn-outlined" href="/api/v1/docs" target="_blank" rel="noopener" title="Consulter la documentation Swagger OpenAPI">
+            API Docs ↗
+          </a>
         </div>
       </header>
 
       <!-- Mobile Compact Pill Bar (shown only on small screens) -->
-      <nav class="mobile-pill-switcher card" aria-label="Mobile sections">
-        <button class="mob-pill active" data-view="overview" type="button">Overview</button>
-        <button class="mob-pill" data-view="catalog" type="button">Catalog</button>
-        <button class="mob-pill" data-view="orders" type="button">Orders</button>
-        <button class="mob-pill" data-view="project" type="button">Project</button>
+      <nav class="mobile-pill-switcher" aria-label="Navigation mobile">
+        <button class="mob-pill active" data-view="overview" type="button">Vue d'ensemble</button>
+        <button class="mob-pill" data-view="catalog" type="button">Catalogue</button>
+        <button class="mob-pill" data-view="orders" type="button">Commandes</button>
+        <button class="mob-pill" data-view="automation" type="button">Réappro (HITL)</button>
+        <button class="mob-pill" data-view="data" type="button">Lignage</button>
+        <button class="mob-pill" data-view="pipeline" type="button">Pipeline</button>
+        <button class="mob-pill" data-view="project" type="button">Projet</button>
       </nav>
 
-      <!-- Dynamic Bento Canvas -->
-      <main id="viewContainer" class="view-container">
-        <div class="loading-card card">
-          <div class="spinner"></div>
-          <p>Loading live workspace telemetry and normalized B2B data...</p>
+      <!-- Main Canvas Container -->
+      <main class="app-main" id="mainCanvas">
+        <div id="viewContainer" class="view-container">
+          <div class="loading-card card">
+            <div class="spinner"></div>
+            <p>Chargement de la télémétrie et des données réelles du magasin...</p>
+          </div>
         </div>
       </main>
     </div>
@@ -174,6 +251,6 @@
   <!-- Shared Interactive SVG Tooltip -->
   <div id="chartTooltip" class="chart-tooltip hidden" role="status" aria-live="polite"></div>
 
-  <script src="/dashboard/static/app.js" defer></script>
+  <script src="/dashboard/static/app.js?v=8.0" defer></script>
 </body>
 </html>

@@ -65,7 +65,7 @@ class ProductB2BModel(Base, TenantScopedMixin):
 
 
 class SupplierCatalogModel(Base, TenantScopedMixin):
-    """Supplier pack sizing, C1-C5 volume tiers, upstream stock, and SLA terms."""
+    """Supplier pack sizing, volume tiers, upstream stock, and SLA terms."""
 
     __tablename__ = "supplier_catalog"
     __table_args__ = (
