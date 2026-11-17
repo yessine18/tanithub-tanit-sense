@@ -2279,8 +2279,8 @@ function renderPortalCards() {
 
             <div style="display:flex;flex-direction:column;gap:10px;max-width:540px;margin-bottom:14px;">
               <select id="declineSelect_${card.recommendation_id}" 
-                onchange="portalState.declineReason['${card.recommendation_id}'] = this.value"
-                style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid #FCA5A5;font-size:13px;background:#FFFFFF;">
+                class="portal-select-reason"
+                onchange="portalState.declineReason['${card.recommendation_id}'] = this.value">
                 <option value="BUDGET_CONSTRAINT">Contrainte Budgétaire Magasin (Plafond mensuel)</option>
                 <option value="EXCESS_DISPLAY_STOCK">Stock Réserve / Exposition Suffisant</option>
                 <option value="LOCAL_PROMO_ENDED">Fin de Promotion Locale / Saisonnalité Terminée</option>
@@ -2289,8 +2289,8 @@ function renderPortalCards() {
               </select>
 
               <input type="text" placeholder="Commentaire optionnel pour la logistique..." 
-                oninput="portalState.declineComment['${card.recommendation_id}'] = this.value"
-                style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid #FCA5A5;font-size:13px;background:#FFFFFF;" />
+                class="portal-input-comment"
+                oninput="portalState.declineComment['${card.recommendation_id}'] = this.value" />
             </div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">

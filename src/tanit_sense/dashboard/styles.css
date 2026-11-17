@@ -1,10 +1,11 @@
 /* ==========================================================================
    TanitHub x Tanit-Sense Executive Control Tower
    Neo-Brutalist Retro-Editorial Design System — Inspired by Khormologia (khormologia.com)
+   Version: 13.0 (Masterwork Upgrade: Buttons, Dropdowns, Contrast Layouts, Boxes & Animations)
    ========================================================================== */
 
 :root {
-  /* --- Brand Tokens & Compatibility (Tests & Legacy Systems) --- */
+  /* --- Brand Tokens & Compatibility (Tests & Invariant Systems) --- */
   --brand-navy: #141B34;
   --brand-terracotta: #C74D26;
   --brand-emerald: #0D7A6B;
@@ -12,14 +13,14 @@
   --font-fallback-plex: "IBM Plex Sans", sans-serif;
 
   /* --- Khormologia Exact Design Tokens (https://khormologia.com/en/) --- */
-  --ground: #181a22;          /* Sleek graphite blueprint background */
+  --ground: #161821;          /* Deep graphite blueprint background */
   --grid: rgba(255, 255, 255, 0.045); /* 32px blueprint graph paper lines */
   --line: #14161d;            /* Pitch black hard border & drop line */
   
-  --paper: #222531;           /* Deep dark charcoal card surface */
-  --paper-subtle: #292d3b;    /* Secondary card & panel surface */
-  --paper-card: #222531;      /* Tertiary card surface */
-  --paper-dark: #191b24;      /* Deepest surface (code boxes, header banner) */
+  --paper: #222532;           /* Deep dark charcoal card surface */
+  --paper-subtle: #292d3d;    /* Secondary card & panel surface */
+  --paper-card: #222532;      /* Tertiary card surface */
+  --paper-dark: #181a24;      /* Deepest surface (code boxes, header banner) */
   
   --ink: #FFFFFF;             /* Pure white high-contrast text */
   --ink-cream: #F5EFEB;       /* Warm editorial cream */
@@ -36,9 +37,9 @@
   --rad-full: 9999px;         /* Pill badge border-radius */
   --drop: 0 6px 0 var(--line);/* Solid brutalist vertical drop shadow */
   --drop-sm: 0 3px 0 var(--line);
-  --drop-hover: 0 8px 0 var(--line);
+  --drop-hover: 0 9px 0 var(--line);
 
-  /* Saturated Pop Brand Accents */
+  /* Saturated Pop Brand Accents (Khormologia Signature Palette) */
   --yellow: #FFC900;          /* Khormologia signature warm amber yellow */
   --lime: #C6FF00;            /* Acid electric neon lime */
   --orange: #F7A614;          /* Warm tangerine orange */
@@ -56,7 +57,7 @@
   --surface-pure: var(--paper);
   --surface-subtle: var(--paper-subtle);
   --border: var(--line);
-  --border-subtle: #292d3b;
+  --border-subtle: #292d3d;
 
   --primary: var(--yellow);
   --primary-80: #e0b000;
@@ -70,7 +71,7 @@
 
   --neutral: var(--ink);
   --neutral-muted: var(--ink-muted);
-  --neutral-soft: #292d3b;
+  --neutral-soft: #292d3d;
 
   --danger: var(--red);
   --danger-soft: rgba(229, 53, 43, 0.15);
@@ -90,10 +91,11 @@
   --shadow-md: 0 4px 0 var(--line);
   --shadow-lg: 0 6px 0 var(--line);
   --shadow-card: 0 6px 0 var(--line);
-  --shadow-hover: 0 8px 0 var(--line);
+  --shadow-hover: 0 9px 0 var(--line);
 
-  --transition-fast: 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-normal: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
   /* Typography */
   --font-display: 'Fraunces', Georgia, serif;
@@ -102,7 +104,7 @@
 }
 
 /* ==========================================================================
-   Foundations: Blueprint Graph Paper Canvas
+   Foundations: Blueprint Graph Paper Canvas & Root Geometry
    ========================================================================== */
 
 *,
@@ -119,7 +121,6 @@ html, body {
 }
 
 body {
-  margin: 0;
   background-color: var(--ground);
   background-image: 
     linear-gradient(var(--grid) 1px, transparent 1px), 
@@ -164,7 +165,7 @@ p, .body-copy {
   font-family: var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .tabular {
@@ -185,18 +186,22 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Tactile Brutalist Buttons (.btn) — Push Down on Click
+   BUTTONS OVERHAUL: Tactile Neo-Brutalist Physics & Push-Down Mechanics
    ========================================================================== */
 
 .btn {
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: 13px;
+  letter-spacing: -0.01em;
   border: var(--bw) solid var(--line);
   border-radius: var(--rad-full);
-  box-shadow: 0 5px 0 var(--line);
+  box-shadow: 0 4px 0 var(--line);
   padding: 8px 18px;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  transition: transform var(--transition-fast), 
+              box-shadow var(--transition-fast), 
+              background-color 0.15s ease,
+              color 0.15s ease;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -205,15 +210,17 @@ p, .body-copy {
   text-decoration: none;
   line-height: 1.2;
   white-space: nowrap;
+  user-select: none;
+  position: relative;
 }
 
 .btn:hover {
   transform: translateY(2px);
-  box-shadow: 0 3px 0 var(--line);
+  box-shadow: 0 2px 0 var(--line);
 }
 
 .btn:active {
-  transform: translateY(5px);
+  transform: translateY(4px);
   box-shadow: 0 0 0 var(--line);
 }
 
@@ -234,7 +241,7 @@ p, .body-copy {
 }
 
 .btn-secondary:hover {
-  background: #34394a;
+  background: #363b4f;
   color: #FFFFFF;
 }
 
@@ -254,14 +261,366 @@ p, .body-copy {
   border-color: var(--line);
 }
 
+.btn-danger:hover {
+  background: #d62d23;
+}
+
 .btn-success {
   background: var(--green);
   color: var(--on-color);
   border-color: var(--line);
 }
 
+.btn-success:hover {
+  background: #4ec269;
+}
+
+/* HITL Portal Specific Action Buttons */
+.btn-approve-large {
+  background: var(--green);
+  color: var(--on-color);
+  border: var(--bw) solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+  border-radius: var(--rad-full);
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: 13.5px;
+  padding: 10px 22px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background 0.15s ease;
+}
+
+.btn-approve-large:hover {
+  background: #4ec269;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.btn-approve-large:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.btn-edit-qty {
+  background: var(--yellow);
+  color: var(--on-color);
+  border: var(--bw) solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+  border-radius: var(--rad-full);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background 0.15s ease;
+}
+
+.btn-edit-qty:hover {
+  background: #ffb700;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.btn-edit-qty:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.btn-snooze-card {
+  background: #FFFFFF;
+  color: var(--on-color);
+  border: var(--bw) solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+  border-radius: var(--rad-full);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background 0.15s ease;
+}
+
+.btn-snooze-card:hover {
+  background: #F1F5F9;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.btn-snooze-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.btn-decline-card {
+  background: var(--red);
+  color: #FFFFFF;
+  border: var(--bw) solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+  border-radius: var(--rad-full);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 8px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background 0.15s ease;
+}
+
+.btn-decline-card:hover {
+  background: #d62d23;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.btn-decline-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+/* Stepper Buttons (- and +) */
+.stepper-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--on-color);
+  border: 2px solid var(--line);
+  box-shadow: 0 2px 0 var(--line);
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+  user-select: none;
+  line-height: 1;
+}
+
+.stepper-btn:hover {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--line);
+  background: #ffb700;
+}
+
+.stepper-btn:active {
+  transform: translateY(2px) scale(0.92);
+  box-shadow: 0 0 0 var(--line);
+}
+
+/* Preset & Filter Buttons */
+.sim-preset-btn {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 800;
+  border: 2.5px solid var(--line);
+  border-radius: var(--rad-full);
+  background: #FFFFFF;
+  color: var(--on-color);
+  box-shadow: 0 3px 0 var(--line);
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-preset-btn:hover:not(.active) {
+  transform: translateY(1.5px);
+  box-shadow: 0 1.5px 0 var(--line);
+  background: #FFF9E6;
+}
+
+.sim-preset-btn.active {
+  background: var(--yellow);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.cat-filter-btn, .portal-filter-btn {
+  background: #FFFFFF;
+  color: var(--on-color);
+  border: 2.5px solid var(--line);
+  border-radius: var(--rad-full);
+  box-shadow: 0 3px 0 var(--line);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.cat-filter-btn:hover:not(.active), .portal-filter-btn:hover:not(.active) {
+  transform: translateY(1.5px);
+  box-shadow: 0 1.5px 0 var(--line);
+  background: #F1F5F9;
+}
+
+.cat-filter-btn.active, .portal-filter-btn.active {
+  background: var(--yellow);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
 /* ==========================================================================
-   Badges, Chips & Pills (White or Accent Chips with Hard 2px Black Line)
+   DROPDOWNS OVERHAUL: Styled Custom Controls with Pitch-Black Chevrons
+   ========================================================================== */
+
+/* Universal Styled Select Baseline */
+select, 
+.store-select, 
+.sim-select, 
+.portal-select-reason {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #FFFFFF;
+  color: var(--on-color);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 12.5px;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--rad-full);
+  box-shadow: 0 4px 0 var(--line);
+  padding: 8px 36px 8px 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2314161d' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  cursor: pointer;
+  outline: none;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+select:hover, 
+.store-select:hover, 
+.sim-select:hover,
+.portal-select-reason:hover {
+  transform: translateY(1.5px);
+  box-shadow: 0 2.5px 0 var(--line);
+}
+
+select:focus, 
+.store-select:focus, 
+.sim-select:focus,
+.portal-select-reason:focus {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--line);
+  border-color: var(--yellow);
+}
+
+/* Custom Styled Option Dropdown List */
+select option {
+  background: var(--paper);
+  color: #FFFFFF;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+/* Topbar Store Switcher Pill Container */
+.topbar-store-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--rad-full);
+  box-shadow: 0 4px 0 var(--line);
+  padding: 4px 12px 4px 14px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+
+.topbar-store-selector:hover {
+  transform: translateY(1.5px);
+  box-shadow: 0 2.5px 0 var(--line);
+}
+
+.topbar-store-selector:focus-within {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--line);
+  border-color: var(--yellow);
+}
+
+.store-icon {
+  color: var(--on-color);
+  flex-shrink: 0;
+}
+
+.store-select {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 24px 4px 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--on-color);
+  max-width: 210px;
+  background-position: right center;
+}
+
+.store-select:hover, 
+.store-select:focus {
+  transform: none;
+  box-shadow: none;
+}
+
+/* What-If Studio SKU Select */
+.sim-select {
+  width: 100%;
+  border-radius: var(--rad-md);
+  padding: 10px 40px 10px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+}
+
+/* HITL Portal Decline Select Reason & Comment Input */
+.portal-select-reason {
+  width: 100%;
+  border-radius: var(--rad-sm);
+  padding: 10px 38px 10px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.portal-input-comment {
+  width: 100%;
+  background: #FFFFFF;
+  color: var(--on-color);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--rad-sm);
+  box-shadow: 0 3px 0 var(--line);
+  padding: 10px 14px;
+  outline: none;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.portal-input-comment:focus {
+  transform: translateY(1.5px);
+  box-shadow: 0 1.5px 0 var(--line);
+  border-color: var(--yellow);
+}
+
+/* ==========================================================================
+   BADGES & CHIPS: Crisp White & Saturated Accent Pills
    ========================================================================== */
 
 .badge, .chip, .sim-val-badge, .nav-badge-pill, .sync-pill {
@@ -270,7 +629,7 @@ p, .body-copy {
   border: 2px solid var(--line);
   border-radius: var(--rad-full);
   box-shadow: 0 2px 0 var(--line);
-  font-weight: 800;
+  font-weight: 900;
   font-size: 11px;
   padding: 3px 10px;
   display: inline-flex;
@@ -290,7 +649,7 @@ p, .body-copy {
 .badge-neutral { background: var(--paper-subtle); color: #FFFFFF; border-color: var(--line); }
 
 /* ==========================================================================
-   App Shell Layout: Edge-to-Edge Attached Navigation
+   APP SHELL & SIDEBAR: Perfectly Pinned Geometry, Independent Scroller
    ========================================================================== */
 
 .app-shell {
@@ -304,10 +663,6 @@ p, .body-copy {
   overflow: hidden;
 }
 
-/* ==========================================================================
-   Sidebar: Edge-to-Edge Attached, 100vh Sticky, Independent Scroll, Pinned Footer
-   ========================================================================== */
-
 .app-sidebar,
 .sidebar {
   position: relative;
@@ -316,7 +671,7 @@ p, .body-copy {
   max-width: 280px;
   height: 100vh;
   max-height: 100vh;
-  flex-shrink: 0; /* CRITICAL: Never shrinks, always pinned */
+  flex-shrink: 0; /* CRITICAL: Never shrinks, always pinned at viewport left */
   display: flex;
   flex-direction: column;
   background-color: var(--paper);
@@ -377,7 +732,7 @@ p, .body-copy {
 .brand-kicker {
   font-size: 10px;
   color: var(--yellow);
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.08em;
 }
 
@@ -413,7 +768,7 @@ p, .body-copy {
 /* Sidebar Nav Body: Independent Internal Scroll */
 .sidebar-content {
   flex: 1 1 auto;
-  min-height: 0; /* CRITICAL: Enables internal scroll without expanding parent */
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 16px 12px;
@@ -446,7 +801,7 @@ p, .body-copy {
 
 .nav-section-label {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.08em;
   color: var(--yellow);
@@ -543,7 +898,7 @@ p, .body-copy {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex-shrink: 0; /* CRITICAL: Never cut off */
+  flex-shrink: 0;
   margin-top: auto;
   z-index: 10;
 }
@@ -569,12 +924,18 @@ p, .body-copy {
   border-radius: 50%;
   background: var(--lime);
   border: 1px solid var(--line);
-  box-shadow: 0 0 6px var(--lime);
+  animation: pulseGlow 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0 0 rgba(198, 255, 0, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(198, 255, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(198, 255, 0, 0); }
 }
 
 .guard-badge-text {
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.06em;
   color: var(--lime);
   text-transform: uppercase;
@@ -652,10 +1013,7 @@ p, .body-copy {
   flex-shrink: 0;
 }
 
-/* ==========================================================================
-   Sidebar Collapsed State (.sidebar-collapsed on #appShell)
-   ========================================================================== */
-
+/* Sidebar Collapsed State */
 .app-shell.sidebar-collapsed .app-sidebar,
 .app-shell.sidebar-collapsed .sidebar {
   width: 0 !important;
@@ -673,7 +1031,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Main Viewport & Flush Sticky Topbar
+   MAIN VIEWPORT & STICKY TOPBAR
    ========================================================================== */
 
 .main-viewport {
@@ -681,7 +1039,7 @@ p, .body-copy {
   min-width: 0;
   height: 100vh;
   max-height: 100vh;
-  overflow-y: auto; /* THIS SCROLLS THE DASHBOARD CONTENT INDEPENDENTLY */
+  overflow-y: auto; /* DEDICATED SCROLL CONTAINER */
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
@@ -718,6 +1076,7 @@ p, .body-copy {
   top: 0;
   z-index: 40;
   gap: 16px;
+  flex-shrink: 0;
 }
 
 .topbar-left {
@@ -765,6 +1124,12 @@ p, .body-copy {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.topbar-toggle-btn:hover {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--line);
 }
 
 .topbar-right {
@@ -775,60 +1140,25 @@ p, .body-copy {
   flex-wrap: nowrap;
 }
 
-/* Store Selector Dropdown */
-.topbar-store-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #FFFFFF;
-  border: 2.5px solid var(--line);
-  border-radius: var(--rad-full);
-  box-shadow: 0 3px 0 var(--line);
-  padding: 5px 12px;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  cursor: pointer;
-}
-
-.topbar-store-selector:focus-within {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
-}
-
-.store-icon {
-  color: var(--on-color);
-  flex-shrink: 0;
-}
-
-.store-select {
-  border: none;
-  background: transparent;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--on-color);
-  outline: none;
-  cursor: pointer;
-  max-width: 210px;
-}
-
 /* Search Box: White Pill with Hard 2.5px Line */
 .search-box {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   background: #FFFFFF;
-  border: 2.5px solid var(--line);
+  border: var(--bw) solid var(--line);
   border-radius: var(--rad-full);
-  box-shadow: 0 3px 0 var(--line);
+  box-shadow: 0 4px 0 var(--line);
   padding: 5px 12px;
   width: clamp(140px, 15vw, 240px);
-  transition: all var(--transition-fast);
+  transition: width 0.2s ease, transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .search-box:focus-within {
   width: clamp(180px, 20vw, 290px);
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--line);
+  border-color: var(--yellow);
 }
 
 .search-box input {
@@ -888,7 +1218,7 @@ p, .body-copy {
   box-shadow: 0 0 5px var(--lime);
 }
 
-/* Responsive Topbar Rules: Prevent ALL Collision */
+/* Responsive Topbar Rules */
 @media (max-width: 1380px) {
   #exportBtn {
     padding: 6px 12px;
@@ -951,7 +1281,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Main Canvas Content Area & View Container
+   MAIN CANVAS & VIEW CONTAINER ANIMATIONS
    ========================================================================== */
 
 .app-main {
@@ -963,13 +1293,26 @@ p, .body-copy {
   margin: 0 auto;
 }
 
+/* Smooth Tab Transition Animation */
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .view-container {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  animation: viewFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Loading Card */
+/* Loading Spinner */
 .loading-card {
   display: flex;
   flex-direction: column;
@@ -994,7 +1337,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Grids & Layout Engines (Restores all .grid-* classes)
+   GRIDS & LAYOUT ENGINES
    ========================================================================== */
 
 .grid-4 {
@@ -1052,7 +1395,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Bento Cards & KPI Tiles (Khormologia 3px Solid Line & 6px Solid Drop Shadow)
+   BOXES & BENTO CARDS: High Contrast, Neo-Brutalist Surfaces
    ========================================================================== */
 
 .card, .bento-card, .metric-card {
@@ -1067,7 +1410,7 @@ p, .body-copy {
 }
 
 .card:hover, .bento-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--drop-hover);
 }
 
@@ -1101,23 +1444,23 @@ p, .body-copy {
   margin-bottom: 4px;
 }
 
-/* Bento KPI Tiles in Top Row */
+/* Bento Top KPI Tiles */
 .kpi-card, .kpi-tile {
   background: var(--paper);
   border: var(--bw) solid var(--line);
   border-radius: var(--rad);
   box-shadow: var(--drop);
-  padding: 20px 22px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  min-height: 170px;
+  min-height: 175px;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .kpi-card:hover, .kpi-tile:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--drop-hover);
 }
 
@@ -1129,14 +1472,19 @@ p, .body-copy {
 }
 
 .kpi-icon-well {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   border: 2.5px solid var(--line);
   box-shadow: 0 3px 0 var(--line);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.kpi-card:hover .kpi-icon-well {
+  transform: scale(1.05) rotate(-2deg);
 }
 
 .well-primary { background: var(--yellow); color: var(--on-color); }
@@ -1156,7 +1504,7 @@ p, .body-copy {
 
 .kpi-value {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 900;
   color: #FFFFFF;
   line-height: 1;
@@ -1165,7 +1513,7 @@ p, .body-copy {
 
 .kpi-unit {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--yellow);
   margin-left: 4px;
   font-family: var(--font-sans);
@@ -1195,14 +1543,14 @@ p, .body-copy {
 .fill-slate { background: var(--blue); }
 
 .kpi-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   line-height: 1.4;
   margin-top: 2px;
 }
 
 /* ==========================================================================
-   Charts & Data Visualizations (Donuts, Daily Velocity, Bars)
+   CHARTS & DATA VISUALIZATIONS
    ========================================================================== */
 
 .chart-legend-inline {
@@ -1291,7 +1639,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Data Tables & Scrollers (Catalog, Orders, Manifests, ADRs)
+   CONTRAST DATA TABLES: High Readability & Row Hover States
    ========================================================================== */
 
 .table-scroll {
@@ -1307,8 +1655,8 @@ p, .body-copy {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
   white-space: nowrap;
 }
 
@@ -1319,13 +1667,13 @@ p, .body-copy {
   font-size: 11px;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 12px 16px;
+  letter-spacing: 0.08em;
+  padding: 14px 18px;
   border-bottom: 2px solid var(--line);
 }
 
 .data-table td {
-  padding: 12px 16px;
+  padding: 13px 18px;
   color: #FFFFFF;
   border-bottom: 1.5px solid var(--line);
   vertical-align: middle;
@@ -1336,10 +1684,9 @@ p, .body-copy {
 }
 
 .data-table tr:hover td {
-  background: rgba(255, 201, 0, 0.08);
+  background: rgba(255, 201, 0, 0.10);
 }
 
-/* Category Filter Bar */
 .category-filter-bar {
   display: flex;
   gap: 10px;
@@ -1347,37 +1694,12 @@ p, .body-copy {
   margin-bottom: 20px;
 }
 
-.cat-filter-btn {
-  background: #FFFFFF;
-  color: var(--on-color);
-  border: 2px solid var(--line);
-  border-radius: var(--rad-full);
-  box-shadow: 0 3px 0 var(--line);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 800;
-  padding: 6px 16px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.cat-filter-btn:hover {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
-}
-
-.cat-filter-btn.active {
-  background: var(--yellow);
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
-}
-
 /* ==========================================================================
-   Store Restock Portal (HITL & n8n Automation Engine)
+   STORE RESTOCK PORTAL (HITL & n8n Engine)
    ========================================================================== */
 
 .portal-header-banner {
-  background: linear-gradient(135deg, #191b24 0%, #292d3b 100%);
+  background: linear-gradient(135deg, #181a24 0%, #292d3e 100%);
   border: var(--bw) solid var(--line);
   border-radius: var(--rad);
   box-shadow: var(--drop);
@@ -1445,31 +1767,7 @@ p, .body-copy {
   align-items: center;
 }
 
-.portal-filter-btn {
-  background: #FFFFFF;
-  color: var(--on-color);
-  border: 2px solid var(--line);
-  border-radius: var(--rad-full);
-  box-shadow: 0 3px 0 var(--line);
-  padding: 7px 16px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.portal-filter-btn:hover {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
-}
-
-.portal-filter-btn.active {
-  background: var(--yellow);
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
-}
-
-/* Individual Restock Cards */
+/* Restock Cards */
 .restock-card-portal {
   background: var(--paper);
   border: var(--bw) solid var(--line);
@@ -1484,7 +1782,7 @@ p, .body-copy {
 }
 
 .restock-card-portal:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--drop-hover);
 }
 
@@ -1505,7 +1803,7 @@ p, .body-copy {
 
 .card-portal-title {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 900;
   color: #FFFFFF;
   margin: 4px 0 0;
@@ -1516,9 +1814,10 @@ p, .body-copy {
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   background: var(--paper-subtle);
-  border: 2px solid var(--line);
+  border: 2.5px solid var(--line);
   border-radius: var(--rad-md);
-  padding: 14px 18px;
+  padding: 16px 20px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
 }
 
 @media (max-width: 860px) {
@@ -1542,22 +1841,21 @@ p, .body-copy {
 
 .metric-cell-val {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 900;
   color: #FFFFFF;
 }
 
 .rationale-quote-box {
-  background: var(--paper-subtle);
-  border-left: 4px solid var(--yellow);
-  border-top: 1.5px solid var(--line);
-  border-right: 1.5px solid var(--line);
-  border-bottom: 1.5px solid var(--line);
-  border-radius: 0 var(--rad-sm) var(--rad-sm) 0;
-  padding: 12px 16px;
-  font-size: 12.5px;
+  background: #181a24;
+  border: 2px solid var(--line);
+  border-left: 5px solid var(--yellow);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--line);
+  padding: 14px 18px;
+  font-size: 13px;
   color: #FFFFFF;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .decision-actions-row {
@@ -1577,55 +1875,14 @@ p, .body-copy {
   border: 2.5px solid var(--line);
   border-radius: var(--rad-full);
   box-shadow: 0 3px 0 var(--line);
-  padding: 4px 10px;
-}
-
-.stepper-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--yellow);
-  color: var(--on-color);
-  border: 2px solid var(--line);
-  font-weight: 900;
-  font-size: 15px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform 0.1s;
-}
-
-.stepper-btn:active {
-  transform: scale(0.9);
-}
-
-.btn-approve-large {
-  background: var(--green);
-  color: var(--on-color);
-  font-size: 13.5px;
-  padding: 10px 22px;
-}
-
-.btn-edit-qty {
-  background: var(--yellow);
-  color: var(--on-color);
-}
-
-.btn-snooze-card {
-  background: #FFFFFF;
-  color: var(--on-color);
-}
-
-.btn-decline-card {
-  background: var(--red);
-  color: #FFFFFF;
+  padding: 4px 12px;
 }
 
 .decision-feedback-banner {
-  padding: 12px 16px;
+  padding: 12px 18px;
   border-radius: var(--rad-sm);
   font-weight: 800;
-  font-size: 12.5px;
+  font-size: 13px;
   border: 2px solid var(--line);
   box-shadow: 0 2px 0 var(--line);
 }
@@ -1646,7 +1903,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   What-If Simulation Studio (sim-* classes)
+   WHAT-IF SIMULATION STUDIO (sim-* Classes & Custom Sliders)
    ========================================================================== */
 
 .sim-studio-shell {
@@ -1673,31 +1930,6 @@ p, .body-copy {
   color: var(--yellow);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-}
-
-.sim-preset-btn {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 800;
-  border: 2.5px solid var(--line);
-  border-radius: var(--rad-full);
-  background: #FFFFFF;
-  color: var(--on-color);
-  box-shadow: 0 3px 0 var(--line);
-  padding: 6px 14px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.sim-preset-btn:hover {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
-}
-
-.sim-preset-btn.active {
-  background: var(--yellow);
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
 }
 
 .sim-grid-layout {
@@ -1760,29 +1992,44 @@ p, .body-copy {
   border-radius: var(--rad-full);
   box-shadow: 0 2px 0 var(--line);
   font-weight: 900;
-  font-size: 11.5px;
-  padding: 2px 10px;
+  font-size: 12px;
+  padding: 3px 12px;
 }
 
-.sim-select {
+/* Custom Neo-Brutalist Sliders */
+.sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  background: #FFFFFF;
-  color: var(--on-color);
-  border: 2.5px solid var(--line);
-  border-radius: var(--rad-sm);
-  box-shadow: 0 3px 0 var(--line);
-  padding: 8px 12px;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 700;
+  height: 10px;
+  background: var(--paper-subtle);
+  border: 2px solid var(--line);
+  border-radius: var(--rad-full);
   outline: none;
   cursor: pointer;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
 }
 
-.sim-slider {
-  width: 100%;
-  accent-color: var(--yellow);
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 2.5px solid var(--line);
+  box-shadow: 0 2px 0 var(--line);
   cursor: pointer;
+  transition: transform 0.1s ease, background 0.1s ease;
+}
+
+.sim-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #ffb700;
+}
+
+.sim-slider::-webkit-slider-thumb:active {
+  transform: scale(0.95);
 }
 
 .sim-sub-hint {
@@ -1918,7 +2165,7 @@ p, .body-copy {
 }
 
 .sim-bridge-banner {
-  background: linear-gradient(135deg, #191b24 0%, #292d3b 100%);
+  background: linear-gradient(135deg, #181a24 0%, #292d3e 100%);
   border: var(--bw) solid var(--line);
   border-radius: var(--rad);
   box-shadow: var(--drop);
@@ -1951,7 +2198,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Data & Lineage View (Funnels, Evidence, Comparisons)
+   DATA & LINEAGE, PIPELINE, STORIES & MILESTONES
    ========================================================================== */
 
 .funnel-hero {
@@ -2092,10 +2339,6 @@ p, .body-copy {
   font-weight: 700;
 }
 
-/* ==========================================================================
-   Pipeline & Roadmap View (Pipeline Flow, User Stories, Milestones)
-   ========================================================================== */
-
 .pipeline-flow {
   display: flex;
   gap: 16px;
@@ -2232,7 +2475,7 @@ p, .body-copy {
 }
 
 /* ==========================================================================
-   Tooltips, Toasts & Utilities
+   TOOLTIPS, TOASTS & SPECIFIC HELPERS
    ========================================================================== */
 
 .chart-tooltip {
@@ -2266,6 +2509,22 @@ p, .body-copy {
   pointer-events: none;
 }
 
+/* Snappy Spring Toast Animation */
+@keyframes toastSpring {
+  0% {
+    transform: translateY(30px) scale(0.9);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-4px) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 .toast {
   pointer-events: auto;
   background: var(--paper);
@@ -2275,22 +2534,11 @@ p, .body-copy {
   box-shadow: var(--drop);
   padding: 12px 18px;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 800;
   display: flex;
   align-items: center;
   gap: 10px;
-  animation: slideIn 0.25s ease-out;
-}
-
-@keyframes slideIn {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  animation: toastSpring 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .toast.toast-success {
@@ -2304,11 +2552,6 @@ p, .body-copy {
 .toast.toast-error {
   border-color: var(--red);
 }
-
-
-/* ==========================================================================
-   Additional Specific Component Helpers
-   ========================================================================== */
 
 .chart-wrap {
   width: 100%;
