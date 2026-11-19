@@ -5,7 +5,19 @@ from __future__ import annotations
 from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from tanit_sense.infrastructure.db.base import Base, TenantScopedMixin, utc_now
@@ -23,7 +35,9 @@ class TenantModel(Base):
     logistics_mode: Mapped[str] = mapped_column(String(32), default="HYBRID", nullable=False)
     monthly_budget_cap_tnd: Mapped[float | None] = mapped_column(Float, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
 
 
 class ProductB2BModel(Base, TenantScopedMixin):
@@ -47,7 +61,9 @@ class ProductB2BModel(Base, TenantScopedMixin):
 
 class SupplierCatalogModel(Base, TenantScopedMixin):
     __tablename__ = "supplier_catalog"
-    __table_args__ = (UniqueConstraint("tenant_id", "supplier_id", "sku_bcu", name="uq_sup_cat_tenant_sup_sku"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "supplier_id", "sku_bcu", name="uq_sup_cat_tenant_sup_sku"),
+    )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     supplier_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
@@ -131,7 +147,9 @@ class HybridForecastModel(Base, TenantScopedMixin):
     final_p90_units: Mapped[float] = mapped_column(Float, nullable=False)
     confidence_score: Mapped[float] = mapped_column(Float, nullable=False)
     evidence_json: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
 
 
 class AlertModel(Base, TenantScopedMixin):
@@ -177,10 +195,14 @@ class PurchaseOrderModel(Base, TenantScopedMixin):
     __tablename__ = "purchase_orders"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    recommendation_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("recommendations.id", ondelete="RESTRICT"), nullable=False)
+    recommendation_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("recommendations.id", ondelete="RESTRICT"), nullable=False
+    )
     idempotency_key: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     external_po_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    po_status: Mapped[str] = mapped_column(String(64), default="DRAFT_PENDING_DISTRIBUTOR", nullable=False)
+    po_status: Mapped[str] = mapped_column(
+        String(64), default="DRAFT_PENDING_DISTRIBUTOR", nullable=False
+    )
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
     sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False)
     approved_qty: Mapped[int] = mapped_column(Integer, nullable=False)

@@ -134,7 +134,9 @@ def upgrade() -> None:
         sa.Column("source_version", sa.String(120), nullable=False),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_external_market_evidence_geo_zone", "external_market_evidence", ["geo_zone"])
+    op.create_index(
+        "ix_external_market_evidence_geo_zone", "external_market_evidence", ["geo_zone"]
+    )
 
     for ddl in enable_rls_statements(_NEW_TENANT_TABLES):
         op.execute(sa.text(ddl))

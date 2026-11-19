@@ -319,7 +319,10 @@ async def get_decision_principal(
         PlatformRole.TENANT_ADMIN,
         PlatformRole.PLATFORM_ADMIN,
     }
-    if principal.subscription_tier == SubscriptionTier.STARTER or principal.role not in allowed_roles:
+    if (
+        principal.subscription_tier == SubscriptionTier.STARTER
+        or principal.role not in allowed_roles
+    ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Approval not permitted")
     return principal
 

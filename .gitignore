@@ -78,6 +78,6 @@ Thumbs.db
 .qodo/
 .obsidian/
 **/.obsidian/
-.agents/Sans titre.base
-.agents/Sans titre.canvas
+.agents/Sans titre*.base
+.agents/Sans titre*.canvas
 *.log

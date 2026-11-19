@@ -47,7 +47,9 @@ def _candidate(*, with_bi: bool = True) -> StoreCandidateContext:
         platform_adjustment_units=5,
         platform_model_version="platform-1",
         platform_confidence_score=0.78,
-        drivers=[ForecastDriver(feature="local trend", contribution_units=5, evidence_ref="trend:1")],
+        drivers=[
+            ForecastDriver(feature="local trend", contribution_units=5, evidence_ref="trend:1")
+        ],
         current_on_hand=1,
         mean_lead_time_days=3,
         carton_pack_qty=6,

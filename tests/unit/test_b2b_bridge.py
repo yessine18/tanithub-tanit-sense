@@ -26,13 +26,23 @@ def test_bi_batch_validates_declared_provenance(tmp_path: Path) -> None:
     path = tmp_path / "bi.csv"
     _write_csv(
         path,
-        [{
-            "tenant_id": str(tenant_id), "store_id": str(store_id), "sku_bcu": "SKU-1",
-            "horizon_days": "7", "generated_at": "2026-11-18T10:00:00Z",
-            "data_cutoff": "2026-11-17", "valid_until": "2026-11-21",
-            "model_version": "bi-1", "p50_units": "30", "p90_units": "45",
-            "confidence_score": "0.8", "unit": "units", "cold_start": "false",
-        }],
+        [
+            {
+                "tenant_id": str(tenant_id),
+                "store_id": str(store_id),
+                "sku_bcu": "SKU-1",
+                "horizon_days": "7",
+                "generated_at": "2026-11-18T10:00:00Z",
+                "data_cutoff": "2026-11-17",
+                "valid_until": "2026-11-21",
+                "model_version": "bi-1",
+                "p50_units": "30",
+                "p90_units": "45",
+                "confidence_score": "0.8",
+                "unit": "units",
+                "cold_start": "false",
+            }
+        ],
     )
     batch = load_bi_forecast_batch(path, current_date=date(2026, 11, 19))
     assert batch.records[0].model_version == "bi-1"
