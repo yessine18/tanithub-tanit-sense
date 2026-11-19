@@ -1,12 +1,12 @@
 # ==============================================================================
-# Tanit-Sense Ingestion & ML Worker Dockerfile
+# Reserved Tanit-Sense Alert/Signal Worker Image
 # Base: Python 3.11-slim
 # ==============================================================================
 
 FROM python:3.11-slim-bookworm
 
 LABEL maintainer="architecture@tanithub.com"
-LABEL description="Tanit-Sense Celery & ML Forecasting Worker"
+LABEL description="Reserved worker image; no production worker is enabled until durable alert tasks are implemented"
 
 WORKDIR /app
 
@@ -32,4 +32,4 @@ USER appuser:appgroup
 ENV PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
 
-CMD ["celery", "-A", "tanit_sense.infrastructure.worker", "worker", "--loglevel=info"]
+CMD ["python", "-c", "raise SystemExit('Worker contract is not implemented; do not deploy this reserved image')"]

@@ -1,13 +1,16 @@
-# TANITHUB × TANIT-SENSE — AGENT CONSTITUTION & PROJECT GUIDELINES
+# TanitHub × Tanit-Sense operating summary
 
-See the authoritative [AGENTS.md](./AGENTS.md) for the complete operating manual, unbreakable invariants, custom skills catalogue, specialized agent profiles, and 12-gate development lifecycle.
+Read [AGENTS.md](AGENTS.md) and accepted ADRs before changing the project.
 
-## Core Invariants Summary
-1. **Statistical Core Outside LLMs:** Numerical forecasting and replenishment optimization (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, volume discounts) run deterministically in Python. LLMs NEVER compute numbers.
-2. **Strict Human-in-the-Loop (HITL):** ZERO automated purchase orders. A store manager must explicitly validate every recommendation.
-3. **Multi-Tenancy via PostgreSQL RLS:** Database-enforced tenant isolation via `SET LOCAL app.current_tenant_id`.
-4. **Degrade Gracefully:** Stale required data blocks forecasting; missing optional signals are neutralized.
-5. **Stockout Awareness:** Latent demand dé-censuration (Poisson imputation) during stockouts; sales != demand.
-6. **v1 Scope:** Retailer Magasins (50-200 physical stores); wholesale distributor forecasting deferred.
-7. **Hardware Separation:** OVHcloud CPU server (backend/ML) + DGX Spark (AI inference) via WireGuard VPN.
-8. **Strict Idempotency:** SHA-256 Redis locks on all B2B order creation actions.
+1. Tanit-Sense consumes approved BI forecast results and TanitHub-owned platform signals. Its ML pipeline has no direct ERP dependency.
+2. Deterministic ML and business logic own all numerical predictions, confidence intervals, feature attribution values, constraints, quantities, and prices.
+3. The LLM provides contextual reasoning, conversational analytics, edge-case synthesis, and human-readable explanations from verified evidence.
+4. Every forecast and recommendation must expose provenance, freshness, important drivers, anomaly flags, uncertainty, and limitations.
+5. Store profiles and preferences personalize decisions and UX. They are constraints and context, not observed demand.
+6. New stores use an explicit cold-start state with wider uncertainty. Never claim perfect precision.
+7. Analytics must be interactive, accessible, tenant-scoped, and designed for store-manager decisions.
+8. Alerts must be prioritized, deduplicated, grouped, suppressible, acknowledged, and audited.
+9. Replenishment carts may be AI-assisted and pre-filled, but every purchase requires explicit authenticated human approval.
+10. PostgreSQL RLS, IDOR protection, prompt-injection defense, durable idempotency, OVHcloud and DGX separation, and graceful LLM fallback remain mandatory.
+
+ADR-0008, ADR-0009, and ADR-0010 supersede conflicting earlier forecasting, intake, analytics, and cart assumptions.

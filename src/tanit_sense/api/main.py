@@ -2,8 +2,9 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from tanit_sense.api.v1.router import api_v1_router
 from tanit_sense.core.config import settings
@@ -53,6 +54,10 @@ def create_application() -> FastAPI:
                 "Expires": "0",
             },
         )
+
+    @application.get("/metrics", include_in_schema=False)
+    async def prometheus_metrics() -> Response:
+        return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     return application
 

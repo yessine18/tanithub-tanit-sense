@@ -1,7 +1,9 @@
 # ADR-0003: Two-Level Forecasting Ensemble (Meta-Prophet + XGBoost Residuals)
 
 ## Status
-**ACCEPTED** [CONFIRMED INVARIANT]
+**DEPRECATED** [DEPRECATED]
+
+Superseded by [ADR-0008](0008-decoupled-hybrid-forecasting-inputs.md). The Prophet, XGBoost, and Croston implementation was archived and removed during the approved 2026-11-19 cleanup. The current product contract uses governed BI outputs plus TanitHub platform and external signals through a deterministic hybrid model boundary.
 
 ## Context
 Retail demand exhibits macroscopic trend, weekly seasonality, statutory holiday shifts, and sensitivity to external environmental drivers (temperature shocks, payday cycles, influencer campaigns). Monolithic neural networks require excessive compute and data history, while pure linear models fail to capture non-linear external interactions.

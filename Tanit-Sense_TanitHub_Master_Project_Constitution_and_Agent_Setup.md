@@ -1,6 +1,24 @@
 # TANIT-SENSE × TANITHUB
 # Master Project Constitution, Engineering Blueprint & AI-Agent Enablement Plan
 
+> **Architecture pivot amendment — 2026-11-19**  
+> **Status:** `[CONFIRMED]` by the Project Owner  
+> **Authority:** This amendment and ADR-0008 through ADR-0010 supersede conflicting forecasting, POS/ERP-ingestion, analytics, alerting, and replenishment-cart statements elsewhere in this living document. Historical material is retained for traceability and must be interpreted through this amendment.
+
+## Pivoted product contract
+
+Tanit-Sense is an AI-assisted market-intelligence, hybrid forecasting, explainability, alerting, and replenishment decision-support layer for TanitHub retailer stores.
+
+- **No direct ERP dependency.** The Tanit-Sense ML and agent pipeline does not require direct ERP ingestion or POS history. Available database exports may enter through the governed intake workspace, while quantitative BI forecasts enter through a versioned result contract.
+- **Hybrid quantitative pipeline.** Deterministic platform ML may merge BI results with TanitHub-owned store behavior, store profiles, preferences, operational constraints, local patterns, and external market signals.
+- **Bounded LLM layer.** LLMs contextualize verified numerical outputs, synthesize qualitative evidence, support conversational analytics, and explain edge cases. They do not invent quantities, confidence intervals, feature importance values, prices, permissions, or purchasing decisions.
+- **Explainability by contract.** Every forecast and recommendation exposes its baseline source, platform adjustments, important drivers, anomaly flags, uncertainty, freshness, and limitations.
+- **Store-manager experience.** TanitHub provides interactive BI-style analytics, prioritized alerts, and a pre-filled replenishment cart that supports review, constraint-aware editing, approval, rejection, snoozing, and override explanations.
+- **Cold-start support.** New and sparse-history stores are explicitly labeled, use governed priors or platform evidence, carry wider uncertainty, and never receive claims of perfect precision.
+- **Human authority.** No purchase order is submitted without explicit authenticated store-manager approval. Durable idempotency and audit trails remain mandatory.
+
+The current operating invariants and agent catalog are maintained in `AGENTS.md` and `.agents/README.md`.
+
 **Document type:** Living project specification and engineering operating manual  
 **Status:** Pre-development / architecture and environment preparation  
 **Audience:** Product owner, software engineers, data engineers, ML engineers, DevOps/SRE, security reviewers, AI coding agents  

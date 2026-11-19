@@ -52,21 +52,23 @@ def build_deterministic_template_narrative(facts: dict[str, object]) -> Narrativ
     title = sanitize_untrusted_text(str(facts.get("product_title", "")), max_len=80)
     qty = facts.get("recommended_quantity", 0)
     cartons = facts.get("carton_count", 0)
-    eff_inv = facts.get("effective_inventory", 0)
-    rop = facts.get("reorder_point", 0)
+    final_p50 = facts.get("final_p50_units", 0)
+    baseline_p50 = facts.get("bi_baseline_p50_units")
+    adjustment = facts.get("platform_adjustment_units", 0)
     tier = str(facts.get("unlocked_price_tier", "STANDARD"))
-    category = str(facts.get("demand_category", "SMOOTH"))
+    forecast_state = str(facts.get("forecast_state", "INSUFFICIENT_EVIDENCE"))
     conf = float(str(facts.get("confidence_score", 0.0)))
 
     label = f"{title} ({sku})" if title else sku
     summary = (
-        f"Restock recommended for {label}: effective stock ({eff_inv} units) is below "
-        f"reorder point ({rop} units). Proposed order: {qty} units ({cartons} packs, {tier} tier)."
+        f"Evidence state for {label}: {forecast_state}. The governed hybrid forecast is "
+        f"{final_p50} units; the proposed cart line is {qty} units "
+        f"({cartons} packs, {tier} tier)."
     )
     drivers = [
-        f"Demand pattern classified as {category}",
+        f"BI baseline: {baseline_p50 if baseline_p50 is not None else 'not available'} units",
+        f"Platform adjustment: {adjustment} units",
         f"Deterministic confidence score: {conf:.0%}",
-        f"Order packaging: {cartons} cartons ({qty} units total)",
     ]
     risk_note = "Generated via deterministic fallback template (DGX Spark LLM offline or bypassed)."
     return NarrativeOutput(summary=summary[:500], key_drivers=drivers, risk_note=risk_note[:250])

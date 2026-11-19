@@ -41,6 +41,10 @@ ENV/
 dump.rdb
 
 # Ingestion Data (Strictly exclude raw tenant data)
+# Protect every local data artifact by default. Keep only directory placeholders in Git.
+data/**
+!data/**/
+!data/**/.gitkeep
 data/intake/*
 !data/intake/.gitkeep
 data/processed/*
@@ -74,4 +78,6 @@ Thumbs.db
 .qodo/
 .obsidian/
 **/.obsidian/
+.agents/Sans titre.base
+.agents/Sans titre.canvas
 *.log

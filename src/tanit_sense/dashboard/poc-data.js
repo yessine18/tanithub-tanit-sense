@@ -1,0 +1,117 @@
+window.TANIT_POC_SOURCE = {
+  workbook: "Book1.xlsx",
+  eligibleType: "RETAIL_STORE",
+  generatedFor: "UX proof of concept",
+};
+
+window.TANIT_POC_STORES = [
+  {
+    id: 55,
+    name: "COSMOS",
+    country: "Algeria",
+    region: "Not provided",
+    actuals: { orders: 0, units: 0, procurement: 0, retailValue: 0, daily: [], categories: [], topProducts: [] },
+  },
+  {
+    id: 56,
+    name: "FENEC",
+    country: "Algeria",
+    region: "Not provided",
+    actuals: { orders: 0, units: 0, procurement: 0, retailValue: 0, daily: [], categories: [], topProducts: [] },
+  },
+  {
+    id: 59,
+    name: "BARSHA SOUKRA",
+    country: "Tunisia",
+    region: "TUNIS 2",
+    actuals: {
+      orders: 18,
+      units: 308,
+      procurement: 11692.13,
+      retailValue: 22407.2,
+      daily: [["2026-10-13",16],["2026-10-14",16],["2026-10-15",64],["2026-10-16",81],["2026-10-17",21],["2026-10-19",102],["2026-10-20",8]],
+      categories: [["WOMEN",165],["MAN",78],["TEEN_MEN",57],["TEEN_WOMEN",8]],
+      topProducts: [
+        ["6000001344206","BLOUSON","NOIR",6,89.9,48.83],
+        ["5000003948267","SWEAT","NOIR",4,79.9,44.3],
+        ["5000004027930","SWEAT SHIRT","IVOIRE",3,49.9,20.53],
+      ],
+    },
+  },
+  {
+    id: 60,
+    name: "BARSHA SALTNIA",
+    country: "Tunisia",
+    region: "SFAX",
+    actuals: {
+      orders: 11,
+      units: 207,
+      procurement: 7611.4,
+      retailValue: 15091.3,
+      daily: [["2026-10-13",96],["2026-10-14",37],["2026-10-16",26],["2026-10-19",48]],
+      categories: [["TEEN_WOMEN",104],["WOMEN",71],["TEEN_MEN",16],["MAN",16]],
+      topProducts: [
+        ["4000006104616","JEANS PALAZZO","JEANS BLEACH",8,75.9,35.34],
+        ["4000006104487","JEANS PALAZZO","JEANS STONE",8,75.9,35.34],
+        ["4000006104333","JEANS PALAZZO","JEANS",8,75.9,35.34],
+      ],
+    },
+  },
+  {
+    id: 61,
+    name: "BARSHA TANIOUR",
+    country: "Tunisia",
+    region: "SFAX",
+    actuals: {
+      orders: 24,
+      units: 454,
+      procurement: 15397.77,
+      retailValue: 29854.6,
+      daily: [["2026-10-13",17],["2026-10-14",165],["2026-10-15",24],["2026-10-18",40],["2026-10-19",80],["2026-10-20",128]],
+      categories: [["WOMEN",250],["MAN",96],["TEEN_WOMEN",92],["TEEN_MEN",16]],
+      topProducts: [
+        ["6000001344206","BLOUSON","NOIR",6,89.9,48.83],
+        ["4000001422395","PULL","GRIS",4,59.9,30.78],
+        ["4000001422487","PULL","NOIR",4,59.9,30.78],
+      ],
+    },
+  },
+  {
+    id: 62,
+    name: "BARSHA BORGO MALL",
+    country: "Tunisia",
+    region: "SUD",
+    actuals: {
+      orders: 13,
+      units: 214,
+      procurement: 7780.08,
+      retailValue: 15314.6,
+      daily: [["2026-10-13",2],["2026-10-14",107],["2026-10-15",24],["2026-10-16",1],["2026-10-19",41],["2026-10-20",39]],
+      categories: [["WOMEN",110],["TEEN_WOMEN",44],["MAN",40],["TEEN_MEN",20]],
+      topProducts: [
+        ["4000005979475","CARDIGAN","BLEU CIEL",7,69.9,33.06],
+        ["4000005979376","CARDIGAN","IVOIRE",6,69.9,33.06],
+        ["4000005979574","CARDIGAN","ROSE",6,69.9,33.06],
+      ],
+    },
+  },
+  {
+    id: 63,
+    name: "BARSHA MOUROUJ",
+    country: "Tunisia",
+    region: "TUNIS 1",
+    actuals: {
+      orders: 17,
+      units: 302,
+      procurement: 11482.51,
+      retailValue: 22085.8,
+      daily: [["2026-10-12",75],["2026-10-13",55],["2026-10-14",16],["2026-10-16",49],["2026-10-19",100],["2026-10-20",7]],
+      categories: [["WOMEN",138],["TEEN_WOMEN",95],["MAN",42],["TEEN_MEN",27]],
+      topProducts: [
+        ["4000005980273","PULL OVER","IVOIRE",6,69.9,32.49],
+        ["4000005980372","PULL OVER","BLEU MARINE",6,69.9,32.49],
+        ["5000003948250","SWEAT","NOIR",6,79.9,44.3],
+      ],
+    },
+  },
+];

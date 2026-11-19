@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import socket
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import AsyncMock
 from urllib.parse import urlparse
@@ -22,7 +22,7 @@ from tanit_sense.infrastructure.audit import AuditLogger
 from tanit_sense.infrastructure.db import (
     TENANT_SCOPED_TABLES,
     Base,
-    SalesDailyModel,
+    PlatformSignalModel,
     TenantModel,
     create_async_engine_from_url,
     create_session_factory,
@@ -47,7 +47,7 @@ def _postgres_reachable(db_url: str) -> bool:
 @pytest.mark.security
 def test_every_tenant_orm_table_has_fail_closed_rls_policies() -> None:
     """All tenant-scoped ORM tables must declare tenant_id and fail-closed RLS DDL."""
-    expected_public_tables = {"external_signals"}
+    expected_public_tables = {"external_market_evidence"}
     model_tables = set(Base.metadata.tables.keys())
     tenant_model_tables = model_tables - expected_public_tables
     assert set(TENANT_SCOPED_TABLES) == tenant_model_tables
@@ -173,13 +173,14 @@ async def test_live_postgres_rls_isolates_tenants_and_blocks_cross_tenant_write(
                     )
                 )
                 sess_a.add(
-                    SalesDailyModel(
+                    PlatformSignalModel(
                         tenant_id=tenant_a,
                         store_id=tenant_a,
-                        date=date(2026, 11, 10),
                         sku_bcu="SKU-A",
-                        units_sold=5,
-                        gross_revenue_tnd=100.0,
+                        signal_name="category_interest",
+                        numeric_value=0.5,
+                        observed_at=datetime(2026, 11, 10, tzinfo=UTC),
+                        source_version="platform-1",
                     )
                 )
 
@@ -196,13 +197,14 @@ async def test_live_postgres_rls_isolates_tenants_and_blocks_cross_tenant_write(
                     )
                 )
                 sess_b.add(
-                    SalesDailyModel(
+                    PlatformSignalModel(
                         tenant_id=tenant_b,
                         store_id=tenant_b,
-                        date=date(2026, 11, 10),
                         sku_bcu="SKU-B",
-                        units_sold=8,
-                        gross_revenue_tnd=200.0,
+                        signal_name="category_interest",
+                        numeric_value=0.8,
+                        observed_at=datetime(2026, 11, 10, tzinfo=UTC),
+                        source_version="platform-1",
                     )
                 )
 
@@ -211,7 +213,7 @@ async def test_live_postgres_rls_isolates_tenants_and_blocks_cross_tenant_write(
             async with verify_a.begin():
                 await verify_a.execute(text(f"SET LOCAL ROLE {role_name};"))
                 await set_tenant_context(verify_a, tenant_a)
-                rows_a = (await verify_a.scalars(select(SalesDailyModel))).all()
+                rows_a = (await verify_a.scalars(select(PlatformSignalModel))).all()
                 assert len(rows_a) == 1
                 assert rows_a[0].tenant_id == tenant_a
                 assert rows_a[0].sku_bcu == "SKU-A"
@@ -223,7 +225,7 @@ async def test_live_postgres_rls_isolates_tenants_and_blocks_cross_tenant_write(
                 await verify_unset.execute(
                     text("SELECT set_config('app.current_tenant_id', '', true)")
                 )
-                rows_unset = (await verify_unset.scalars(select(SalesDailyModel))).all()
+                rows_unset = (await verify_unset.scalars(select(PlatformSignalModel))).all()
                 assert rows_unset == []
 
         # Cross-tenant write rejected by PostgreSQL kernel WITH CHECK policy
@@ -233,13 +235,14 @@ async def test_live_postgres_rls_isolates_tenants_and_blocks_cross_tenant_write(
                     await spoof_sess.execute(text(f"SET LOCAL ROLE {role_name};"))
                     await set_tenant_context(spoof_sess, tenant_a)
                     spoof_sess.add(
-                        SalesDailyModel(
+                        PlatformSignalModel(
                             tenant_id=tenant_b,
                             store_id=tenant_b,
-                            date=date(2026, 11, 11),
                             sku_bcu="SPOOF",
-                            units_sold=1,
-                            gross_revenue_tnd=10.0,
+                            signal_name="category_interest",
+                            numeric_value=1.0,
+                            observed_at=datetime(2026, 11, 11, tzinfo=UTC),
+                            source_version="platform-1",
                         )
                     )
     finally:

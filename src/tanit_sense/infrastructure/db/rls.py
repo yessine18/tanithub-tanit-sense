@@ -6,9 +6,11 @@ TENANT_SCOPED_TABLES: tuple[str, ...] = (
     "tenants",
     "products_b2b",
     "supplier_catalog",
-    "sales_daily",
-    "inventory_snapshot",
-    "forecasts",
+    "store_profiles",
+    "platform_signals",
+    "bi_forecast_results",
+    "hybrid_forecasts",
+    "business_alerts",
     "recommendations",
     "purchase_orders",
     "audit_logs",
@@ -18,10 +20,10 @@ TENANT_SCOPED_TABLES: tuple[str, ...] = (
 _TENANT_POLICY_EXPR = "tenant_id = NULLIF(CURRENT_SETTING('app.current_tenant_id', true), '')::uuid"
 
 
-def enable_rls_statements() -> list[str]:
+def enable_rls_statements(tables: tuple[str, ...] = TENANT_SCOPED_TABLES) -> list[str]:
     """Build deterministic PostgreSQL DDL statements enabling & forcing tenant RLS."""
     stmts: list[str] = []
-    for table in TENANT_SCOPED_TABLES:
+    for table in tables:
         stmts.append(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         stmts.append(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY")
         stmts.append(f"DROP POLICY IF EXISTS tenant_isolation_policy ON {table}")
@@ -33,10 +35,10 @@ def enable_rls_statements() -> list[str]:
     return stmts
 
 
-def disable_rls_statements() -> list[str]:
+def disable_rls_statements(tables: tuple[str, ...] = TENANT_SCOPED_TABLES) -> list[str]:
     """Build reversible PostgreSQL DDL statements removing tenant RLS policies."""
     stmts: list[str] = []
-    for table in reversed(TENANT_SCOPED_TABLES):
+    for table in reversed(tables):
         stmts.append(f"DROP POLICY IF EXISTS tenant_isolation_policy ON {table}")
         stmts.append(f"ALTER TABLE {table} NO FORCE ROW LEVEL SECURITY")
         stmts.append(f"ALTER TABLE {table} DISABLE ROW LEVEL SECURITY")

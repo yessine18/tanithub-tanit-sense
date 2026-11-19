@@ -1,36 +1,21 @@
-"""SQLAlchemy 2.x ORM models for Tanit-Sense multi-tenant persistence."""
+"""Current SQLAlchemy models for hybrid forecasting, alerts, and approved carts."""
 
 from __future__ import annotations
 
 from datetime import date, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import (
-    JSON,
-    Boolean,
-    Date,
-    DateTime,
-    Float,
-    ForeignKey,
-    Integer,
-    String,
-    Text,
-    UniqueConstraint,
-    Uuid,
-)
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from tanit_sense.infrastructure.db.base import Base, TenantScopedMixin, utc_now
 
 
 class TenantModel(Base):
-    """Multi-tenant store record enforcing self-isolation on tenant_id."""
-
     __tablename__ = "tenants"
 
     tenant_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
     name: Mapped[str] = mapped_column(String(128), nullable=False)
-    code_erp: Mapped[str | None] = mapped_column(String(32), nullable=True)
     store_type: Mapped[str] = mapped_column(String(32), default="RETAIL_STORE", nullable=False)
     geo_zone: Mapped[str] = mapped_column(String(64), nullable=False)
     governorate: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -38,14 +23,10 @@ class TenantModel(Base):
     logistics_mode: Mapped[str] = mapped_column(String(32), default="HYBRID", nullable=False)
     monthly_budget_cap_tnd: Mapped[float | None] = mapped_column(Float, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=utc_now, nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
 
 class ProductB2BModel(Base, TenantScopedMixin):
-    """Normalized product & variation SKU master synced from clean B2B catalog exports."""
-
     __tablename__ = "products_b2b"
     __table_args__ = (UniqueConstraint("tenant_id", "sku_bcu", name="uq_products_b2b_tenant_sku"),)
 
@@ -65,12 +46,8 @@ class ProductB2BModel(Base, TenantScopedMixin):
 
 
 class SupplierCatalogModel(Base, TenantScopedMixin):
-    """Supplier pack sizing, volume tiers, upstream stock, and SLA terms."""
-
     __tablename__ = "supplier_catalog"
-    __table_args__ = (
-        UniqueConstraint("tenant_id", "supplier_id", "sku_bcu", name="uq_sup_cat_tenant_sup_sku"),
-    )
+    __table_args__ = (UniqueConstraint("tenant_id", "supplier_id", "sku_bcu", name="uq_sup_cat_tenant_sup_sku"),)
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     supplier_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
@@ -85,82 +62,96 @@ class SupplierCatalogModel(Base, TenantScopedMixin):
     zenlog_sla_days: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
-class SalesDailyModel(Base, TenantScopedMixin):
-    """Daily retail POS sell-through and COD return telemetry per Store x SKU."""
-
-    __tablename__ = "sales_daily"
-    __table_args__ = (
-        UniqueConstraint(
-            "tenant_id", "store_id", "date", "sku_bcu", name="uq_sales_tenant_store_date_sku"
-        ),
-    )
+class StoreProfileModel(Base, TenantScopedMixin):
+    __tablename__ = "store_profiles"
+    __table_args__ = (UniqueConstraint("tenant_id", "store_id", name="uq_store_profile_scope"),)
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
-    sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    units_sold: Mapped[int] = mapped_column(Integer, nullable=False)
-    gross_revenue_tnd: Mapped[float] = mapped_column(Float, nullable=False)
-    returns_cod_units: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    batch_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    catchment_area: Mapped[str] = mapped_column(String(200), nullable=False)
+    store_format: Mapped[str] = mapped_column(String(80), nullable=False)
+    preferences_json: Mapped[dict[str, object]] = mapped_column(JSON, default=dict, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
-class InventorySnapshotModel(Base, TenantScopedMixin):
-    """Daily store closing on-hand and in-transit inventory snapshot."""
-
-    __tablename__ = "inventory_snapshot"
-    __table_args__ = (
-        UniqueConstraint(
-            "tenant_id", "store_id", "date", "sku_bcu", name="uq_inv_tenant_store_date_sku"
-        ),
-    )
+class PlatformSignalModel(Base, TenantScopedMixin):
+    __tablename__ = "platform_signals"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
-    sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    on_hand_units: Mapped[int] = mapped_column(Integer, nullable=False)
-    in_transit_units: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    unit_shelf_price_tnd: Mapped[float] = mapped_column(Float, nullable=False)
+    sku_bcu: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    signal_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    numeric_value: Mapped[float] = mapped_column(Float, nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    source_version: Mapped[str] = mapped_column(String(120), nullable=False)
 
 
-class ExternalSignalModel(Base):
-    """Non-tenant regional exogenous signal features (weather, payday, social trends)."""
-
-    __tablename__ = "external_signals"
-    __table_args__ = (UniqueConstraint("date", "geo_zone", name="uq_ext_sig_date_zone"),)
-
-    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
-    geo_zone: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
-    temp_celsius: Mapped[float] = mapped_column(Float, nullable=False)
-    precipitation_mm: Mapped[float] = mapped_column(Float, nullable=False)
-    payday_multiplier: Mapped[float] = mapped_column(Float, nullable=False)
-    social_trend_score: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
-
-
-class ForecastModel(Base, TenantScopedMixin):
-    """Deterministic probabilistic demand forecasts (P10/P50/P90) logged per run."""
-
-    __tablename__ = "forecasts"
+class BIForecastResultModel(Base, TenantScopedMixin):
+    __tablename__ = "bi_forecast_results"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
     sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    forecast_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     horizon_days: Mapped[int] = mapped_column(Integer, nullable=False)
-    demand_category: Mapped[str] = mapped_column(String(32), nullable=False)
-    model_name: Mapped[str] = mapped_column(String(64), nullable=False)
-    model_version: Mapped[str] = mapped_column(String(64), nullable=False)
-    p10_demand: Mapped[float] = mapped_column(Float, nullable=False)
-    p50_demand: Mapped[float] = mapped_column(Float, nullable=False)
-    p90_demand: Mapped[float] = mapped_column(Float, nullable=False)
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    data_cutoff: Mapped[date] = mapped_column(Date, nullable=False)
+    valid_until: Mapped[date] = mapped_column(Date, nullable=False)
+    model_version: Mapped[str] = mapped_column(String(120), nullable=False)
+    p50_units: Mapped[float] = mapped_column(Float, nullable=False)
+    p90_units: Mapped[float] = mapped_column(Float, nullable=False)
     confidence_score: Mapped[float] = mapped_column(Float, nullable=False)
+    cold_start: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    feature_families_json: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+
+
+class ExternalMarketEvidenceModel(Base):
+    __tablename__ = "external_market_evidence"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    geo_zone: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    evidence_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    normalized_score: Mapped[float] = mapped_column(Float, nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    source_uri: Mapped[str] = mapped_column(String(500), nullable=False)
+    source_version: Mapped[str] = mapped_column(String(120), nullable=False)
+
+
+class HybridForecastModel(Base, TenantScopedMixin):
+    __tablename__ = "hybrid_forecasts"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    state: Mapped[str] = mapped_column(String(40), nullable=False)
+    horizon_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    bi_baseline_p50_units: Mapped[float | None] = mapped_column(Float, nullable=True)
+    platform_adjustment_units: Mapped[float] = mapped_column(Float, nullable=False)
+    final_p50_units: Mapped[float] = mapped_column(Float, nullable=False)
+    final_p90_units: Mapped[float] = mapped_column(Float, nullable=False)
+    confidence_score: Mapped[float] = mapped_column(Float, nullable=False)
+    evidence_json: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class AlertModel(Base, TenantScopedMixin):
+    __tablename__ = "business_alerts"
+    __table_args__ = (UniqueConstraint("tenant_id", "deduplication_key", name="uq_alert_dedup"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    affected_entity: Mapped[str] = mapped_column(String(160), nullable=False)
+    alert_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    severity: Mapped[str] = mapped_column(String(24), nullable=False)
+    confidence_score: Mapped[float] = mapped_column(Float, nullable=False)
+    lifecycle_state: Mapped[str] = mapped_column(String(24), nullable=False)
+    deduplication_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    evidence_json: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    first_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
 class RecommendationModel(Base, TenantScopedMixin):
-    """HITL restock card waiting for explicit Store Manager review (INV-02)."""
-
     __tablename__ = "recommendations"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -183,21 +174,13 @@ class RecommendationModel(Base, TenantScopedMixin):
 
 
 class PurchaseOrderModel(Base, TenantScopedMixin):
-    """Idempotent draft Purchase Order reference dispatched after HITL approval."""
-
     __tablename__ = "purchase_orders"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    recommendation_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True),
-        ForeignKey("recommendations.id", ondelete="RESTRICT"),
-        nullable=False,
-    )
+    recommendation_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("recommendations.id", ondelete="RESTRICT"), nullable=False)
     idempotency_key: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
     external_po_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    po_status: Mapped[str] = mapped_column(
-        String(64), default="DRAFT_PENDING_DISTRIBUTOR", nullable=False
-    )
+    po_status: Mapped[str] = mapped_column(String(64), default="DRAFT_PENDING_DISTRIBUTOR", nullable=False)
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
     sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False)
     approved_qty: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -205,8 +188,6 @@ class PurchaseOrderModel(Base, TenantScopedMixin):
 
 
 class AuditLogModel(Base, TenantScopedMixin):
-    """Append-only cryptographic audit event stream for governance & compliance."""
-
     __tablename__ = "audit_logs"
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)

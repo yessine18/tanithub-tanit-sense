@@ -1,4 +1,4 @@
-"""MLflow model versioning and backtest telemetry registry adapter."""
+"""MLflow telemetry for comparing BI baselines with platform hybrid results."""
 
 from __future__ import annotations
 
@@ -7,18 +7,16 @@ import logging
 import mlflow
 from pydantic import BaseModel
 
-from tanit_sense.domain.taxonomy import DemandCategory
 from tanit_sense.forecasting.backtest import BacktestReport
 
 logger = logging.getLogger(__name__)
 
 
 class ModelArtifactMetadata(BaseModel):
-    """Metadata summary returned after logging a forecasting backtest run."""
-
     model_name: str
     model_version: str
-    demand_category: DemandCategory
+    cohort: str
+    series_name: str
     wmape_pct: float
     bias_pct: float
     rmse: float
@@ -27,9 +25,9 @@ class ModelArtifactMetadata(BaseModel):
 
 
 class ModelRegistry:
-    """Tracks model hyperparameters, evaluation SLA metrics, and versions via MLflow."""
+    """Record evaluation telemetry without assuming a particular forecasting algorithm."""
 
-    def __init__(self, tracking_uri: str, experiment_name: str = "tanit-sense-forecasting") -> None:
+    def __init__(self, tracking_uri: str, experiment_name: str = "tanit-sense-hybrid") -> None:
         self._tracking_uri = tracking_uri
         self._experiment_name = experiment_name
 
@@ -38,19 +36,23 @@ class ModelRegistry:
         *,
         model_name: str,
         model_version: str,
-        demand_category: DemandCategory,
+        cohort: str,
         report: BacktestReport,
         params: dict[str, object] | None = None,
     ) -> ModelArtifactMetadata:
-        """Record metrics safely; degrade gracefully if tracking server is unreachable."""
         run_id: str | None = None
         logged = False
         try:
             mlflow.set_tracking_uri(self._tracking_uri)
             mlflow.set_experiment(self._experiment_name)
             with mlflow.start_run(run_name=f"{model_name}-{model_version}") as run:
-                mlflow.set_tag("demand_category", demand_category.value)
-                mlflow.set_tag("model_version", model_version)
+                mlflow.set_tags(
+                    {
+                        "cohort": cohort,
+                        "model_version": model_version,
+                        "series_name": report.series_name,
+                    }
+                )
                 if params:
                     mlflow.log_params(params)
                 mlflow.log_metrics(
@@ -59,18 +61,17 @@ class ModelRegistry:
                         "bias_pct": report.bias_pct,
                         "rmse": report.rmse,
                         "tolerance_coverage_pct": report.tolerance_coverage_pct,
-                        "folds_evaluated": float(report.folds_evaluated),
                     }
                 )
                 run_id = run.info.run_id
                 logged = True
         except Exception as exc:
             logger.warning("MLflow tracking unavailable (%s); continuing offline.", exc)
-
         return ModelArtifactMetadata(
             model_name=model_name,
             model_version=model_version,
-            demand_category=demand_category,
+            cohort=cohort,
+            series_name=report.series_name,
             wmape_pct=report.wmape_pct,
             bias_pct=report.bias_pct,
             rmse=report.rmse,

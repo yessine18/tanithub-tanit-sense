@@ -1,6 +1,6 @@
 ---
 name: tanit-sense-agent-orchestration
-description: LangGraph state machine design, node definitions, conditional edges, error recovery, and tool contracts for Tanit-Sense agentic workflows. Activate when designing agents, LangGraph nodes, or LLM tools.
+description: LangGraph orchestration for BI-result validation, platform-signal fusion, XAI evidence, bounded LLM reasoning, alerts, and AI-assisted carts. Use when designing agents, graph nodes, tool contracts, fallbacks, or human-approval routing.
 color: "#00ACC1"
 tags:
   - skill
@@ -29,30 +29,34 @@ Activate this skill whenever:
 ## 4. Instructions & Procedures
 1. **Node Demarcation:**
    - **Deterministic Nodes (Python):**
-     * `node_ingest_check`: Validates data freshness and flags.
-     * `node_product_selection`: Filters active candidate SKUs using the Syntetos-Boylan funnel.
-     * `node_forecast_solver`: Executes statistical forecasting and replenishment math ($ROP, SS, MOQ, C1\text{-}C5$).
-     * `node_policy_gate`: Validates store budget caps and confidence thresholds ($\ge 60\%$).
-     * `node_b2b_po_submit`: Dispatches idempotent purchase orders upon verified approval.
+     * `node_contract_check`: Validates BI result, platform signals, tenant scope, provenance, and freshness.
+     * `node_hybrid_fusion`: Executes approved deterministic BI and platform-signal fusion.
+     * `node_xai`: Produces attribution, uncertainty, anomaly, cold-start, and limitation artifacts.
+     * `node_constraint_solver`: Applies inventory, MOQ, pack, budget, price, and delivery constraints.
+     * `node_alert_policy`: Prioritizes, groups, deduplicates, or suppresses business alerts.
+     * `node_cart_prepare`: Creates an auditable proposed cart without purchasing authority.
+     * `node_b2b_po_submit`: Dispatches an idempotent draft PO only after verified approval.
    - **Agentic Nodes (DGX Spark LLM):**
-     * `node_context_reasoning`: Formulates explainable narratives and driver attribution based strictly on pre-computed numbers.
+     * `node_context_reasoning`: Contextualizes verified evidence and drafts plain-language explanations without recalculating numbers.
 2. **Strict Tool Contracts:**
-   - Read-only tools: `get_store_inventory()`, `get_supplier_terms()`, `get_forecast_history()`.
-   - Write-capable tools: `stage_draft_po()`, `emit_restock_card()`.
+   - Read-only tools: `get_bi_forecast()`, `get_store_profile()`, `get_platform_signals()`, `get_external_evidence()`, `get_supplier_terms()`.
+   - Write-capable tools: `emit_alert()`, `prepare_cart()`, `stage_draft_po()` after approval.
    - All tools must accept typed Pydantic arguments, enforce tenant isolation, and record audit events.
 3. **Resilience & Fallback:**
    - If the DGX Spark LLM endpoint times out ($> 5000\text{ms}$) or fails, the graph routes to `node_template_narrative`, emitting a deterministic, rule-based text explanation. The restock recommendation is NEVER dropped due to LLM failure.
 
 ## 5. Standard Workflow
 1. Initialize `RestockState` with verified `tenant_id` and candidate `sku_bcu`.
-2. Execute deterministic selection, forecasting, and replenishment solver nodes.
-3. If restock deficit exists, invoke context reasoning node (DGX Spark).
-4. Run policy validation gate; if confidence $< 60\%$, abstain and log to review queue.
-5. Emit explainable restock card to human approval stage.
+2. Validate BI, platform, store, and external evidence contracts.
+3. Execute deterministic hybrid fusion, XAI, and constraint nodes.
+4. Route insufficient, stale, cold-start, or conflicting evidence explicitly.
+5. Invoke DGX reasoning only with typed verified facts and evidence references.
+6. Prioritize alerts and emit an explainable proposed cart to human approval.
 
 ## 6. Constraints & Invariants
 - **INVARIANT:** Agents do not possess autonomous authority to submit purchase orders without human validation.
-- **INVARIANT:** LLMs do not execute mathematical calculations or evaluate user permissions.
+- **INVARIANT:** LLMs do not execute mathematical calculations, create attribution values, evaluate permissions, prioritize alerts numerically, or validate cart constraints.
+- **INVARIANT:** Missing BI output never authorizes an LLM-generated numerical forecast.
 
 ## 7. Permissions & Authority Boundaries
 - LangGraph runs within the authenticated tenant context established by API middleware.
@@ -78,4 +82,6 @@ Activate this skill whenever:
 ## 12. Related Skills
 - [tanit-sense-human-approval](../tanit-sense-human-approval/SKILL.md) — Omnichannel restock card generation and HITL approval state machine.
 - [tanit-sense-project-context](../tanit-sense-project-context/SKILL.md) — Invariants (INV-01/INV-02), 9-step decision model, hardware topology.
-- [tanit-sense-forecasting-policy](../tanit-sense-forecasting-policy/SKILL.md) — Pre-computed statistical demand forecasts feeding agent reasoning nodes.
+- [tanit-sense-hybrid-forecast-xai](../tanit-sense-hybrid-forecast-xai/SKILL.md) — BI-result fusion, platform ML, XAI, uncertainty, and cold-start evidence.
+- [tanit-sense-alert-automation](../tanit-sense-alert-automation/SKILL.md) — Alert lifecycle and fatigue controls.
+- [tanit-sense-ai-cart-analytics-ux](../tanit-sense-ai-cart-analytics-ux/SKILL.md) — Store-manager evidence and cart experience.

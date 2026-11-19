@@ -1,6 +1,6 @@
 ---
 name: tanit-sense-data-quality
-description: Data quality contracts, Pydantic schemas, SHA-256 deduplication, freshness circuit breakers, and graceful degradation rules for the 4 canonical CSV intake manifests. Activate when building data ingestion, validation, or ETL pipelines.
+description: Data-quality and provenance contracts for BI forecast results, TanitHub platform signals, store profiles, intake exports, external market evidence, and manager feedback. Use when defining validation, freshness, deduplication, quarantine, or graceful-degradation behavior. Excludes direct ERP/POS dependencies.
 color: "#00897B"
 tags:
   - skill
@@ -14,39 +14,43 @@ tags:
 <span style="display:inline-block; background-color:#00897B; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/data-engineer</span> <span style="display:inline-block; background-color:#FDD835; color:#000000; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/qa-lead</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/data</span>
 
 ## 1. Description & Purpose
-Enforces enterprise-grade data hygiene, schema validation, and pipeline reliability. Preserves the foundational project invariant: **Degrade gracefully: block required, neutralise optional.**
+Enforces schema validation, provenance, freshness, tenant isolation, deduplication, and graceful degradation across the pivoted hybrid inputs.
 
 ## 2. Activation Conditions
 Activate this skill whenever:
-- Defining or updating Pydantic models for the 4 CSV intake manifests (`sales_daily.csv`, `inventory_snapshot.csv`, `external_signals.csv`, `supplier_catalog.csv`).
+- Defining BI forecast, store profile, platform signal, external evidence, manager feedback, or approved intake-export contracts.
 - Implementing file ingestion parsers, SHA-256 hashing, or deduplication logic.
 - Setting up data freshness checks, anomaly thresholds, or circuit breakers.
-- Integrating Evidently AI data drift and quality suites.
+- Evaluating drift and quality monitoring such as Evidently.
 
 ## 3. Prerequisites
 - `phase_2_domain_data_forecasting_spec.md` Section 3.2.
 - Pydantic v2 validation mechanics.
 
 ## 4. Instructions & Procedures
-1. **The 4 Canonical CSV Contracts:**
-   - `sales_daily.csv`: `store_id (UUID)`, `date (YYYY-MM-DD)`, `sku_bcu (str)`, `units_sold (int >= 0)`, `gross_revenue_tnd (float >= 0.0)`, `returns_cod_units (int >= 0)`.
-   - `inventory_snapshot.csv`: `store_id (UUID)`, `date (YYYY-MM-DD)`, `sku_bcu (str)`, `on_hand_units (int >= 0)`, `in_transit_units (int >= 0)`, `unit_shelf_price_tnd (float > 0.0)`.
-   - `external_signals.csv`: `date (YYYY-MM-DD)`, `geo_zone (str)`, `temp_celsius (float)`, `precipitation_mm (float >= 0.0)`, `payday_multiplier (float [1.0, 1.4])`, `social_trend_score (float [0.0, 100.0])`.
-   - `supplier_catalog.csv`: `supplier_id (UUID)`, `sku_bcu (str)`, `carton_pack_qty (int >= 1)`, `c1_price (float > 0.0)`, `c2_price..c5_price (float)`, `available_stock (int >= 0)`, `zenlog_sla_days (int >= 1)`.
+1. **Governed Input Families:**
+   - BI results carry tenant, store, SKU or category, horizon, quantiles, confidence or calibration, generated time, data cutoff, model version, cold-start flag, units, and included feature families.
+   - Store profiles separate stable characteristics, manager preferences, operational constraints, and timestamps.
+   - Platform signals carry event time, observation time, source, entity mapping, unit, and tenant scope.
+   - External evidence carries source, geography, entity mapping, direction, magnitude, confidence, validity window, decay, and provenance.
+   - Intake exports remain allowed only through approved schemas and do not create a direct ERP dependency.
 2. **Deduplication & Watermarking:**
    - Compute SHA-256 hash of each incoming batch file.
    - Discard duplicate file submissions within a 24-hour window unless explicit `reprocess=true` flag is passed.
-   - Deduplicate rows on `(store_id, date, sku_bcu)` composite primary keys.
+   - Use contract-specific business keys and retain source and model versions in deduplication identity.
 3. **Graceful Degradation Policy:**
-   - **Required Signals (POS sales, Inventory):** If data is corrupted, malformed, or $> 48\text{h}$ stale, **BLOCK** forecasting and card generation for the affected store. Emit an administrative alert.
-   - **Optional Signals (Weather, Social Trends):** If external APIs fail or are stale, **NEUTRALIZE** the signal ($\delta_k = 0$, multiplier $= 1.00$). The core forecast must proceed.
+   - Invalid tenant, grain, unit, provenance, or future cutoff blocks the affected result.
+   - Missing BI output routes to an approved platform-model path or `INSUFFICIENT_EVIDENCE`.
+   - Missing optional external evidence is omitted and disclosed. It is never silently replaced by an LLM estimate.
+   - Stale or conflicting inputs remain visible in XAI and alert metadata.
 
 ## 5. Standard Workflow
-1. Ingest raw CSV from `data/intake/`.
-2. Validate file SHA-256 against processed batch register.
-3. Parse and validate rows using strict Pydantic schemas.
-4. Execute circuit breaker checks: verify date freshness $\le 48\text{h}$.
-5. Quarantine invalid rows with detailed error logs; commit valid rows in an atomic transaction.
+1. Identify the input family and authoritative owner.
+2. Validate tenant, schema, grain, units, provenance, timestamps, and versions.
+3. Apply idempotency and duplicate checks.
+4. Evaluate freshness using the input-specific SLA.
+5. Quarantine invalid records with stable error codes and preserve valid independent records.
+6. Emit typed quality state for hybrid forecasting, XAI, alerts, and analytics.
 
 ## 6. Constraints & Invariants
 - **INVARIANT:** Never silently coerce corrupted required fields into zeros.
@@ -60,9 +64,9 @@ Activate this skill whenever:
 - Freshness and validation tests (`tests/test_data_quality.py`).
 
 ## 9. Validation Checklist
-- [ ] Are malformed CSV headers rejected immediately?
-- [ ] Does stale POS data (> 48h) trip the circuit breaker and halt forecasting?
-- [ ] Are optional signal failures safely neutralized without crashing pipelines?
+- [ ] Are tenant, grain, units, provenance, cutoff, and model versions validated?
+- [ ] Are BI and platform feature families disclosed to prevent double counting?
+- [ ] Are stale, missing, or conflicting inputs routed to explicit states?
 
 ## 10. Version & Maintenance Information
 - **Version:** 1.0.0

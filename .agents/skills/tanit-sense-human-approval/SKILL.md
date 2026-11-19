@@ -1,6 +1,6 @@
 ---
 name: tanit-sense-human-approval
-description: Procedures and state machines for Human-in-the-Loop (HITL) approval gates, omnichannel restock card delivery, manager feedback capture, and audit trails. Activate when handling approval workflows or merchant notifications.
+description: Human-in-the-loop approval for AI-assisted replenishment carts, constraint-aware edits, overrides, omnichannel actions, feedback, and audit trails. Use when handling cart review, purchasing approval, manager overrides, or signed notification actions.
 color: "#00ACC1"
 tags:
   - skill
@@ -18,7 +18,7 @@ Governs the Human-in-the-Loop (HITL) approval subsystem. Enforces that no financ
 
 ## 2. Activation Conditions
 Activate this skill whenever:
-- Generating or rendering restock recommendation cards for Dashboard, WhatsApp, Telegram, or Slack.
+- Generating or rendering AI-assisted carts, recommendation cards, or approval summaries.
 - Implementing the approval webhook receiver and merchant action state machine.
 - Capturing rejection reason codes and manager quantity adjustments.
 - Maintaining the append-only cryptographic audit trail.
@@ -28,16 +28,18 @@ Activate this skill whenever:
 - Understanding of omnichannel communication security (HMAC signature verification).
 
 ## 4. Instructions & Procedures
-1. **The 4 Restock Card Actions:**
-   - **[Approve (1-Click)]**: Transitions state from `PENDING_APPROVAL` to `APPROVED`. Triggers idempotent draft PO creation on `b2b.tanithub.com`.
-   - **[Edit Quantity]**: Opens an inline prompt allowing the manager to adjust quantity. Must enforce carton pack multiples ($\text{PCB}$) and check against monthly budget caps.
+1. **Cart and Line Actions:**
+   - **[Approve Cart]**: Revalidates every line and transitions the cart from `PENDING_APPROVAL` to `APPROVED`. It may then trigger idempotent draft PO creation.
+   - **[Accept Line]**: Accepts the proposed line without submitting the cart.
+   - **[Edit Quantity]**: Recalculates MOQ, pack multiple, budget, supplier availability, price, delivery, landed cost, and coverage before acceptance.
+   - **[Remove or Reject Line]**: Requires a structured reason and preserves the original proposal.
    - **[Reject]**: Transitions state to `REJECTED`. Mandates a feedback code:
      * `CASH_FLOW_TIGHT`
      * `SUPPLIER_QUALITY_ISSUE`
      * `MANUAL_RESTOCK_ALREADY_PLACED`
      * `OVERSTOCK_RISK`
      * `OTHER`
-   - **[Snooze 48h]**: Defer evaluation for 48 hours; suppress repeated alerts.
+   - **[Snooze]**: Defers review until an explicit time and suppresses duplicate delivery while preserving the alert condition.
 2. **Omnichannel Security:**
    - WhatsApp and Telegram interactive button callbacks must verify platform HMAC signatures.
    - The user must possess the `TENANT_PURCHASER` or `TENANT_ADMIN` role.
@@ -46,15 +48,18 @@ Activate this skill whenever:
      $$\text{Audit Record} = \{\text{timestamp}, \text{user\_id}, \text{tenant\_id}, \text{recommendation\_id}, \text{action}, \text{sha256\_payload}\}$$
 
 ## 5. Standard Workflow
-1. Dispatch formatted restock card to authorized merchant channel.
+1. Present the cart with forecast provenance, XAI evidence, confidence, constraints, costs, and warnings.
 2. Receive interactive callback event via webhook.
 3. Verify signature and authenticated tenant permissions.
-4. Execute state transition atomically; if approved, invoke `b2b_client.py`.
-5. Write immutable audit record.
+4. Revalidate every changed or stale line and execute the state transition atomically.
+5. Require an explicit final cart approval before invoking the B2B client.
+6. Write immutable audit and manager-feedback records.
 
 ## 6. Constraints & Invariants
 - **INVARIANT:** ZERO automated purchase orders without authenticated human validation.
 - **INVARIANT:** Audit records cannot be deleted or modified by any platform actor.
+- **INVARIANT:** A pre-filled cart is a proposal and never proof of approval.
+- **INVARIANT:** Price, availability, MOQ, pack, budget, and delivery constraints are revalidated at submission.
 
 ## 7. Permissions & Authority Boundaries
 - Can only commit orders when presented with an authenticated human approval token.
@@ -67,6 +72,8 @@ Activate this skill whenever:
 ## 9. Validation Checklist
 - [ ] Are unauthorized approval clicks rejected with HTTP 403?
 - [ ] Does quantity editing enforce supplier carton pack size multiples (PCB)?
+- [ ] Are stale prices, availability, delivery windows, and budgets revalidated before submission?
+- [ ] Is the original recommendation preserved after edits and overrides?
 - [ ] Is an immutable audit event recorded for every approval or rejection?
 
 ## 10. Version & Maintenance Information
@@ -80,4 +87,6 @@ Activate this skill whenever:
 
 ## 12. Related Skills
 - [tanit-sense-agent-orchestration](../tanit-sense-agent-orchestration/SKILL.md) — LangGraph state graph routing from analysis to restock card emission.
+- [tanit-sense-ai-cart-analytics-ux](../tanit-sense-ai-cart-analytics-ux/SKILL.md) — Store-manager cart and evidence presentation.
+- [tanit-sense-alert-automation](../tanit-sense-alert-automation/SKILL.md) — Alert acknowledgment, snoozing, and fatigue controls.
 - [tanithub-integration](../tanithub-integration/SKILL.md) — Idempotent draft purchase order submission upon explicit manager approval.

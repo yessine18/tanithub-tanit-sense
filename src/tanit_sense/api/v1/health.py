@@ -18,5 +18,5 @@ async def get_health() -> HealthResponse:
 
 @router.get("/health/ready")
 async def get_readiness() -> dict:
-    """Readiness probe for container orchestrator."""
-    return {"status": "ready", "database": "connected", "redis": "connected"}
+    """Expose unchecked dependencies honestly until active probes are implemented."""
+    return {"status": "contract_ready", "database": "unchecked", "redis": "unchecked"}

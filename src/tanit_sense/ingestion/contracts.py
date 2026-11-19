@@ -1,52 +1,60 @@
-from datetime import date
+"""Current intake contracts for BI results, platform context, and external evidence."""
+
+from __future__ import annotations
+
+from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field, ValidationInfo, field_validator
+from pydantic import BaseModel, Field
+
+from tanit_sense.agents.tools import BIForecastResult
 
 
-class SalesDailyRecord(BaseModel):
+class StoreProfileRecord(BaseModel):
+    tenant_id: UUID
     store_id: UUID
-    date: date
-    sku_bcu: str = Field(min_length=1, max_length=64)
-    units_sold: int = Field(ge=0)
-    gross_revenue_tnd: float = Field(ge=0.0)
-    returns_cod_units: int = Field(default=0, ge=0)
-
-    @field_validator("gross_revenue_tnd")
-    @classmethod
-    def validate_revenue_consistent(cls, v: float, info: ValidationInfo) -> float:
-        units = info.data.get("units_sold", 0) if info.data else 0
-        if units == 0 and v > 0.0:
-            raise ValueError("gross_revenue_tnd must be 0.0 if units_sold is 0")
-        return v
+    name: str = Field(min_length=1, max_length=200)
+    catchment_area: str = Field(min_length=1, max_length=200)
+    store_format: str = Field(min_length=1, max_length=80)
+    manager_preferences: dict[str, str | int | float | bool] = Field(default_factory=dict)
+    updated_at: datetime
 
 
-class InventorySnapshotRecord(BaseModel):
+class PlatformSignalRecord(BaseModel):
+    tenant_id: UUID
     store_id: UUID
-    date: date
-    sku_bcu: str = Field(min_length=1, max_length=64)
-    on_hand_units: int = Field(ge=0)
-    in_transit_units: int = Field(default=0, ge=0)
-    unit_shelf_price_tnd: float = Field(gt=0.0)
+    sku_bcu: str | None = Field(default=None, max_length=64)
+    signal_name: str = Field(min_length=1, max_length=120)
+    numeric_value: float
+    observed_at: datetime
+    source_version: str = Field(min_length=1, max_length=120)
 
 
-class ExternalSignalRecord(BaseModel):
-    date: date
-    geo_zone: str = Field(min_length=1, max_length=32)
-    temp_celsius: float = Field(ge=-10.0, le=60.0)
-    precipitation_mm: float = Field(ge=0.0)
-    payday_multiplier: float = Field(ge=1.00, le=1.40)
-    social_trend_score: float = Field(default=0.0, ge=0.0, le=100.0)
+class ExternalMarketEvidenceRecord(BaseModel):
+    geo_zone: str = Field(min_length=1, max_length=120)
+    evidence_type: str = Field(min_length=1, max_length=80)
+    normalized_score: float = Field(ge=-1.0, le=1.0)
+    observed_at: datetime
+    expires_at: datetime
+    source_uri: str = Field(min_length=1, max_length=500)
+    source_version: str = Field(min_length=1, max_length=120)
 
 
 class SupplierCatalogRecord(BaseModel):
     supplier_id: UUID
     sku_bcu: str = Field(min_length=1, max_length=64)
     carton_pack_qty: int = Field(ge=1)
-    c1_price: float = Field(gt=0.0)
-    c2_price: float | None = None
-    c3_price: float | None = None
-    c4_price: float | None = None
-    c5_price: float | None = None
+    min_order_qty: int = Field(ge=1)
+    base_wholesale_price_tnd: float = Field(gt=0.0)
     available_stock: int = Field(ge=0)
-    zenlog_sla_days: int = Field(ge=1)
+    delivery_lead_days: int = Field(ge=1)
+    valid_on: date
+
+
+__all__ = [
+    "BIForecastResult",
+    "ExternalMarketEvidenceRecord",
+    "PlatformSignalRecord",
+    "StoreProfileRecord",
+    "SupplierCatalogRecord",
+]

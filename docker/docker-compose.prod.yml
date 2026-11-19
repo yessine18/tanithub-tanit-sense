@@ -29,28 +29,6 @@ services:
       - backend_net
       - db_net
 
-  worker:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile.worker
-    container_name: tanitsense_worker_prod
-    restart: always
-    env_file:
-      - ../.env.production
-    deploy:
-      resources:
-        limits:
-          cpus: "4.0"
-          memory: 4G
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    networks:
-      - backend_net
-      - db_net
-
   postgres:
     image: postgres:16-alpine
     container_name: tanitsense_postgres_prod

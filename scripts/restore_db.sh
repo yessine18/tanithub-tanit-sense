@@ -31,7 +31,7 @@ fi
 echo "[$(date -Is)] Decompressing and streaming backup to PostgreSQL container..."
 gunzip -c "${BACKUP_FILE}" | docker exec -i "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}"
 
-echo "[$(date -Is)] Database restore complete. Verifying connection..."
-docker exec -t "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -c "SELECT count(*) FROM sales_daily;"
+echo "[$(date -Is)] Database restore complete. Verifying current schema..."
+docker exec -t "${CONTAINER_NAME}" psql -U "${DB_USER}" -d "${DB_NAME}" -c "SELECT count(*) FROM tenants;"
 
 echo "[$(date -Is)] Restoration successfully verified."

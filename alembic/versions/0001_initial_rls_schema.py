@@ -19,6 +19,18 @@ down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
+_INITIAL_TENANT_TABLES = (
+    "tenants",
+    "products_b2b",
+    "supplier_catalog",
+    "sales_daily",
+    "inventory_snapshot",
+    "forecasts",
+    "recommendations",
+    "purchase_orders",
+    "audit_logs",
+)
+
 
 def upgrade() -> None:
     """Create core multi-tenant tables and enforce database-level RLS policies."""
@@ -235,13 +247,14 @@ def upgrade() -> None:
     )
     op.create_index("ix_audit_logs_tenant_id", "audit_logs", ["tenant_id"])
 
-    for ddl in enable_rls_statements():
+    # Freeze the original table set so later RLS additions do not rewrite this migration.
+    for ddl in enable_rls_statements(_INITIAL_TENANT_TABLES):
         op.execute(sa.text(ddl))
 
 
 def downgrade() -> None:
     """Drop RLS policies and all initial Tanit-Sense tables."""
-    for ddl in disable_rls_statements():
+    for ddl in disable_rls_statements(_INITIAL_TENANT_TABLES):
         op.execute(sa.text(ddl))
 
     op.drop_table("audit_logs")

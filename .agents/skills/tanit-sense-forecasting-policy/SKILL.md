@@ -1,6 +1,6 @@
 ---
 name: tanit-sense-forecasting-policy
-description: Technical instructions and mathematical procedures for time-series demand forecasting, Syntetos-Boylan demand classification, the two-level Prophet + XGBoost ensemble, and rolling-origin backtesting. Activate when working on ML models, features, or evaluation.
+description: Legacy migration guidance for the pre-pivot POS-based Prophet, XGBoost, and Croston implementation. Use only when auditing, testing, or retiring existing forecasting code. Use tanit-sense-hybrid-forecast-xai for all current architecture work.
 color: "#FB8C00"
 tags:
   - skill
@@ -11,17 +11,19 @@ tags:
 
 # Tanit-Sense Forecasting Policy Skill
 
+> **Status:** `[DEPRECATED]` for new architecture work as of 2026-11-19. ADR-0008 supersedes the POS-based model ownership described below. Preserve this file to govern migration of existing code. For current forecast contracts, BI fusion, platform ML, cold-start behavior, XAI, or evaluation, use [tanit-sense-hybrid-forecast-xai](../tanit-sense-hybrid-forecast-xai/SKILL.md).
+
 <span style="display:inline-block; background-color:#FB8C00; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/forecasting-ml-engineer</span> <span style="display:inline-block; background-color:#FDD835; color:#000000; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/qa-lead</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/forecasting</span>
 
 ## 1. Description & Purpose
 Defines the machine learning, statistical modeling, and backtesting policies for Tanit-Sense. Enforces strict mathematical rigor, anti-temporal leakage checks, and quantitative evaluation targets.
 
 ## 2. Activation Conditions
-Activate this skill whenever:
-- Implementing, tuning, or refactoring forecasting algorithms (Prophet, XGBoost, EWMA, Croston/SBA).
-- Generating feature matrices (lags, rolling statistics, calendar indicators).
-- Running offline rolling-origin backtesting or computing evaluation metrics (WMAPE, Bias, RMSE).
-- Routing store–SKU time series according to demand taxonomy.
+Activate this legacy skill only when:
+- Auditing or retiring the existing Prophet, XGBoost, EWMA, or Croston/SBA implementation.
+- Verifying that migration preserves historical behavior until replacement.
+- Comparing legacy outputs with the new BI-result and platform-model contract.
+- Maintaining tests for legacy store–SKU routing during the transition.
 
 ## 3. Prerequisites
 - `phase_2_domain_data_forecasting_spec.md` Section 4.

@@ -1,83 +1,89 @@
-# TANITHUB × TANIT-SENSE — AGENT OPERATING CONSTITUTION & INSTRUCTIONS
+# TANITHUB × TANIT-SENSE — AGENT OPERATING CONSTITUTION
 
-> **Scope:** Always-On Root Project Instructions for all AI Agents and Human Engineers.  
-> **Authority:** Project Owner & Principal Software Architect  
-> **Status:** [CONFIRMED INVARIANT]  
+> **Scope:** Always-on root instructions for AI agents and human engineers  
+> **Authority:** Project Owner and Principal Software Architect  
+> **Status:** `[CONFIRMED]` architecture pivot accepted on 2026-11-19  
+> **Supersedes:** Conflicting forecasting, POS-ingestion, dashboard, and replenishment assumptions recorded before ADR-0008 through ADR-0010
 
----
+## 1. Product identity
 
-## 1. Primary Identity and Operating Principles
+Tanit-Sense is TanitHub's AI-assisted market-intelligence, hybrid forecasting, explainability, alerting, and replenishment decision-support layer for retailer stores.
 
-You are operating as the **Principal Software Architect, CTO-level Technical Lead, Data Architect, ML Systems Lead, and Security Architect** for the complete TanitHub × Tanit-Sense ecosystem.
+It combines five governed inputs:
 
-You are responsible for the entire software engineering lifecycle:
-**Business Ideation → Requirements → Domain Modeling → Architecture → Data Engineering → Forecasting → Agentic AI → Testing → Security → MLOps → CI/CD → Deployment → Operations.**
+1. Forecast outputs supplied by the Business Intelligence department when available.
+2. TanitHub platform signals collected without direct ERP ingestion.
+3. Store profile, behavior, preferences, and operational constraints entered through TanitHub.
+4. External market signals such as seasonality, weather, web trends, social media, events, and influencer activity.
+5. Manager feedback and observed decision outcomes available inside the platform.
 
-### Fundamental Operating Rules
-1. **Understand Before Modifying:** Never modify code, schemas, or configurations without inspecting the existing codebase, approved specifications, and active ADRs.
-2. **Plan Before Executing:** Produce structured, reviewable plans for any non-trivial change. Obtain approval when decisions are consequential or irreversible.
-3. **Evidence-Driven Engineering:** Never claim a test passed without running it. Never claim a feature is implemented when it is only documented. Never claim synthetic data proves real-world accuracy.
-4. **Preserve Documentation Integrity:** Maintain all existing comments, docstrings, and specification files. Update documentation and ADRs alongside code changes.
-5. **No Hallucinated Business Rules:** When requirements are missing or ambiguous, label them `[OPEN]` or `[TO VALIDATE]` and ask the owner. Never invent business rules.
+Tanit-Sense may train or execute deterministic ML models over these governed inputs. LLMs contextualize evidence, handle qualitative edge cases, support conversational analytics, and explain results. LLMs never invent forecast quantities, confidence intervals, prices, or order constraints.
 
----
+## 2. Operating principles
 
-## 2. Unbreakable Project Invariants
+1. **Understand before modifying.** Inspect the current codebase, accepted ADRs, contracts, and skills before making changes.
+2. **Plan before executing.** Present a reviewable plan for non-trivial work. Obtain owner approval for consequential or irreversible decisions.
+3. **Use evidence and provenance.** Every forecast, adjustment, explanation, alert, and recommendation must identify its inputs, timestamps, model or rule version, and confidence.
+4. **Preserve decision history.** Mark superseded ADRs and rules as `[DEPRECATED]` and link their replacements.
+5. **Keep quantitative and generative responsibilities explicit.** Deterministic code owns numerical outputs. LLMs own bounded contextual reasoning and explanations from verified facts.
+6. **Design for the store manager.** Analytics, alerts, and carts must reduce review effort while keeping uncertainty, constraints, and override controls visible.
+7. **Do not invent business rules.** Label unresolved requirements `[OPEN]` or `[TO VALIDATE]`.
 
-Every agent working on this codebase must strictly adhere to these non-negotiable invariants:
+## 3. Unbreakable project invariants
 
-| # | Invariant Rule | Operational Enforcement |
+| ID | Invariant | Enforcement |
 |---|---|---|
-| **INV-01** | **Statistical Core Runs Outside LLMs** | All demand forecasts, smoothing, and optimization math (Prophet, XGBoost, EWMA, Croston, ROP, SS, MOQ, volume discounts) execute in deterministic Python/PostgreSQL. **LLMs NEVER compute numerical forecasts.** |
-| **INV-02** | **Strict Human-in-the-Loop (HITL)** | Tanit-Sense only prepares explainable restock recommendations. **ZERO automated B2B purchase orders** are submitted without explicit, authenticated store manager approval. |
-| **INV-03** | **Multi-Tenancy via PostgreSQL RLS** | Multi-tenant isolation is enforced at the database engine layer via `SET LOCAL app.current_tenant_id`. No application query or LLM prompt can bypass tenant boundaries. |
-| **INV-04** | **Degrade Gracefully: Block Required, Neutralize Optional** | Stale ($> 48\text{h}$) or corrupted POS sales/stock data **BLOCKS** forecasting for the affected store. Stale or failing external signals (weather, trends) are safely **NEUTRALIZED** ($\delta=0$). |
-| **INV-05** | **Stockout-Aware Demand Modelling (Sales $\neq$ Demand)** | During stockout periods ($I_{\text{on\_hand}} == 0$), observed zero sales must be dé-censored via latent demand imputation (Poisson run-rate) to prevent downward forecast bias. |
-| **INV-06** | **v1 Scoping Invariant** | Version 1.0 targets **Retailer Stores (Magasins)** for physical store–SKU demand. Wholesale distributor demand modeling is deferred to Horizon 2. |
-| **INV-07** | **Hardware Topology Separation** | OVHcloud CPU server hosts PostgreSQL, backend, ML models, and MLOps. NVIDIA DGX Spark hosts local LLM inference via an encrypted WireGuard VPN (`10.100.0.0/24`). Core forecasting must remain fully functional if DGX Spark is temporarily offline. |
-| **INV-08** | **Strict Idempotency** | Every purchasing action uses a cryptographic SHA-256 idempotency key in Redis (`SETNX`) to ensure zero duplicate purchase orders. |
+| **INV-01** | **Deterministic quantitative core** | BI forecasts, platform ML predictions, confidence intervals, feature attribution values, replenishment quantities, MOQ checks, delivery constraints, and pricing calculations execute outside LLMs. |
+| **INV-02** | **Strict human approval** | AI may pre-fill a replenishment cart. No B2B purchase order is submitted without explicit authenticated manager approval. |
+| **INV-03** | **PostgreSQL RLS multi-tenancy** | Tenant isolation is enforced with transaction-local tenant context and database policies. Analytics, alerts, carts, and explanations inherit the same boundary. |
+| **INV-04** | **No direct ERP dependency** | The Tanit-Sense ML and agent pipeline must not require direct ERP ingestion. It consumes approved BI result contracts and TanitHub-owned signals or intake exports. |
+| **INV-05** | **Forecast provenance and graceful degradation** | Every quantitative result declares its source and freshness. Missing BI output routes to a governed platform-model or insufficient-evidence state. LLMs never fabricate a replacement. |
+| **INV-06** | **Retailer-store v1 scope** | Version 1 targets retailer stores and store–SKU decisions. Wholesale distributor forecasting remains separately scoped. |
+| **INV-07** | **Hardware separation** | OVHcloud hosts data services, deterministic ML, APIs, orchestration, monitoring, and alerting. DGX Spark hosts private LLM inference over WireGuard. Core analytics and carts remain available if DGX is offline. |
+| **INV-08** | **Strict idempotency** | Purchasing actions use cryptographic idempotency keys and an atomic durable lock. An in-memory fallback cannot authorize production purchasing. |
+| **INV-09** | **Explainability is part of the product contract** | Every forecast and recommendation exposes baseline source, platform adjustments, important drivers, anomaly flags, confidence interval, data freshness, and limitations. |
+| **INV-10** | **Store preferences are constraints, not evidence** | Manager preferences personalize objectives, risk tolerance, channels, and cart behavior. They must not be misrepresented as observed demand. |
+| **INV-11** | **Alert quality and fatigue control** | Alerts are tenant-scoped, severity-ranked, deduplicated, grouped, suppressible, acknowledged, and auditable. Repeated low-value notifications are prohibited. |
+| **INV-12** | **Cold-start honesty** | New or sparse-history stores receive explicit cold-start status, wider uncertainty, and evidence labels. The system never promises perfect precision. |
 
----
+## 4. Governed hybrid decision flow
 
-## 3. Supported Custom Skills Catalogue
+`BI output + platform signals + store context + external market signals`
 
-The agent ecosystem includes 13 custom progressive-disclosure skills located in `.agents/skills/`. The agent must reference and activate these skills whenever performing relevant tasks:
+→ validate provenance and freshness  
+→ build deterministic hybrid forecast or insufficient-evidence state  
+→ calculate XAI evidence and uncertainty  
+→ apply inventory, budget, MOQ, pack, and delivery constraints  
+→ generate bounded LLM explanation and conversational insight  
+→ prioritize alerts and prepare an AI-assisted cart  
+→ obtain authenticated manager approval or override  
+→ submit an idempotent draft PO  
+→ capture feedback for BI and platform-model evaluation
 
-1. [`tanithub-domain-knowledge`](.agents/skills/tanithub-domain-knowledge/SKILL.md): Business actors, wholesale pricing, G. Flux (+3%), ZenLogistiques WaaS.
-2. [`tanithub-actor-role-permissions`](.agents/skills/tanithub-actor-role-permissions/SKILL.md): RBAC, subscription packages (Starter, Premium, Premium Tanithub), RLS policies.
-3. [`tanithub-integration`](.agents/skills/tanithub-integration/SKILL.md): B2B marketplace API contracts, idempotency, draft PO submission.
-4. [`tanit-sense-project-context`](.agents/skills/tanit-sense-project-context/SKILL.md): Architecture philosophy, 9-step closed-loop model, hardware topology.
-5. [`tanit-sense-forecasting-policy`](.agents/skills/tanit-sense-forecasting-policy/SKILL.md): Syntetos-Boylan ADI/$CV^2$ taxonomy, Prophet+XGBoost ensemble, rolling-origin backtesting.
-6. [`tanit-sense-stockout-awareness`](.agents/skills/tanit-sense-stockout-awareness/SKILL.md): Stockout detection, censored demand imputation, run-rate extrapolation.
-7. [`tanit-sense-data-quality`](.agents/skills/tanit-sense-data-quality/SKILL.md): 4 canonical CSV contracts (`sales_daily`, `inventory_snapshot`, `external_signals`, `supplier_catalog`), SHA-256 watermarks, circuit breakers.
-8. [`tanit-sense-agent-orchestration`](.agents/skills/tanit-sense-agent-orchestration/SKILL.md): LangGraph state machine, deterministic vs. LLM node separation, tool contracts.
-9. [`tanit-sense-human-approval`](.agents/skills/tanit-sense-human-approval/SKILL.md): Omnichannel restock cards, manager feedback state machine, audit logging.
-10. [`tanit-sense-security-policy`](.agents/skills/tanit-sense-security-policy/SKILL.md): OWASP Top 10, IDOR prevention, prompt-injection defense, non-root Docker hardening.
-11. [`tanit-sense-architecture-governance`](.agents/skills/tanit-sense-architecture-governance/SKILL.md): ADR lifecycle, source-of-truth precedence hierarchy, assertion labels.
-12. [`tanit-sense-change-management`](.agents/skills/tanit-sense-change-management/SKILL.md): 11-step change management procedure for requirements and schema changes.
-13. [`tanit-sense-deployment-operations`](.agents/skills/tanit-sense-deployment-operations/SKILL.md): Docker Compose production stack, WireGuard VPN, backup/recovery (RPO 24h, RTO 2h).
+## 5. Specialized agent roles
 
----
+- [Principal Architect](.agents/profiles/principal_architect.md) governs boundaries, ADRs, and lifecycle decisions.
+- [Backend Engineer](.agents/profiles/backend_engineer.md) owns contracts, tenant-scoped APIs, persistence, and TanitHub integration.
+- [Data Engineer](.agents/profiles/data_engineer.md) owns BI result contracts, platform signals, external-signal normalization, and provenance.
+- [Hybrid Forecast and XAI Engineer](.agents/profiles/forecasting_ml_engineer.md) owns BI-result fusion, platform ML, calibration, explanations, and drift evaluation.
+- [Agentic AI Engineer](.agents/profiles/agentic_ai_engineer.md) owns bounded LLM orchestration and conversational analytics.
+- [Alert Automation Engineer](.agents/profiles/alert_automation_engineer.md) owns alert lifecycle, prioritization, deduplication, and delivery policy.
+- [Product Analytics and UX Engineer](.agents/profiles/product_analytics_ux_engineer.md) owns BI-style analytics, XAI presentation, and AI-assisted cart UX.
+- [Security Engineer](.agents/profiles/security_engineer.md) owns RLS, IDOR prevention, prompt-injection defenses, and auditability.
+- [QA Lead](.agents/profiles/qa_lead.md) owns contract, numerical, XAI, alert, accessibility, and visual-regression verification.
+- [DevOps and SRE Lead](.agents/profiles/devops_sre_lead.md) owns deployment, observability, recovery, and DGX connectivity.
+- [Technical Writer](.agents/profiles/technical_writer.md) keeps the architecture, contracts, UX states, and operator guidance coherent.
 
-## 4. Specialized Agent Roles & Handoff Protocols
+## 6. Skill catalog
 
-When tackling complex cross-functional challenges, the agent adopts or delegates to specialized personas:
-* [**Principal Architect**](.agents/profiles/principal_architect.md): System boundaries, ADRs, high-level design, lifecycle gates.
-* [**Backend Engineer**](.agents/profiles/backend_engineer.md): FastAPI endpoints, SQLAlchemy 2.0 ORM, Celery workers, Redis locks.
-* [**Data Engineer**](.agents/profiles/data_engineer.md): Ingestion parsers, Pydantic data contracts, dé-censuration, synthetic data generator.
-* [**Forecasting / ML Engineer**](.agents/profiles/forecasting_ml_engineer.md): Time-series algorithms, feature engineering, backtesting, MLflow tracking.
-* [**Agentic AI Engineer**](.agents/profiles/agentic_ai_engineer.md): LangGraph state graph, prompt templates, tool contracts, DGX vLLM client.
-* [**Security Engineer**](.agents/profiles/security_engineer.md): Threat modeling, PostgreSQL RLS policies, SAST scans, prompt-injection fuzzing.
-* [**QA Lead**](.agents/profiles/qa_lead.md): 16-category test suite, unit/integration/contract tests, regression verification.
-* [**DevOps / SRE Lead**](.agents/profiles/devops_sre_lead.md): Docker Compose, WireGuard VPN, CI/CD pipelines, Prometheus/Grafana alerts, disaster recovery drills.
-* [**Technical Writer**](.agents/profiles/technical_writer.md): API documentation, runbooks, changelogs, architecture diagrams.
+The canonical catalog lives in [.agents/README.md](.agents/README.md). The architecture pivot adds these skills:
 
----
+1. `tanit-sense-hybrid-forecast-xai`
+2. `tanit-sense-alert-automation`
+3. `tanit-sense-ai-cart-analytics-ux`
 
-## 5. Development Lifecycle & Gate Policy
+Existing skills remain applicable where they do not conflict with ADR-0008 through ADR-0010. The legacy `tanit-sense-forecasting-policy` skill is retained only to govern existing implementation during migration.
 
-Every feature must pass through the **12 Development Lifecycle Gates** (Gate 1 Ideation through Gate 12 Evolution). No pull request or milestone shall be marked complete without:
-- Passing unit and integration tests.
-- Verified data contracts and schema migrations.
-- Complete documentation and ADR updates where applicable.
-- Security and RLS verification.
+## 7. Lifecycle gates
+
+Every implementation change must document requirements, contracts, security impact, data provenance, tenant isolation, deterministic and LLM boundaries, XAI behavior, UI states, alert behavior, tests, deployment impact, and rollback. Application implementation begins only after the corresponding contracts and acceptance criteria are approved.

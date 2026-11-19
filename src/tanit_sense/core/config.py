@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     DATA_INTAKE_DIR: str = "data/intake"
     DATA_PROCESSED_DIR: str = "data/processed"
     DATA_QUARANTINE_DIR: str = "data/quarantine"
-    DATA_SYNTHETIC_DIR: str = "data/synthetic"
+    BI_RESULTS_DIR: str = "data/intake/bi_results"
 
     # Upstream Integrations
     TANITHUB_B2B_API_URL: str = "https://b2b.tanithub.com/api/v1"
@@ -52,7 +52,6 @@ class Settings(BaseSettings):
     DEFAULT_SERVICE_LEVEL_Z: float = 1.645  # 95% service level
     MAX_PROMOTION_TIER_JUMP_FACTOR: float = 1.5
     MIN_RESTOCK_CONFIDENCE_THRESHOLD: float = 0.60
-    STALE_POS_CIRCUIT_BREAKER_HOURS: int = 48
 
 
 settings = Settings()

@@ -4,6 +4,8 @@
 > **Authority:** Principal Software Architect & CTO-level Technical Lead  
 > **Graph Integrity:** Bi-directional link hub with color-coded taxonomy for Obsidian, GitHub, and local agent tooling.
 
+> **Current architecture:** ADR-0008 through ADR-0010 apply. The catalog now includes hybrid forecasting and XAI, alert automation, and product analytics and cart UX. Legacy forecasting and stockout skills remain discoverable only for migration work.
+
 ---
 
 ## 1. Color Tag Taxonomy
@@ -15,12 +17,14 @@ Each specialized agent persona and its associated domain skills are tagged with 
 | <span style="background-color:#7E57C2; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/principal-architect</span> | `#7E57C2` | Architecture & Governance | [Principal Architect](profiles/principal_architect.md) | `architecture-governance`, `project-context`, `change-management`, `domain-knowledge` |
 | <span style="background-color:#1E88E5; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/backend-engineer</span> | `#1E88E5` | APIs, ORM & Integrations | [Backend Engineer](profiles/backend_engineer.md) | `tanithub-integration`, `human-approval`, `actor-role-permissions`, `security-policy` |
 | <span style="background-color:#00897B; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/data-engineer</span> | `#00897B` | Data Contracts & Ingestion | [Data Engineer](profiles/data_engineer.md) | `data-quality`, `stockout-awareness`, `domain-knowledge` |
-| <span style="background-color:#FB8C00; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/forecasting-ml-engineer</span> | `#FB8C00` | ML & Time-Series Models | [Forecasting/ML Engineer](profiles/forecasting_ml_engineer.md) | `forecasting-policy`, `stockout-awareness`, `project-context` |
+| <span style="background-color:#FB8C00; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/forecasting-ml-engineer</span> | `#FB8C00` | Hybrid Forecasting & XAI | [Hybrid Forecast/XAI Engineer](profiles/forecasting_ml_engineer.md) | `hybrid-forecast-xai`, `project-context`, legacy `forecasting-policy` |
 | <span style="background-color:#00ACC1; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/agentic-ai-engineer</span> | `#00ACC1` | LangGraph & Reasoning | [Agentic AI Engineer](profiles/agentic_ai_engineer.md) | `agent-orchestration`, `human-approval`, `project-context` |
 | <span style="background-color:#E53935; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/security-engineer</span> | `#E53935` | Security, Threat & RLS | [Security Engineer](profiles/security_engineer.md) | `security-policy`, `actor-role-permissions` |
 | <span style="background-color:#FDD835; color:#000000; padding:2px 8px; border-radius:4px; font-weight:600;">#role/qa-lead</span> | `#FDD835` | Testing & Verification | [QA Lead](profiles/qa_lead.md) | `forecasting-policy`, `data-quality`, `security-policy` |
 | <span style="background-color:#546E7A; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/devops-sre-lead</span> | `#546E7A` | Infra, CI/CD & Operations | [DevOps/SRE Lead](profiles/devops_sre_lead.md) | `deployment-operations`, `security-policy` |
 | <span style="background-color:#D81B60; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/technical-writer</span> | `#D81B60` | Docs, Runbooks & Catalog | [Technical Writer](profiles/technical_writer.md) | `architecture-governance`, `project-context`, `domain-knowledge` |
+| <span style="background-color:#EC407A; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/alert-automation-engineer</span> | `#EC407A` | Business Alert Automation | [Alert Automation Engineer](profiles/alert_automation_engineer.md) | `alert-automation`, `human-approval`, `security-policy` |
+| <span style="background-color:#3949AB; color:#ffffff; padding:2px 8px; border-radius:4px; font-weight:600;">#role/product-analytics-ux-engineer</span> | `#3949AB` | Analytics, XAI & Cart UX | [Product Analytics/UX Engineer](profiles/product_analytics_ux_engineer.md) | `ai-cart-analytics-ux`, `hybrid-forecast-xai`, `alert-automation` |
 
 ---
 
@@ -48,6 +52,8 @@ graph TD
         QA["QA Lead"]:::qa
         SRE["DevOps/SRE Lead"]:::devops
         TW["Technical Writer"]:::tw
+        AAE["Alert Automation Engineer"]:::agentic
+        PUX["Product Analytics & UX Engineer"]:::backend
     end
 
     subgraph Skills ["Custom Skill Catalogue (.agents/skills/)"]
@@ -64,6 +70,9 @@ graph TD
         S_OPS["tanit-sense-deployment-operations"]:::devops
         S_FCST["tanit-sense-forecasting-policy"]:::ml
         S_ORCH["tanit-sense-agent-orchestration"]:::agentic
+        S_HYBRID["tanit-sense-hybrid-forecast-xai"]:::ml
+        S_ALERT["tanit-sense-alert-automation"]:::agentic
+        S_UX["tanit-sense-ai-cart-analytics-ux"]:::backend
     end
 
     PA --> S_ARCH
@@ -83,6 +92,7 @@ graph TD
     MLE --> S_FCST
     MLE --> S_STK
     MLE --> S_CTX
+    MLE --> S_HYBRID
 
     AIE --> S_ORCH
     AIE --> S_HITL
@@ -101,6 +111,11 @@ graph TD
     TW --> S_ARCH
     TW --> S_CTX
     TW --> S_DOM
+    AAE --> S_ALERT
+    AAE --> S_HITL
+    PUX --> S_UX
+    PUX --> S_HYBRID
+    PUX --> S_ALERT
 ```
 
 ---
@@ -112,12 +127,14 @@ graph TD
 | **Principal Software Architect** | `#role/principal-architect` | Architecture Governance, Project Context, Change Management, Domain Knowledge | [profiles/principal_architect.md](profiles/principal_architect.md) |
 | **Backend & API Engineer** | `#role/backend-engineer` | TanitHub Integration, Human Approval, RBAC Permissions, Security Policy | [profiles/backend_engineer.md](profiles/backend_engineer.md) |
 | **Data Engineer & Ingestion Lead** | `#role/data-engineer` | Data Quality, Stockout Awareness, Domain Knowledge | [profiles/data_engineer.md](profiles/data_engineer.md) |
-| **Forecasting & ML Engineer** | `#role/forecasting-ml-engineer` | Forecasting Policy, Stockout Awareness, Project Context | [profiles/forecasting_ml_engineer.md](profiles/forecasting_ml_engineer.md) |
+| **Hybrid Forecast & XAI Engineer** | `#role/forecasting-ml-engineer` | Hybrid Forecast/XAI, Project Context, Legacy Forecast Migration | [profiles/forecasting_ml_engineer.md](profiles/forecasting_ml_engineer.md) |
 | **Agentic AI Engineer** | `#role/agentic-ai-engineer` | Agent Orchestration, Human Approval, Project Context | [profiles/agentic_ai_engineer.md](profiles/agentic_ai_engineer.md) |
 | **Security & Compliance Engineer** | `#role/security-engineer` | Security Policy, RBAC Permissions | [profiles/security_engineer.md](profiles/security_engineer.md) |
 | **QA & Quality Engineering Lead** | `#role/qa-lead` | Forecasting Policy, Data Quality, Security Policy | [profiles/qa_lead.md](profiles/qa_lead.md) |
 | **DevOps & Site Reliability Engineer (SRE)** | `#role/devops-sre-lead` | Deployment Operations, Security Policy | [profiles/devops_sre_lead.md](profiles/devops_sre_lead.md) |
 | **Technical Writer & Reviewer** | `#role/technical-writer` | Architecture Governance, Project Context, Domain Knowledge | [profiles/technical_writer.md](profiles/technical_writer.md) |
+| **Alert Automation Engineer** | `#role/alert-automation-engineer` | Alert Automation, Human Approval, Security Policy | [profiles/alert_automation_engineer.md](profiles/alert_automation_engineer.md) |
+| **Product Analytics & UX Engineer** | `#role/product-analytics-ux-engineer` | AI Cart/Analytics UX, Hybrid Forecast/XAI, Alert Automation | [profiles/product_analytics_ux_engineer.md](profiles/product_analytics_ux_engineer.md) |
 
 ---
 
@@ -130,11 +147,14 @@ graph TD
 | `tanit-sense-change-management` | `#role/principal-architect` | [Principal Architect](profiles/principal_architect.md) | [skills/tanit-sense-change-management/SKILL.md](skills/tanit-sense-change-management/SKILL.md) |
 | `tanit-sense-data-quality` | `#role/data-engineer` | [Data Engineer](profiles/data_engineer.md), [QA Lead](profiles/qa_lead.md) | [skills/tanit-sense-data-quality/SKILL.md](skills/tanit-sense-data-quality/SKILL.md) |
 | `tanit-sense-deployment-operations` | `#role/devops-sre-lead` | [DevOps/SRE Lead](profiles/devops_sre_lead.md) | [skills/tanit-sense-deployment-operations/SKILL.md](skills/tanit-sense-deployment-operations/SKILL.md) |
-| `tanit-sense-forecasting-policy` | `#role/forecasting-ml-engineer` | [Forecasting/ML Engineer](profiles/forecasting_ml_engineer.md), [QA Lead](profiles/qa_lead.md) | [skills/tanit-sense-forecasting-policy/SKILL.md](skills/tanit-sense-forecasting-policy/SKILL.md) |
+| `tanit-sense-forecasting-policy` | `#role/forecasting-ml-engineer` | Legacy migration only | [skills/tanit-sense-forecasting-policy/SKILL.md](skills/tanit-sense-forecasting-policy/SKILL.md) |
+| `tanit-sense-hybrid-forecast-xai` | `#role/forecasting-ml-engineer` | [Hybrid Forecast/XAI Engineer](profiles/forecasting_ml_engineer.md), [QA Lead](profiles/qa_lead.md) | [skills/tanit-sense-hybrid-forecast-xai/SKILL.md](skills/tanit-sense-hybrid-forecast-xai/SKILL.md) |
+| `tanit-sense-alert-automation` | `#role/alert-automation-engineer` | [Alert Automation Engineer](profiles/alert_automation_engineer.md), [Backend](profiles/backend_engineer.md), [QA Lead](profiles/qa_lead.md) | [skills/tanit-sense-alert-automation/SKILL.md](skills/tanit-sense-alert-automation/SKILL.md) |
+| `tanit-sense-ai-cart-analytics-ux` | `#role/product-analytics-ux-engineer` | [Product Analytics/UX Engineer](profiles/product_analytics_ux_engineer.md), [QA Lead](profiles/qa_lead.md) | [skills/tanit-sense-ai-cart-analytics-ux/SKILL.md](skills/tanit-sense-ai-cart-analytics-ux/SKILL.md) |
 | `tanit-sense-human-approval` | `#role/agentic-ai-engineer` | [Agentic AI Engineer](profiles/agentic_ai_engineer.md), [Backend Engineer](profiles/backend_engineer.md) | [skills/tanit-sense-human-approval/SKILL.md](skills/tanit-sense-human-approval/SKILL.md) |
 | `tanit-sense-project-context` | `#role/principal-architect` | [Principal Architect](profiles/principal_architect.md), [ML](profiles/forecasting_ml_engineer.md), [Agentic AI](profiles/agentic_ai_engineer.md), [Tech Writer](profiles/technical_writer.md) | [skills/tanit-sense-project-context/SKILL.md](skills/tanit-sense-project-context/SKILL.md) |
 | `tanit-sense-security-policy` | `#role/security-engineer` | [Security Engineer](profiles/security_engineer.md), [Backend](profiles/backend_engineer.md), [DevOps](profiles/devops_sre_lead.md), [QA Lead](profiles/qa_lead.md) | [skills/tanit-sense-security-policy/SKILL.md](skills/tanit-sense-security-policy/SKILL.md) |
-| `tanit-sense-stockout-awareness` | `#role/data-engineer` | [Data Engineer](profiles/data_engineer.md), [Forecasting/ML Engineer](profiles/forecasting_ml_engineer.md) | [skills/tanit-sense-stockout-awareness/SKILL.md](skills/tanit-sense-stockout-awareness/SKILL.md) |
+| `tanit-sense-stockout-awareness` | `#role/data-engineer` | Legacy migration and BI-method review only | [skills/tanit-sense-stockout-awareness/SKILL.md](skills/tanit-sense-stockout-awareness/SKILL.md) |
 | `tanithub-actor-role-permissions` | `#role/backend-engineer` | [Backend Engineer](profiles/backend_engineer.md), [Security Engineer](profiles/security_engineer.md) | [skills/tanithub-actor-role-permissions/SKILL.md](skills/tanithub-actor-role-permissions/SKILL.md) |
 | `tanithub-domain-knowledge` | `#role/principal-architect` | [Principal Architect](profiles/principal_architect.md), [Data Engineer](profiles/data_engineer.md), [Technical Writer](profiles/technical_writer.md) | [skills/tanithub-domain-knowledge/SKILL.md](skills/tanithub-domain-knowledge/SKILL.md) |
 | `tanithub-integration` | `#role/backend-engineer` | [Backend Engineer](profiles/backend_engineer.md) | [skills/tanithub-integration/SKILL.md](skills/tanithub-integration/SKILL.md) |

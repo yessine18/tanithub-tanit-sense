@@ -1,7 +1,9 @@
 # ADR-0002: File-Based Batch Intake over Streaming Message Brokers
 
 ## Status
-**ACCEPTED** [CONFIRMED INVARIANT]
+**DEPRECATED** [DEPRECATED]
+
+Superseded by [ADR-0008](0008-decoupled-hybrid-forecasting-inputs.md). File-based intake remains supported for approved TanitHub exports, but POS and direct ERP manifests are no longer required inputs to the Tanit-Sense forecasting pipeline.
 
 ## Context
 Retail POS sales and stock snapshots in Tunisian commerce are naturally batched on a daily or shift-close schedule. Setting up real-time distributed streaming platforms (Kafka, RabbitMQ, Flink) introduces high infrastructure maintenance costs, operational fragility, and complex partition rebalancing without corresponding business benefit.

@@ -1,6 +1,6 @@
 ---
 name: tanit-sense-project-context
-description: Core identity, architectural invariants, and engineering mission of Tanit-Sense. Explains the multi-tier retail context, hardware topology (OVHcloud CPU + DGX Spark), and the 9-step closed-loop decision model. Activate during project onboarding and general orientation.
+description: Current identity and architecture boundaries for Tanit-Sense after the 2026-11-19 pivot. Use for onboarding, architecture alignment, BI-result integration, market intelligence, XAI, alerts, store-manager analytics, and OVHcloud/DGX boundaries.
 color: "#7E57C2"
 tags:
   - skill
@@ -16,26 +16,26 @@ tags:
 <span style="display:inline-block; background-color:#7E57C2; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/principal-architect</span> <span style="display:inline-block; background-color:#FB8C00; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/forecasting-ml-engineer</span> <span style="display:inline-block; background-color:#00ACC1; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/agentic-ai-engineer</span> <span style="display:inline-block; background-color:#D81B60; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/technical-writer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/architecture</span>
 
 ## 1. Description & Purpose
-Provides the foundational context, philosophy, and architectural boundaries of Tanit-Sense. Serves as the primary orientation guide for all AI coding agents working on this project.
+Provides the current architecture context after ADR-0008 through ADR-0010. Tanit-Sense combines governed BI forecast results, TanitHub platform signals, store context, and external market intelligence without requiring direct ERP or POS ingestion.
 
 ## 2. Activation Conditions
 Activate this skill whenever:
 - Starting a new coding or design session.
 - Evaluating architectural proposals or technology trade-offs.
 - Aligning new features with the master project constitution.
-- Explaining the relationship between TanitHub core, the OVHcloud host, and DGX Spark.
+- Explaining the relationship between BI outputs, TanitHub signals, OVHcloud, and DGX Spark.
 
 ## 3. Prerequisites
 - Reading `Tanit-Sense_TanitHub_Master_Project_Constitution_and_Agent_Setup.md`.
 - Understanding that Tanit-Sense is a closed-loop decision system, not a generic chatbot.
 
 ## 4. Instructions & Procedures
-1. **Understand the 9-Step Closed-Loop Model:**
-   Observe $\rightarrow$ Assess DQ $\rightarrow$ Estimate Demand $\rightarrow$ Recommend Action $\rightarrow$ Validate Constraints (MOQ/Budget) $\rightarrow$ Formulate Explanation $\rightarrow$ Obtain Human Approval (HITL) $\rightarrow$ Execute Idempotent PO $\rightarrow$ Learn & Calibrate.
+1. **Understand the Pivoted Closed Loop:**
+   Receive BI result and platform evidence $\rightarrow$ validate provenance $\rightarrow$ fuse store and market signals deterministically $\rightarrow$ calculate XAI and uncertainty $\rightarrow$ validate operational constraints $\rightarrow$ formulate grounded explanation $\rightarrow$ prioritize alerts and prepare cart $\rightarrow$ obtain human approval $\rightarrow$ execute idempotent draft PO $\rightarrow$ learn and calibrate.
 2. **Hardware Topology Awareness:**
-   - **OVHcloud CPU Server:** Primary host for PostgreSQL 16, FastAPI backend, Redis, Celery, Prophet, XGBoost, MLflow, DVC, and Prometheus.
+   - **OVHcloud CPU Server:** Primary host for PostgreSQL, APIs, deterministic hybrid ML, XAI, orchestration, monitoring, and alerting.
    - **NVIDIA DGX Spark:** Dedicated AI compute node for local LLM inference (vLLM) and embeddings via secure WireGuard VPN.
-   - **Decoupled Architecture:** Core forecasting executes deterministically on OVHcloud and must never crash if DGX Spark is temporarily unreachable.
+   - **Decoupled Architecture:** Quantitative forecasting and cart constraints execute deterministically and remain available if DGX Spark is unreachable.
 3. **Evidence-Driven Engineering:**
    - Differentiate strictly between `[CONFIRMED]`, `[PROPOSED]`, `[TO VALIDATE]`, and `[OPEN]` assertions.
    - Never present an unverified assumption as a confirmed business requirement.
@@ -46,9 +46,11 @@ Activate this skill whenever:
 3. Ensure that tests accompany every new domain function or API endpoint.
 
 ## 6. Constraints & Invariants
-- **INVARIANT:** Statistical forecasting algorithms run outside LLMs.
+- **INVARIANT:** BI and platform forecast calculations, uncertainty, attribution, and replenishment math run outside LLMs.
 - **INVARIANT:** No autonomous purchasing without human approval.
 - **INVARIANT:** v1 scope is strictly Retailer Magasins (50–200 stores).
+- **INVARIANT:** No direct ERP or POS dependency in the Tanit-Sense ML and agent pipeline.
+- **INVARIANT:** XAI evidence, cold-start status, freshness, and limitations are visible to the store manager.
 
 ## 7. Permissions & Authority Boundaries
 - Read-only orientation and architectural alignment authority.

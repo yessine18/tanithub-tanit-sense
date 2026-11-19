@@ -1,6 +1,6 @@
 ---
 name: tanit-sense-stockout-awareness
-description: Principles and algorithms for distinguishing observed sales from true consumer demand, detecting out-of-stock periods, and executing latent demand dé-censuration via Poisson imputation. Activate when handling sales logs, inventory depletion, or data preprocessing.
+description: Legacy reference for stockout-censored POS demand handling. Use only when auditing existing decensoring code or validating BI-provided stockout methodology. Tanit-Sense no longer requires POS or direct ERP ingestion under ADR-0008.
 color: "#00897B"
 tags:
   - skill
@@ -11,17 +11,19 @@ tags:
 
 # Tanit-Sense Stockout Awareness Skill
 
+> **Status:** `[DEPRECATED]` as an owned Tanit-Sense intake responsibility. Preserve for legacy code migration and for reviewing BI methodology when BI supplies stockout-adjusted provenance. Do not introduce POS or direct ERP dependencies.
+
 <span style="display:inline-block; background-color:#00897B; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/data-engineer</span> <span style="display:inline-block; background-color:#FB8C00; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#role/forecasting-ml-engineer</span> <span style="display:inline-block; background-color:#37474F; color:#ffffff; padding:2px 10px; border-radius:12px; font-size:0.85em; font-weight:600;">#domain/data</span>
 
 ## 1. Description & Purpose
 Provides technical guidance on handling censored demand. Enforces that sales during out-of-stock periods are never treated as zero demand, preventing downward forecast bias and chronic supply-chain starvation.
 
 ## 2. Activation Conditions
-Activate this skill whenever:
-- Preprocessing raw POS sales and inventory snapshot data.
+Activate this legacy skill only when:
+- Auditing the existing decensoring implementation.
 - Implementing or testing the latent demand dé-censuration module (`ingestion/decensoring.py`).
-- Generating training datasets for time-series forecasting.
-- Investigating anomalous sales drops or chronic inventory stockouts.
+- Reviewing BI documentation that claims a forecast uses stockout-adjusted demand.
+- Planning removal or isolation of POS-dependent code.
 
 ## 3. Prerequisites
 - `phase_2_domain_data_forecasting_spec.md` Section 3.4.
