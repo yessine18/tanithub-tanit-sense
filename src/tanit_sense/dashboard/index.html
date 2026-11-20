@@ -85,7 +85,143 @@
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </button>
+          <div class="login-divider"><span>or</span></div>
+          <button class="secondary-button full" id="startOnboarding" type="button">
+            Register a new store
+          </button>
           <p class="form-note">Seven eligible retail stores were found in workbook Book1.xlsx.</p>
+        </form>
+
+        <form class="login-panel onboarding-panel" id="onboardingForm" hidden>
+          <div class="onboarding-head">
+            <button class="icon-text-button" id="cancelOnboarding" type="button" aria-label="Return to existing stores">←</button>
+            <div>
+              <div class="simulation-pill"><span></span> Simulated onboarding</div>
+              <h2>Set up your new store</h2>
+              <p class="panel-intro">Create a cold-start workspace and its own logical store agent.</p>
+            </div>
+          </div>
+
+          <ol class="onboarding-progress" aria-label="Onboarding progress">
+            <li class="active" data-onboarding-progress="1"><span>1</span>Store</li>
+            <li data-onboarding-progress="2"><span>2</span>Operations</li>
+            <li data-onboarding-progress="3"><span>3</span>Preferences</li>
+          </ol>
+
+          <div class="onboarding-step active" data-onboarding-step="1">
+            <p class="step-kicker">Step 1 of 3</p>
+            <h3>Who are you and which store are you opening?</h3>
+            <div class="onboarding-grid">
+              <div class="field-block full-field">
+                <label for="newManagerName">Manager name</label>
+                <input id="newManagerName" name="newManagerName" type="text" maxlength="50" placeholder="Store manager" required />
+              </div>
+              <div class="field-block full-field">
+                <label for="newStoreName">Store name</label>
+                <input id="newStoreName" name="newStoreName" type="text" maxlength="60" placeholder="Example: Barsha Lac 2" required />
+              </div>
+              <div class="field-block">
+                <label for="newStoreCountry">Country</label>
+                <select id="newStoreCountry" name="newStoreCountry" required>
+                  <option value="Tunisia">Tunisia</option>
+                  <option value="Algeria">Algeria</option>
+                </select>
+              </div>
+              <div class="field-block">
+                <label for="newStoreRegion">City or region</label>
+                <input id="newStoreRegion" name="newStoreRegion" type="text" maxlength="60" placeholder="Example: Tunis" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="onboarding-step" data-onboarding-step="2" hidden>
+            <p class="step-kicker">Step 2 of 3</p>
+            <h3>Describe how the store operates.</h3>
+            <div class="onboarding-grid">
+              <div class="field-block">
+                <label for="newStoreFormat">Store format</label>
+                <select id="newStoreFormat" name="newStoreFormat" required>
+                  <option value="neighborhood">Neighborhood store</option>
+                  <option value="shopping-center">Shopping center</option>
+                  <option value="franchise">Franchise</option>
+                  <option value="other">Other retail format</option>
+                </select>
+              </div>
+              <div class="field-block">
+                <label for="newPrimaryCategory">Primary product focus</label>
+                <select id="newPrimaryCategory" name="newPrimaryCategory" required>
+                  <option value="WOMEN">Women</option>
+                  <option value="MAN">Men</option>
+                  <option value="TEEN_WOMEN">Teen women</option>
+                  <option value="TEEN_MEN">Teen men</option>
+                  <option value="MIXED">Mixed assortment</option>
+                </select>
+              </div>
+              <div class="field-block">
+                <label for="newFulfillment">Fulfillment context</label>
+                <select id="newFulfillment" name="newFulfillment" required>
+                  <option value="store-managed">Store-managed</option>
+                  <option value="zenlogistiques">ZenLogistiques</option>
+                  <option value="not-decided">Not decided yet</option>
+                </select>
+              </div>
+              <div class="field-block">
+                <label for="newDeliveryCadence">Preferred delivery rhythm</label>
+                <select id="newDeliveryCadence" name="newDeliveryCadence" required>
+                  <option value="weekly">Weekly</option>
+                  <option value="twice-weekly">Twice weekly</option>
+                  <option value="flexible">Flexible</option>
+                </select>
+              </div>
+              <div class="field-block full-field">
+                <label for="newCatchmentNote">Local area and customer context</label>
+                <textarea id="newCatchmentNote" name="newCatchmentNote" rows="3" maxlength="280" placeholder="Example: residential area, nearby schools, weekend traffic..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="onboarding-step" data-onboarding-step="3" hidden>
+            <p class="step-kicker">Step 3 of 3</p>
+            <h3>Choose how your store agent should support you.</h3>
+            <p class="onboarding-boundary">These preferences guide review and communication. They are constraints—not observed demand.</p>
+            <div class="onboarding-grid">
+              <div class="field-block">
+                <label for="newRiskPreference">Risk posture</label>
+                <select id="newRiskPreference" name="newRiskPreference" required>
+                  <option value="conservative">Conservative</option>
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="growth">Growth-oriented</option>
+                </select>
+              </div>
+              <div class="field-block">
+                <label for="newPrimaryObjective">Primary objective</label>
+                <select id="newPrimaryObjective" name="newPrimaryObjective" required>
+                  <option value="cash">Protect cash</option>
+                  <option value="balanced" selected>Balance cash and availability</option>
+                  <option value="availability">Protect availability</option>
+                </select>
+              </div>
+              <div class="field-block full-field">
+                <label for="newAlertPreference">Alert preference</label>
+                <select id="newAlertPreference" name="newAlertPreference" required>
+                  <option value="critical">Critical only</option>
+                  <option value="daily" selected>Daily summary</option>
+                  <option value="all">All relevant alerts</option>
+                </select>
+              </div>
+              <div class="field-block full-field">
+                <label for="newManagerContext">Anything the agent should remember?</label>
+                <textarea id="newManagerContext" name="newManagerContext" rows="3" maxlength="280" placeholder="Example: prioritize essentials during the first month..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="onboarding-actions">
+            <button class="secondary-button" id="onboardingBack" type="button" hidden>Back</button>
+            <button class="primary-button" id="onboardingNext" type="button">Continue</button>
+            <button class="primary-button" id="completeOnboarding" type="submit" hidden>Create simulated store agent</button>
+          </div>
+          <p class="form-note">Browser-session simulation only. No account, database record, or external integration is created.</p>
         </form>
       </div>
     </section>
@@ -111,6 +247,17 @@
               </svg>
             </span>
             <span>Overview</span>
+          </button>
+
+          <button class="nav-item" data-nav="agent">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+                <path d="M19 3v4M17 5h4" />
+              </svg>
+            </span>
+            <span>Store agent</span>
           </button>
 
           <button class="nav-item" data-nav="forecast">
@@ -328,10 +475,119 @@
                 </svg>
               </button>
             </article>
+
+            <article class="panel conversation-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Simulated conversational insight</p>
+                  <h2>Ask about this store view</h2>
+                </div>
+                <span class="ai-mark">SIM AI</span>
+              </div>
+              <div class="quick-questions" aria-label="Suggested questions">
+                <button data-question="drivers">What changed demand?</button>
+                <button data-question="confidence">Can I trust this result?</button>
+                <button data-question="cart">Why these cart quantities?</button>
+              </div>
+              <div class="conversation-answer" id="conversationAnswer" aria-live="polite">
+                Choose a question to see a grounded simulated answer using this store's active evidence.
+              </div>
+              <form class="conversation-form" id="conversationForm">
+                <label class="sr-only" for="conversationInput">Ask a simulated question</label>
+                <input id="conversationInput" type="text" maxlength="140" placeholder="Ask about the forecast, evidence, or cart..." />
+                <button class="secondary-button" type="submit">Ask</button>
+              </form>
+            </article>
           </div>
         </section>
 
-        <!-- PAGE 2: FORECAST STUDIO -->
+        <!-- PAGE 2: STORE AGENT CONTEXT -->
+        <section class="page" id="page-agent" data-page="agent">
+          <div class="page-heading split-heading">
+            <div>
+              <p class="overline">Store Decision Agent</p>
+              <h1>Your store context, visible and editable.</h1>
+              <p>This browser-only template simulates the context the orchestrator would load for the selected store.</p>
+            </div>
+            <span class="status pending">SIMULATED CONTEXT</span>
+          </div>
+
+          <div class="agent-context-layout">
+            <article class="panel agent-identity-card">
+              <p class="eyebrow">Selected logical agent instance</p>
+              <div class="agent-avatar" aria-hidden="true">SA</div>
+              <h2 id="agentStoreName">Store agent</h2>
+              <p id="agentStoreMeta"></p>
+              <dl class="agent-context-facts" id="agentContextFacts"></dl>
+            </article>
+
+            <form class="panel agent-preference-form" id="agentPreferenceForm">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Manager preferences</p>
+                  <h2>How should the agent support your decisions?</h2>
+                </div>
+                <span class="tiny-tag">Store scoped</span>
+              </div>
+              <p class="agent-form-note">Preferences personalize review and communication. They are never treated as observed demand.</p>
+
+              <div class="agent-form-grid">
+                <div class="field-block">
+                  <label for="riskPreference">Risk posture</label>
+                  <select id="riskPreference">
+                    <option value="conservative">Conservative · wider safety review</option>
+                    <option value="balanced">Balanced · recommended review</option>
+                    <option value="growth">Growth · higher availability focus</option>
+                  </select>
+                </div>
+                <div class="field-block">
+                  <label for="primaryObjective">Primary objective</label>
+                  <select id="primaryObjective">
+                    <option value="availability">Protect product availability</option>
+                    <option value="cash">Protect cash and budget</option>
+                    <option value="balanced">Balance availability and cash</option>
+                  </select>
+                </div>
+                <div class="field-block">
+                  <label for="deliveryCadence">Preferred delivery rhythm</label>
+                  <select id="deliveryCadence">
+                    <option value="twice-weekly">Twice weekly</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="flexible">Flexible by alert</option>
+                  </select>
+                </div>
+                <div class="field-block">
+                  <label for="alertPreference">Alert preference</label>
+                  <select id="alertPreference">
+                    <option value="critical">Critical actions only</option>
+                    <option value="daily">Daily grouped briefing</option>
+                    <option value="all">All qualified alerts</option>
+                  </select>
+                </div>
+              </div>
+
+              <label for="storeContextNote">Local manager context</label>
+              <textarea id="storeContextNote" rows="4" maxlength="300" placeholder="Example: Mall traffic increases on Friday evenings..."></textarea>
+              <div class="agent-form-footer">
+                <p><b>Simulation only.</b> Saved in temporary browser memory and cleared when the page reloads.</p>
+                <button class="primary-button" type="submit">Save simulated preferences</button>
+              </div>
+            </form>
+          </div>
+
+          <article class="panel context-boundary-panel">
+            <div>
+              <p class="eyebrow">Context boundary</p>
+              <h2>What this store agent can and cannot use</h2>
+            </div>
+            <div class="boundary-grid">
+              <div><b>Can use</b><span>Selected store profile, manager preferences, workbook activity, simulated market evidence, and approved peer summaries.</span></div>
+              <div><b>Cannot use</b><span>Another tenant's raw data, hidden long-term memory, direct ERP/POS access, or autonomous purchasing authority.</span></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- PAGE 3: FORECAST STUDIO -->
         <section class="page" id="page-forecast" data-page="forecast">
           <div class="page-heading split-heading">
             <div>
@@ -416,7 +672,7 @@
           </div>
         </section>
 
-        <!-- PAGE 3: AI CART -->
+        <!-- PAGE 4: AI CART -->
         <section class="page" id="page-cart" data-page="cart">
           <div class="page-heading split-heading">
             <div>
@@ -467,8 +723,15 @@
 
               <label for="cartReason">Manager approval note</label>
               <textarea id="cartReason" rows="3" placeholder="Optional audit note for this purchase proposal..."></textarea>
+              <label for="cartDecisionReason">Decision reason</label>
+              <select id="cartDecisionReason">
+                <option value="accepted">Proposal reviewed and accepted</option>
+                <option value="cash">Adjusted for cash-flow protection</option>
+                <option value="local">Adjusted using local store knowledge</option>
+                <option value="existing">Manual replenishment already planned</option>
+              </select>
               <button class="primary-button full" id="simulateApproval">
-                <span>Authorize Draft PO</span>
+                <span>Simulate final approval</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
@@ -484,7 +747,7 @@
           </div>
         </section>
 
-        <!-- PAGE 4: ALERTS -->
+        <!-- PAGE 5: ALERTS -->
         <section class="page" id="page-alerts" data-page="alerts">
           <div class="page-heading">
             <div>
@@ -504,7 +767,7 @@
           <div class="alerts-list" id="alertsList"></div>
         </section>
 
-        <!-- PAGE 5: DATA & EVIDENCE -->
+        <!-- PAGE 6: DATA & EVIDENCE -->
         <section class="page" id="page-evidence" data-page="evidence">
           <div class="page-heading">
             <div>
