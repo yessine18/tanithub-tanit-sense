@@ -1,0 +1,121 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"Agents/Global Orchestrator Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 8280002
+      }
+    },
+    {
+      "query": "path:\"Agents/Store Decision Agent Template\"",
+      "color": {
+        "a": 1,
+        "rgb": 2001125
+      }
+    },
+    {
+      "query": "path:\"Agents/Evidence Intake Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 35195
+      }
+    },
+    {
+      "query": "path:\"Agents/Market Intelligence Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 16485376
+      }
+    },
+    {
+      "query": "path:\"Agents/Cross-Store Intelligence Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 8280002
+      }
+    },
+    {
+      "query": "path:\"Agents/Hybrid Forecast & XAI Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 15022389
+      }
+    },
+    {
+      "query": "path:\"Agents/Explanation & Conversational Analytics Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 44225
+      }
+    },
+    {
+      "query": "path:\"Agents/Alert Automation Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 15483002
+      }
+    },
+    {
+      "query": "path:\"Agents/AI Cart & Approval Agent\"",
+      "color": {
+        "a": 1,
+        "rgb": 4431943
+      }
+    },
+    {
+      "query": "path:\"Tools & Services/Data Tools\"",
+      "color": {
+        "a": 1,
+        "rgb": 2001125
+      }
+    },
+    {
+      "query": "path:\"Tools & Services/Forecasting Tools\"",
+      "color": {
+        "a": 1,
+        "rgb": 16485376
+      }
+    },
+    {
+      "query": "path:\"Tools & Services/Business & Inventory Tools\"",
+      "color": {
+        "a": 1,
+        "rgb": 4431943
+      }
+    },
+    {
+      "query": "path:\"Tools & Services/Monitoring Tools\"",
+      "color": {
+        "a": 1,
+        "rgb": 5533306
+      }
+    },
+    {
+      "query": "path:\"Architecture\"",
+      "color": {
+        "a": 1,
+        "rgb": 3754411
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": true,
+  "textFadeMultiplier": -3,
+  "nodeSizeMultiplier": 1.45,
+  "lineSizeMultiplier": 1.33,
+  "collapse-forces": true,
+  "centerStrength": 0.62,
+  "repelStrength": 20,
+  "linkStrength": 0.28,
+  "linkDistance": 500,
+  "scale": 0.38999999999999946,
+  "close": false
+}

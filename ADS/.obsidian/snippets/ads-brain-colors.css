@@ -1,0 +1,53 @@
+/* ADS Brain palette — visible in Reading View and Live Preview. */
+.ads-core { --ads-accent: #7e57c2; --ads-soft: rgba(126, 87, 194, 0.16); }
+.ads-purple { --ads-accent: #7e57c2; --ads-soft: rgba(126, 87, 194, 0.16); }
+.ads-teal { --ads-accent: #00897b; --ads-soft: rgba(0, 137, 123, 0.16); }
+.ads-orange { --ads-accent: #fb8c00; --ads-soft: rgba(251, 140, 0, 0.16); }
+.ads-red { --ads-accent: #e53935; --ads-soft: rgba(229, 57, 53, 0.16); }
+.ads-cyan { --ads-accent: #00acc1; --ads-soft: rgba(0, 172, 193, 0.16); }
+.ads-pink { --ads-accent: #ec407a; --ads-soft: rgba(236, 64, 122, 0.16); }
+.ads-green { --ads-accent: #43a047; --ads-soft: rgba(67, 160, 71, 0.16); }
+.ads-blue { --ads-accent: #1e88e5; --ads-soft: rgba(30, 136, 229, 0.16); }
+.ads-indigo { --ads-accent: #3949ab; --ads-soft: rgba(57, 73, 171, 0.16); }
+.ads-gray { --ads-accent: #546e7a; --ads-soft: rgba(84, 110, 122, 0.16); }
+
+.ads-note.markdown-preview-view,
+.ads-note.markdown-source-view {
+  --interactive-accent: var(--ads-accent);
+  --text-accent: var(--ads-accent);
+  --text-accent-hover: var(--ads-accent);
+}
+
+.ads-note .inline-title,
+.ads-note h1 {
+  color: var(--ads-accent) !important;
+  border-left: 8px solid var(--ads-accent);
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--ads-soft), transparent 78%);
+  padding: 0.45rem 0.8rem;
+}
+
+.ads-note h2 {
+  color: var(--ads-accent);
+  border-bottom: 2px solid var(--ads-soft);
+}
+
+.ads-note a.internal-link,
+.ads-note .cm-hmd-internal-link {
+  color: var(--ads-accent) !important;
+  font-weight: 650;
+}
+
+.ads-note .callout {
+  --callout-color: var(--ads-accent);
+  border-left: 5px solid var(--ads-accent);
+  background-color: var(--ads-soft);
+}
+
+.ads-note table thead {
+  background-color: var(--ads-soft);
+}
+
+.ads-note .metadata-container {
+  border-top: 3px solid var(--ads-accent);
+}

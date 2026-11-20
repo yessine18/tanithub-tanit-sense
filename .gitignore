@@ -78,6 +78,13 @@ Thumbs.db
 .qodo/
 .obsidian/
 **/.obsidian/
+!ADS/.obsidian/
+ADS/.obsidian/*
+!ADS/.obsidian/appearance.json
+!ADS/.obsidian/graph.json
+!ADS/.obsidian/snippets/
+ADS/.obsidian/snippets/*
+!ADS/.obsidian/snippets/ads-brain-colors.css
 .agents/Sans titre*.base
 .agents/Sans titre*.canvas
 *.log
