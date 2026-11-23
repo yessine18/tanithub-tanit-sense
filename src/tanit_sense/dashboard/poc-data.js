@@ -4,6 +4,63 @@ window.TANIT_POC_SOURCE = {
   generatedFor: "UX proof of concept",
 };
 
+window.TANIT_UX_SCENARIOS = [
+  {
+    id: "normal-hybrid-ready",
+    label: "Normal · Hybrid ready",
+    state: "READY",
+    tone: "ready",
+    cartAllowed: true,
+    sourceLabel: "Fresh BI baseline + platform signals",
+    summary: "Fresh compatible evidence supports a manager-reviewed proposal.",
+  },
+  {
+    id: "bi-declared-cold-start",
+    label: "Cold start · BI result",
+    state: "COLD_START",
+    tone: "warning",
+    cartAllowed: true,
+    sourceLabel: "BI cold-start baseline + platform context",
+    summary: "A wider interval and cold-start label remain visible before review.",
+  },
+  {
+    id: "missing-bi-platform-fallback",
+    label: "Missing BI · Platform fallback",
+    state: "COLD_START",
+    tone: "warning",
+    cartAllowed: true,
+    sourceLabel: "Approved platform-only fallback",
+    summary: "No BI result exists; a governed platform forecast is clearly labelled.",
+  },
+  {
+    id: "stale-bi-result",
+    label: "Blocked · Stale BI",
+    state: "STALE",
+    tone: "blocked",
+    cartAllowed: false,
+    sourceLabel: "Expired BI result",
+    summary: "The result remains visible, but cart preparation is blocked until refreshed.",
+  },
+  {
+    id: "conflicting-market-evidence",
+    label: "Blocked · Conflicting evidence",
+    state: "CONFLICTING_EVIDENCE",
+    tone: "blocked",
+    cartAllowed: false,
+    sourceLabel: "BI and market evidence disagree",
+    summary: "The evidence requires review before any quantity can be proposed.",
+  },
+  {
+    id: "no-usable-forecast-evidence",
+    label: "Blocked · Insufficient evidence",
+    state: "INSUFFICIENT_EVIDENCE",
+    tone: "blocked",
+    cartAllowed: false,
+    sourceLabel: "No BI or approved platform forecast",
+    summary: "The system abstains and does not invent a replacement quantity.",
+  },
+];
+
 window.TANIT_POC_STORES = [
   {
     id: 55,

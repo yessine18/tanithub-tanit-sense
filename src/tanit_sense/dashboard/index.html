@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Play:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/dashboard/static/styles.css" />
+    <link rel="stylesheet" href="/dashboard/static/styles.css?v=7" />
   </head>
   <body>
     <!-- LOGIN & STORE WORKSPACE VIEW -->
@@ -303,6 +303,17 @@
             </span>
             <span>Data & evidence</span>
           </button>
+
+          <button class="nav-item" data-nav="feedback">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
+                <path d="m8 11 2 2 5-5" />
+              </svg>
+            </span>
+            <span>POC feedback</span>
+            <b id="feedbackNavCount">0/6</b>
+          </button>
         </nav>
 
         <div class="side-disclaimer">
@@ -363,8 +374,19 @@
         </header>
 
         <div class="simulation-banner">
-          <span class="sim-tag">TanitHub B2B</span>
-          <span><b>Simulation mode:</b> Forecasts, stock levels, and replenishment proposals are generated for UX validation. Real PO submission requires authenticated approval.</span>
+          <div class="simulation-message">
+            <span class="sim-tag">TanitHub B2B</span>
+            <span><b>Simulation mode:</b> <span id="scenarioSummary">Forecasts, stock levels, and replenishment proposals are generated for UX validation.</span></span>
+          </div>
+          <label class="scenario-control" for="uxScenarioSelect">
+            <span>UX scenario</span>
+            <select id="uxScenarioSelect" aria-describedby="scenarioSource"></select>
+          </label>
+        </div>
+        <div class="scenario-state" id="scenarioState" role="status" aria-live="polite">
+          <b id="scenarioStateLabel">READY</b>
+          <span id="scenarioSource">Fresh BI baseline + platform signals</span>
+          <span id="scenarioCartPolicy">Cart proposal available · authenticated manager approval required</span>
         </div>
 
         <!-- PAGE 1: OVERVIEW -->
@@ -461,15 +483,15 @@
                   <p class="eyebrow">Next Action</p>
                   <h2>Proposed replenishment cart</h2>
                 </div>
-                <span class="status pending">Manager Review</span>
+                <span class="status pending" id="overviewCartStatus">Manager Review</span>
               </div>
               <div class="action-number">
                 <strong id="overviewCartLines">0</strong>
                 <span>suggested product lines</span>
               </div>
               <p id="overviewCartText"></p>
-              <button class="primary-button full" data-nav="cart">
-                <span>Review simulated cart</span>
+              <button class="primary-button full" id="overviewCartButton" data-nav="cart">
+                <span id="overviewCartButtonText">Review simulated cart</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
@@ -695,6 +717,7 @@
             <aside class="cart-summary panel">
               <p class="eyebrow">Proposal summary</p>
               <h2>Draft Purchase Order</h2>
+              <div class="cart-policy-notice" id="cartPolicyNotice" role="status"></div>
               <dl>
                 <div>
                   <dt>Product lines</dt>
@@ -833,6 +856,88 @@
             <div class="source-table" id="sourceSnapshot"></div>
           </article>
         </section>
+
+        <!-- PAGE 7: POC FEEDBACK -->
+        <section class="page" id="page-feedback" data-page="feedback">
+          <div class="page-heading">
+            <div>
+              <p class="overline">Structured UX feedback</p>
+              <h1>Was this decision state clear and actionable?</h1>
+              <p>Evaluate each controlled scenario. Feedback stays in this browser session and never approves a purchase.</p>
+            </div>
+          </div>
+
+          <div class="feedback-layout">
+            <article class="panel feedback-form-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Active scenario</p>
+                  <h2 id="feedbackScenarioName">Scenario</h2>
+                </div>
+                <span class="status" id="feedbackScenarioState">READY</span>
+              </div>
+              <p id="feedbackScenarioContext"></p>
+
+              <form id="uxFeedbackForm">
+                <div class="feedback-question-grid">
+                  <label>Was the forecast state clear?
+                    <select id="feedbackStateClear" required>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+                  </label>
+                  <label>Was the quantitative source clear?
+                    <select id="feedbackSourceClear" required>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+                  </label>
+                  <label>Was the allowed next action clear?
+                    <select id="feedbackActionClear" required>
+                      <option value="yes">Yes</option>
+                      <option value="no">No</option>
+                    </select>
+                  </label>
+                  <label>Explanation helpfulness
+                    <select id="feedbackHelpfulness" required>
+                      <option value="5">5 · Very helpful</option>
+                      <option value="4" selected>4 · Helpful</option>
+                      <option value="3">3 · Acceptable</option>
+                      <option value="2">2 · Weak</option>
+                      <option value="1">1 · Not helpful</option>
+                    </select>
+                  </label>
+                  <label>Ease of review
+                    <select id="feedbackEase" required>
+                      <option value="5">5 · Very easy</option>
+                      <option value="4" selected>4 · Easy</option>
+                      <option value="3">3 · Acceptable</option>
+                      <option value="2">2 · Difficult</option>
+                      <option value="1">1 · Very difficult</option>
+                    </select>
+                  </label>
+                </div>
+                <label for="feedbackComment">Short note</label>
+                <textarea id="feedbackComment" rows="3" maxlength="500" placeholder="What was clear or confusing?"></textarea>
+                <button class="primary-button" type="submit">Save scenario feedback</button>
+              </form>
+
+              <p class="feedback-boundary"><b>Boundary:</b> This evaluates the interface only. It is not demand evidence, forecast validation, or purchase approval.</p>
+            </article>
+
+            <aside class="panel feedback-results-panel">
+              <p class="eyebrow">POC acceptance progress</p>
+              <h2 id="feedbackOverallStatus">Incomplete</h2>
+              <div class="feedback-metrics">
+                <div><strong id="feedbackCompleted">0/6</strong><span>evaluated</span></div>
+                <div><strong id="feedbackPassed">0</strong><span>passed</span></div>
+                <div><strong id="feedbackNeedsReview">0</strong><span>needs review</span></div>
+              </div>
+              <p class="feedback-rule"><b>Proposed POC rule:</b> state, source, and action must be understood; helpfulness and ease must each score at least 3/5.</p>
+              <div class="feedback-results" id="feedbackResults"></div>
+            </aside>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -852,7 +957,7 @@
       </div>
     </div>
 
-    <script src="/dashboard/static/poc-data.js"></script>
-    <script src="/dashboard/static/app.js"></script>
+    <script src="/dashboard/static/poc-data.js?v=7"></script>
+    <script src="/dashboard/static/app.js?v=7"></script>
   </body>
 </html>

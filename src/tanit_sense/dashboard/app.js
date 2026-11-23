@@ -3,6 +3,7 @@
 
   const stores = window.TANIT_POC_STORES || [];
   const source = window.TANIT_POC_SOURCE || {};
+  const uxScenarios = window.TANIT_UX_SCENARIOS || [];
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -15,7 +16,9 @@
     narrativeIndex: 0,
     alertFilter: "all",
     storePreferences: {},
+    feedbackRecords: [],
     onboardingStep: 1,
+    scenarioId: "normal-hybrid-ready",
     model: null,
   };
 
@@ -33,6 +36,7 @@
     cart: "AI cart",
     alerts: "Alerts",
     evidence: "Data & evidence",
+    feedback: "POC feedback",
   };
 
   // Seeded deterministic PRNG
@@ -47,6 +51,10 @@
 
   function currentStore() {
     return stores.find((store) => store.id === Number(state.storeId)) || stores[0];
+  }
+
+  function currentScenario() {
+    return uxScenarios.find((scenario) => scenario.id === state.scenarioId) || uxScenarios[0];
   }
 
   function defaultPreferenceForStore(store) {
@@ -361,7 +369,7 @@
       ? store.actuals.categories.map(([name, units]) => ({ name, units, simulated: false }))
       : [["WOMEN",42],["MAN",28],["TEEN_WOMEN",19],["TEEN_MEN",11]].map(([name, units]) => ({ name, units, simulated: true }));
 
-    return {
+    return applyControlledScenario({
       hasActivity,
       state: hasActivity ? "READY" : "COLD START",
       baseline,
@@ -377,7 +385,68 @@
       categories,
       dominantCategory,
       preference,
+    });
+  }
+
+  function applyControlledScenario(model) {
+    const scenario = currentScenario();
+    if (!scenario) return model;
+
+    const next = {
+      ...model,
+      scenario,
+      state: scenario.state,
+      cartAllowed: scenario.cartAllowed,
+      limitations: [],
+      sourceLabel: scenario.sourceLabel,
+      blockReason: scenario.cartAllowed ? "" : scenario.summary,
     };
+
+    if (scenario.id === "bi-declared-cold-start") {
+      next.confidence = Math.min(next.confidence, 67);
+      next.lower = Math.max(0, Math.round(next.finalDemand * .58));
+      next.upper = Math.round(next.finalDemand * 1.46);
+      next.limitations = ["New-store evidence", "Wider uncertainty", "Manager review required"];
+    }
+    if (scenario.id === "missing-bi-platform-fallback") {
+      next.baseline = 0;
+      next.adjustment = next.finalDemand;
+      next.confidence = 71;
+      next.lower = Math.max(0, Math.round(next.finalDemand * .56));
+      next.upper = Math.round(next.finalDemand * 1.5);
+      next.limitations = ["BI result unavailable", "Platform-only fallback", "Cold-start label"];
+    }
+    if (scenario.id === "stale-bi-result") {
+      next.limitations = ["BI validity window expired", "Refresh required before cart preparation"];
+    }
+    if (scenario.id === "conflicting-market-evidence") {
+      next.limitations = ["BI and market evidence disagree", "Manual evidence review required"];
+    }
+    if (scenario.id === "no-usable-forecast-evidence") {
+      next.baseline = 0;
+      next.adjustment = 0;
+      next.finalDemand = 0;
+      next.lower = 0;
+      next.upper = 0;
+      next.confidence = 0;
+      next.forecast = next.forecast.map((point) => ({ ...point, value: 0 }));
+      next.drivers = [{ name: "No usable quantitative evidence", value: 0, evidence: "System abstention" }];
+      next.limitations = ["No BI result", "No approved platform forecast", "No quantity generated"];
+    }
+
+    if (!scenario.cartAllowed) {
+      next.cart = [];
+      next.alerts = [{
+        id: `scenario-${scenario.id}`,
+        level: "high",
+        title: `${scenario.state.replaceAll("_", " ")} blocks cart preparation`,
+        text: scenario.summary,
+        type: "Evidence gate",
+        time: "Now",
+        state: "open",
+      }, ...next.alerts];
+    }
+    return next;
   }
 
   function populateStoreSelectors() {
@@ -394,6 +463,16 @@
     buildCustomDropdown(activeStoreSelect, $("#topbarStoreSelectContainer"));
 
     updateStoreGlance();
+    populateScenarioSelector();
+  }
+
+  function populateScenarioSelector() {
+    const select = $("#uxScenarioSelect");
+    if (!select) return;
+    select.innerHTML = uxScenarios.map((scenario) => (
+      `<option value="${scenario.id}">${scenario.label}</option>`
+    )).join("");
+    select.value = state.scenarioId;
   }
 
   function updateStoreGlance() {
@@ -530,24 +609,41 @@
     if (page === "cart") renderCart();
     if (page === "alerts") renderAlerts();
     if (page === "evidence") renderEvidence();
+    if (page === "feedback") renderFeedback();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function renderAll() {
+    renderScenarioState();
     renderOverview();
     renderAgentContext();
     renderForecast();
     renderCart();
     renderAlerts();
     renderEvidence();
+    renderFeedback();
     const store = currentStore();
     $("#dataStateLabel").textContent = state.model.hasActivity ? "Workbook activity" : "Cold-start workspace";
     $("#cartNavCount").textContent = String(activeCartLines().length);
     $("#alertNavCount").textContent = String(state.model.alerts.filter((alert) => alert.state === "open").length);
+    $("#feedbackNavCount").textContent = `${state.feedbackRecords.length}/${uxScenarios.length}`;
     $("#activeStoreSelect").value = String(store.id);
 
     const activeDropdown = customDropdownInstances.get("activeStoreSelect");
     if (activeDropdown) activeDropdown.update();
+  }
+
+  function renderScenarioState() {
+    const scenario = currentScenario();
+    if (!scenario) return;
+    $("#uxScenarioSelect").value = scenario.id;
+    $("#scenarioSummary").textContent = scenario.summary;
+    $("#scenarioStateLabel").textContent = scenario.state;
+    $("#scenarioSource").textContent = scenario.sourceLabel;
+    $("#scenarioCartPolicy").textContent = scenario.cartAllowed
+      ? "Cart proposal available · authenticated manager approval required"
+      : "Cart proposal blocked · resolve the evidence state first";
+    $("#scenarioState").className = `scenario-state ${scenario.tone}`;
   }
 
   function activeCartLines() {
@@ -609,6 +705,9 @@
       return `<b>${store.name} · ${model.confidence}% simulated confidence.</b> The interval is ${formatNumber(model.lower)}–${formatNumber(model.upper)} units. ${model.hasActivity ? "Workbook activity adds context, but it is not POS demand history." : "This is a cold-start case, so the result uses wider uncertainty and simulated cohort assumptions."}`;
     }
     if (questionType === "cart") {
+      if (!model.cartAllowed) {
+        return `<b>No cart is available in the ${model.state.replaceAll("_", " ")} state.</b> ${model.blockReason} The manager can inspect the evidence, but cannot approve or submit quantities.`;
+      }
       return `<b>The cart follows the ${readablePreference(preference.objective).toLowerCase()} objective.</b> Quantities respect simulated pack and MOQ rules. The manager can edit, accept, override, or reject every line before the final demo approval.`;
     }
     if (questionType === "custom") {
@@ -624,6 +723,9 @@
   function narrativeVariant(store, model, variant = 0) {
     const mainPositive = [...model.drivers].sort((a, b) => b.value - a.value)[0];
     const mainNegative = [...model.drivers].sort((a, b) => a.value - b.value)[0];
+    if (!model.cartAllowed) {
+      return `${store.name} is in the ${model.state.replaceAll("_", " ").toLowerCase()} state. ${model.blockReason} No replenishment quantity is authorized from this evidence.`;
+    }
     const variants = [
       `${store.name} is showing a ${model.state.toLowerCase()} outlook. The simulated ${state.horizon}-day result is ${formatNumber(model.finalDemand)} units, with ${mainPositive.name.toLowerCase()} providing the strongest positive contribution. Review the cart quantities against what you know about local demand.`,
       `The prototype starts from a ${formatNumber(model.baseline)}-unit baseline and applies a net ${model.adjustment >= 0 ? "increase" : "decrease"} of ${formatNumber(Math.abs(model.adjustment))} units. ${mainNegative.value < 0 ? `${mainNegative.name} offsets part of the uplift.` : "No strong opposing signal appears in this run."} The interval remains ${formatNumber(model.lower)} to ${formatNumber(model.upper)} units.`,
@@ -638,12 +740,12 @@
     const delta = model.baseline ? Math.round((model.adjustment / model.baseline) * 100) : 0;
     $("#overviewLocation").textContent = `${store.name} · ${store.region}, ${store.country}`;
     $("#welcomeTitle").textContent = `Good morning, ${state.manager.split(" ")[0]}.`;
-    $("#overviewSubtitle").textContent = model.hasActivity
-      ? "Workbook activity and simulated market context are combined below."
-      : "This store is presented as a cold-start case because no workbook order activity was found.";
-    $("#briefingHeadline").textContent = model.hasActivity
-      ? `${model.dominantCategory.replaceAll("_", " ")} is the main signal to watch.`
-      : "A wider review is needed for this new-store simulation.";
+    $("#overviewSubtitle").textContent = `${model.scenario.label}: ${model.sourceLabel}.`;
+    $("#briefingHeadline").textContent = model.cartAllowed
+      ? model.state === "COLD_START"
+        ? "A wider review is needed before using this cold-start proposal."
+        : `${model.dominantCategory.replaceAll("_", " ")} is the main signal to watch.`
+      : `${model.state.replaceAll("_", " ")} requires attention before replenishment.`;
     $("#briefingText").textContent = narrativeVariant(store, model, 0);
     $("#briefingDemand").textContent = `${formatNumber(model.finalDemand)} units`;
     $("#briefingHorizon").textContent = `${state.horizon}-day simulated demand`;
@@ -654,7 +756,7 @@
       ["Platform activity", formatNumber(store.actuals.units), model.hasActivity ? `${store.actuals.orders} workbook orders` : "No recorded activity", false],
       ["Workbook retail value", formatCurrency(store.actuals.retailValue), model.hasActivity ? `Estimated margin ${formatCurrency(grossMargin)}` : "Unavailable for cold start", false],
       ["Simulated demand", `${formatNumber(model.finalDemand)} units`, `${state.horizon}-day interval ${model.lower}–${model.upper}`, true],
-      ["Simulated cart", formatCurrency(cartTotals().total), `${activeCartLines().length} lines awaiting review`, true],
+      ["Simulated cart", model.cartAllowed ? formatCurrency(cartTotals().total) : "Blocked", model.cartAllowed ? `${activeCartLines().length} lines awaiting review` : model.state.replaceAll("_", " "), true],
     ];
     $("#kpiGrid").innerHTML = cards.map(([label, value, note, simulated]) => `
       <article class="kpi-card">
@@ -683,7 +785,14 @@
       <div class="mini-driver"><span>${driver.name}</span><b class="${driver.value >= 0 ? "positive" : "negative"}">${driver.value >= 0 ? "+" : ""}${driver.value} units</b></div>
     `).join("");
     $("#overviewCartLines").textContent = String(activeCartLines().length);
-    $("#overviewCartText").textContent = `${formatNumber(cartTotals().units)} units are proposed within simulated pack and MOQ constraints.`;
+    $("#overviewCartText").textContent = model.cartAllowed
+      ? `${formatNumber(cartTotals().units)} units are proposed within simulated pack and MOQ constraints.`
+      : `${model.blockReason} No quantity is proposed.`;
+    $("#overviewCartStatus").textContent = model.cartAllowed ? "Manager Review" : "Blocked";
+    $("#overviewCartStatus").className = `status ${model.cartAllowed ? "pending" : "blocked"}`;
+    $("#overviewCartButtonText").textContent = model.cartAllowed
+      ? "Review simulated cart"
+      : "Review blocked state";
   }
 
   function renderForecast() {
@@ -692,7 +801,7 @@
     $$("#horizonControl button").forEach((button) => button.classList.toggle("active", Number(button.dataset.horizon) === state.horizon));
     $("#forecastChartTitle").textContent = `${state.horizon}-day demand outlook`;
     $("#forecastState").textContent = model.state;
-    $("#forecastState").className = `status ${model.state === "COLD START" ? "pending" : ""}`;
+    $("#forecastState").className = `status ${model.scenario.tone === "warning" ? "pending" : model.scenario.tone}`;
     $("#forecastSummary").innerHTML = [
       ["Baseline", `${formatNumber(model.baseline)} units`],
       ["Platform adjustment", `${model.adjustment >= 0 ? "+" : ""}${formatNumber(model.adjustment)} units`],
@@ -700,7 +809,7 @@
     ].map(([label, value]) => `<div class="summary-chip"><small>${label}</small><strong>${value}</strong></div>`).join("");
 
     renderInteractiveChart("forecastChart", "forecastChartTooltip", store.actuals.daily, model.forecast, false);
-    $("#forecastCallout").innerHTML = `<b>Uncertainty first:</b> the simulated interval is ${formatNumber(model.lower)}–${formatNumber(model.upper)} units. ${model.hasActivity ? "Workbook activity provides context, not a sales-demand history." : "The interval is wider because this is a cold-start simulation."}`;
+    $("#forecastCallout").innerHTML = `<b>Uncertainty first:</b> the simulated interval is ${formatNumber(model.lower)}–${formatNumber(model.upper)} units. <b>Source:</b> ${model.sourceLabel}. ${model.limitations.length ? `<b>Limitations:</b> ${model.limitations.join("; ")}.` : "No additional scenario limitation."}`;
 
     const maxAbs = Math.max(...model.drivers.map((driver) => Math.abs(driver.value)), 1);
     $("#driverWaterfall").innerHTML = model.drivers.map((driver) => {
@@ -715,9 +824,9 @@
     $("#forecastEvidenceList").innerHTML = model.drivers.slice(0, 3).map((driver) => `<li><b>${driver.name}</b> · ${driver.evidence} (${driver.value >= 0 ? "+" : ""}${driver.value} units)</li>`).join("");
     $("#confidenceValue").textContent = `${model.confidence}%`;
     $("#confidenceRing").style.setProperty("--confidence", `${model.confidence}%`);
-    $("#confidenceText").textContent = model.hasActivity
-      ? "Moderate-to-high prototype confidence. A manager should still review local events, stock, and supplier terms."
-      : "Low prototype confidence. This store has no workbook order activity and uses simulated cohort assumptions.";
+    $("#confidenceText").textContent = model.cartAllowed
+      ? `${model.state.replaceAll("_", " ")} prototype confidence. A manager must still review local context and constraints.`
+      : `${model.state.replaceAll("_", " ")} blocks cart preparation. Confidence cannot override the evidence gate.`;
   }
 
   // Smooth spline interactive SVG chart with hover tooltip
@@ -864,6 +973,27 @@
   }
 
   function renderCart() {
+    const policyNotice = $("#cartPolicyNotice");
+    policyNotice.textContent = state.model.cartAllowed
+      ? "Simulation proposal only. Review every line; final authenticated approval remains mandatory."
+      : `${state.model.state.replaceAll("_", " ")}: ${state.model.blockReason}`;
+    policyNotice.className = `cart-policy-notice ${state.model.cartAllowed ? "" : "blocked"}`;
+    $("#simulateApproval").disabled = !state.model.cartAllowed;
+
+    if (!state.model.cartAllowed) {
+      $("#cartList").innerHTML = `
+        <article class="panel action-panel blocked-state-card">
+          <span class="status blocked">${state.model.state.replaceAll("_", " ")}</span>
+          <h2>No replenishment proposal is available</h2>
+          <p>${state.model.blockReason}</p>
+          <ul>${state.model.limitations.map((item) => `<li>${item}</li>`).join("")}</ul>
+          <button class="secondary-button" data-nav="evidence">Inspect evidence</button>
+        </article>`;
+      updateCartSummary();
+      $("#cartNavCount").textContent = "0";
+      return;
+    }
+
     const lines = state.model.cart.filter((line) => !line.removed);
     $("#cartList").innerHTML = lines.length ? lines.map((line) => `
       <article class="cart-item ${line.decision}" data-line-id="${line.id}">
@@ -996,6 +1126,9 @@
       ["Platform item units", formatNumber(store.actuals.units), store.isPrototypeOnboarding ? "No linked activity" : "Workbook"],
       ["Retail value", formatCurrency(store.actuals.retailValue), store.isPrototypeOnboarding ? "No linked activity" : "Workbook"],
       ["Forecast state", model.state, "Simulation"],
+      ["UX scenario", model.scenario.label, "Controlled fixture"],
+      ["Quantitative source", model.sourceLabel, "Simulation contract"],
+      ["Cart policy", model.cartAllowed ? "Manager review available" : "Blocked", "Deterministic evidence gate"],
       ["Forecast result", `${formatNumber(model.finalDemand)} units`, "Simulation"],
       ["Confidence", `${model.confidence}%`, "Simulation"],
       ["Store agent", `${store.name} Decision Agent`, "Simulation template"],
@@ -1003,6 +1136,73 @@
       ["Primary objective", readablePreference(preference.objective), "Manager preference"],
     ];
     $("#sourceSnapshot").innerHTML = `<table><thead><tr><th>Field</th><th>Value</th><th>Basis</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td><td>${row[2]}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  function feedbackPasses(record) {
+    return record.stateUnderstood
+      && record.sourceUnderstood
+      && record.actionUnderstood
+      && record.helpfulness >= 3
+      && record.ease >= 3;
+  }
+
+  function renderFeedback() {
+    const scenario = currentScenario();
+    if (!scenario) return;
+    const existing = state.feedbackRecords.find((record) => record.scenarioId === scenario.id);
+    $("#feedbackScenarioName").textContent = scenario.label;
+    $("#feedbackScenarioState").textContent = scenario.state;
+    $("#feedbackScenarioState").className = `status ${scenario.tone === "warning" ? "pending" : scenario.tone}`;
+    $("#feedbackScenarioContext").textContent = `${scenario.summary} Source: ${scenario.sourceLabel}.`;
+
+    $("#feedbackStateClear").value = existing?.stateUnderstood === false ? "no" : "yes";
+    $("#feedbackSourceClear").value = existing?.sourceUnderstood === false ? "no" : "yes";
+    $("#feedbackActionClear").value = existing?.actionUnderstood === false ? "no" : "yes";
+    $("#feedbackHelpfulness").value = String(existing?.helpfulness || 4);
+    $("#feedbackEase").value = String(existing?.ease || 4);
+    $("#feedbackComment").value = existing?.comment || "";
+
+    const passed = state.feedbackRecords.filter(feedbackPasses).length;
+    const completed = state.feedbackRecords.length;
+    const needsReview = completed - passed;
+    const overall = completed < uxScenarios.length
+      ? "Incomplete"
+      : needsReview
+        ? "Needs changes"
+        : "Ready for owner review";
+    $("#feedbackOverallStatus").textContent = overall;
+    $("#feedbackCompleted").textContent = `${completed}/${uxScenarios.length}`;
+    $("#feedbackPassed").textContent = String(passed);
+    $("#feedbackNeedsReview").textContent = String(needsReview);
+    $("#feedbackNavCount").textContent = `${completed}/${uxScenarios.length}`;
+    $("#feedbackResults").innerHTML = uxScenarios.map((item) => {
+      const record = state.feedbackRecords.find((candidate) => candidate.scenarioId === item.id);
+      const result = record ? (feedbackPasses(record) ? "Pass" : "Needs review") : "Not tested";
+      const resultClass = record ? (feedbackPasses(record) ? "pass" : "review") : "pending";
+      return `<div class="feedback-result-row"><b>${item.label}</b><span class="${resultClass}">${result}</span></div>`;
+    }).join("");
+  }
+
+  function saveScenarioFeedback() {
+    const scenario = currentScenario();
+    const record = {
+      scenarioId: scenario.id,
+      stateUnderstood: $("#feedbackStateClear").value === "yes",
+      sourceUnderstood: $("#feedbackSourceClear").value === "yes",
+      actionUnderstood: $("#feedbackActionClear").value === "yes",
+      helpfulness: Number($("#feedbackHelpfulness").value),
+      ease: Number($("#feedbackEase").value),
+      comment: $("#feedbackComment").value.trim().slice(0, 500),
+      submittedAt: new Date().toISOString(),
+      syntheticContext: true,
+      canBeUsedAsDemandEvidence: false,
+      authorizesPurchase: false,
+    };
+    const existingIndex = state.feedbackRecords.findIndex((item) => item.scenarioId === scenario.id);
+    if (existingIndex >= 0) state.feedbackRecords[existingIndex] = record;
+    else state.feedbackRecords.push(record);
+    renderFeedback();
+    showToast(`${scenario.label}: ${feedbackPasses(record) ? "passed" : "needs review"}.`);
   }
 
   function showToast(message) {
@@ -1015,6 +1215,10 @@
   }
 
   function openApprovalModal() {
+    if (!state.model.cartAllowed) {
+      showToast(`${state.model.state.replaceAll("_", " ")} blocks cart approval.`);
+      return;
+    }
     const totals = cartTotals();
     if (!totals.lines) {
       showToast("Add at least one product line before simulating approval.");
@@ -1036,6 +1240,20 @@
   }
 
   function bindEvents() {
+    $$('[data-nav]').forEach((button) => button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      navigate(button.dataset.nav);
+    }));
+
+    document.addEventListener("click", (event) => {
+      const nav = event.target.closest("[data-nav]");
+      if (nav && nav.dataset.nav) {
+        event.preventDefault();
+        navigate(nav.dataset.nav);
+      }
+    });
+
     $("#storeSelect").addEventListener("change", () => {
       updateStoreGlance();
       const instance = customDropdownInstances.get("storeSelect");
@@ -1083,9 +1301,22 @@
 
     $("#refreshSimulation").addEventListener("click", refreshSimulation);
 
+    $("#uxScenarioSelect").addEventListener("change", (event) => {
+      state.scenarioId = event.target.value;
+      state.round = 0;
+      state.narrativeIndex = 0;
+      buildModel();
+      showToast(`${currentScenario().label} scenario loaded.`);
+    });
+
     $("#agentPreferenceForm").addEventListener("submit", (event) => {
       event.preventDefault();
       saveAgentPreferences();
+    });
+
+    $("#uxFeedbackForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveScenarioFeedback();
     });
 
     $$("[data-question]").forEach((button) => button.addEventListener("click", () => {
@@ -1153,14 +1384,6 @@
       state.alertFilter = button.dataset.alertFilter;
       renderAlerts();
     }));
-
-    document.addEventListener("click", (event) => {
-      const nav = event.target.closest("[data-nav]");
-      if (nav && nav.dataset.nav) {
-        event.preventDefault();
-        navigate(nav.dataset.nav);
-      }
-    });
 
     $("#mobileMenu").addEventListener("click", () => {
       const open = $(".sidebar").classList.toggle("open");

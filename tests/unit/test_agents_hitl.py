@@ -36,6 +36,8 @@ def _candidate(*, with_bi: bool = True) -> StoreCandidateContext:
             p50_units=70,
             p90_units=90,
             confidence_score=0.82,
+            confidence_definition="BI offline calibration score",
+            feature_families={"sales_history", "seasonality"},
         )
     return StoreCandidateContext(
         tenant_id=tenant_id,

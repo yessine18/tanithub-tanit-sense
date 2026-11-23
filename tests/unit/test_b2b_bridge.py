@@ -39,8 +39,10 @@ def test_bi_batch_validates_declared_provenance(tmp_path: Path) -> None:
                 "p50_units": "30",
                 "p90_units": "45",
                 "confidence_score": "0.8",
+                "confidence_definition": "BI offline calibration score",
                 "unit": "units",
                 "cold_start": "false",
+                "feature_families": "sales_history,seasonality",
             }
         ],
     )

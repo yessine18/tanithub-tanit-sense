@@ -66,6 +66,8 @@ See [.agents/references/open-source-foundations.md](../.agents/references/open-s
 
 ## Remaining contracts and acceptance work
 
+The current requirements and BI-alignment baseline is maintained in [Step 1 - Requirements and Decision Baseline](requirements/STEP_01_REQUIREMENTS_AND_DECISION_BASELINE.md). The governed interfaces are documented in [Contract Set v1.0](contracts/CONTRACTS_V1.md), their controlled development fixtures are defined in [Step 3 - Controlled Simulation Scenarios](requirements/STEP_03_CONTROLLED_SIMULATION_SCENARIOS.md), their manager-facing behavior is defined in [Step 4 - Store-Manager UX States](requirements/STEP_04_STORE_MANAGER_UX_STATES.md), and structured POC evaluation is defined in [Step 5 - Manager Feedback and UX Acceptance](requirements/STEP_05_MANAGER_FEEDBACK_AND_UX_ACCEPTANCE.md). Concise completion records are appended to [Implementation Step Summaries](requirements/IMPLEMENTATION_STEP_SUMMARIES.md). Meeting-driven changes are tracked in the [Meeting and Change Register](requirements/MEETING_CHANGE_REGISTER.md).
+
 1. `[TO VALIDATE]` BI delivery SLA, identity mapping, and feature-family disclosure
 2. `[TO VALIDATE]` Store-profile and preference field ownership in TanitHub
 3. `[OPEN]` Hybrid adjustment model and double-counting policy

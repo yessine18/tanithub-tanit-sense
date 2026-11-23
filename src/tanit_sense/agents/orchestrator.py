@@ -152,6 +152,9 @@ class RestockOrchestrator:
         confidence = min(confidence_values) if confidence_values else 0.0
         return {
             "forecast": HybridForecastEvidence(
+                tenant_id=candidate.tenant_id,
+                store_id=candidate.store_id,
+                sku_bcu=candidate.sku_bcu,
                 state=forecast_state,
                 horizon_days=horizon,
                 bi_baseline_p50_units=baseline_p50,
@@ -162,7 +165,16 @@ class RestockOrchestrator:
                 confidence_score=confidence,
                 bi_model_version=bi.model_version if bi is not None else None,
                 platform_model_version=candidate.platform_model_version,
+                data_cutoff=bi.data_cutoff if bi is not None else candidate.current_date,
                 drivers=candidate.drivers,
+                source_versions={
+                    key: value
+                    for key, value in {
+                        "bi_model": bi.model_version if bi is not None else None,
+                        "platform_model": candidate.platform_model_version,
+                    }.items()
+                    if value is not None
+                },
                 limitations=limitations,
             )
         }

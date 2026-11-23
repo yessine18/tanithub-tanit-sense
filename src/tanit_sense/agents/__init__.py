@@ -10,6 +10,7 @@ from tanit_sense.agents.prompt_templates import (
 from tanit_sense.agents.tools import (
     BIForecastResult,
     ForecastDriver,
+    ForecastGrain,
     ForecastState,
     HybridForecastEvidence,
     PolicyGateResult,
@@ -21,6 +22,7 @@ __all__ = [
     "BIForecastResult",
     "DGXInferenceClient",
     "ForecastDriver",
+    "ForecastGrain",
     "ForecastState",
     "HybridForecastEvidence",
     "NarrativeOutput",

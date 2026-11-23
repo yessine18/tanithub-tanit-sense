@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from tanit_sense.agents.prompt_templates import NarrativeOutput
+from tanit_sense.domain.contracts import AwareDateTime, VersionedContract
 from tanit_sense.domain.replenishment import ReplenishmentDecision
 
 
@@ -22,38 +23,67 @@ class ForecastState(StrEnum):
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
 
 
-class ForecastDriver(BaseModel):
+class ForecastGrain(StrEnum):
+    STORE_SKU = "STORE_SKU"
+    STORE_CATEGORY = "STORE_CATEGORY"
+
+
+class ForecastDriver(VersionedContract):
     """Pre-computed local attribution supplied to the LLM as read-only evidence."""
 
     feature: str = Field(min_length=1, max_length=120)
     contribution_units: float
     evidence_ref: str = Field(min_length=1, max_length=240)
+    baseline_units: float | None = Field(default=None, ge=0.0)
+    model_version: str | None = Field(default=None, max_length=120)
+    unit: str = Field(default="units", pattern="^units$")
 
 
-class BIForecastResult(BaseModel):
+class BIForecastResult(VersionedContract):
     """Governed quantitative result received from the BI forecasting service."""
 
+    forecast_id: UUID = Field(default_factory=uuid4)
     tenant_id: UUID
     store_id: UUID
-    sku_bcu: str = Field(min_length=1, max_length=64)
+    grain: ForecastGrain = ForecastGrain.STORE_SKU
+    sku_bcu: str | None = Field(default=None, min_length=1, max_length=64)
+    category_id: str | None = Field(default=None, min_length=1, max_length=80)
     horizon_days: int = Field(ge=1, le=365)
-    generated_at: datetime
+    generated_at: AwareDateTime
     data_cutoff: date
     valid_until: date
+    source_system: str = Field(default="BI_ZEN", min_length=1, max_length=80)
     model_version: str = Field(min_length=1, max_length=120)
     p50_units: float = Field(ge=0.0)
     p90_units: float = Field(ge=0.0)
     confidence_score: float = Field(ge=0.0, le=1.0)
+    confidence_definition: str = Field(min_length=1, max_length=240)
+    calibration_method: str | None = Field(default=None, max_length=120)
     unit: str = Field(default="units", pattern="^units$")
     cold_start: bool = False
-    feature_families: set[str] = Field(default_factory=set)
+    feature_families: set[str]
+
+    @field_validator("feature_families", mode="before")
+    @classmethod
+    def parse_feature_families(cls, value: object) -> object:
+        if isinstance(value, str):
+            return {item.strip() for item in value.split(",") if item.strip()}
+        return value
 
     @model_validator(mode="after")
     def validate_quantiles_and_provenance(self) -> BIForecastResult:
         if self.p90_units < self.p50_units:
             raise ValueError("p90_units must be greater than or equal to p50_units")
-        if self.valid_until < self.data_cutoff:
-            raise ValueError("valid_until cannot precede data_cutoff")
+        if self.generated_at.date() < self.data_cutoff:
+            raise ValueError("generated_at cannot precede data_cutoff")
+        if self.valid_until < self.generated_at.date():
+            raise ValueError("valid_until cannot precede generated_at")
+        if self.grain == ForecastGrain.STORE_SKU:
+            if self.sku_bcu is None or self.category_id is not None:
+                raise ValueError("STORE_SKU forecasts require sku_bcu and no category_id")
+        if self.grain == ForecastGrain.STORE_CATEGORY:
+            if self.category_id is None or self.sku_bcu is not None:
+                raise ValueError("STORE_CATEGORY forecasts require category_id and no sku_bcu")
         return self
 
 
@@ -90,6 +120,8 @@ class StoreCandidateContext(BaseModel):
     def validate_scope_and_platform_quantiles(self) -> StoreCandidateContext:
         if self.bi_forecast is not None:
             bi = self.bi_forecast
+            if bi.grain != ForecastGrain.STORE_SKU:
+                raise ValueError("store-SKU replenishment requires a STORE_SKU BI result")
             if (bi.tenant_id, bi.store_id, bi.sku_bcu) != (
                 self.tenant_id,
                 self.store_id,
@@ -105,9 +137,13 @@ class StoreCandidateContext(BaseModel):
         return self
 
 
-class HybridForecastEvidence(BaseModel):
+class HybridForecastEvidence(VersionedContract):
     """Auditable decomposition of BI baseline, platform adjustment, and final result."""
 
+    forecast_id: UUID = Field(default_factory=uuid4)
+    tenant_id: UUID
+    store_id: UUID
+    sku_bcu: str = Field(min_length=1, max_length=64)
     state: ForecastState
     horizon_days: int = Field(ge=1)
     bi_baseline_p50_units: float | None = Field(default=None, ge=0.0)
@@ -118,8 +154,27 @@ class HybridForecastEvidence(BaseModel):
     confidence_score: float = Field(ge=0.0, le=1.0)
     bi_model_version: str | None = None
     platform_model_version: str | None = None
+    generated_at: AwareDateTime = Field(default_factory=lambda: datetime.now(UTC))
+    data_cutoff: date | None = None
+    unit: str = Field(default="units", pattern="^units$")
     drivers: list[ForecastDriver] = Field(default_factory=list)
+    anomaly_flags: list[str] = Field(default_factory=list, max_length=20)
+    source_versions: dict[str, str] = Field(default_factory=dict)
     limitations: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_intervals_and_baseline(self) -> HybridForecastEvidence:
+        if self.final_p90_units < self.final_p50_units:
+            raise ValueError("final_p90_units must be greater than or equal to final_p50_units")
+        if (self.bi_baseline_p50_units is None) != (self.bi_baseline_p90_units is None):
+            raise ValueError("BI baseline p50 and p90 must be supplied together")
+        if (
+            self.bi_baseline_p50_units is not None
+            and self.bi_baseline_p90_units is not None
+            and self.bi_baseline_p90_units < self.bi_baseline_p50_units
+        ):
+            raise ValueError("BI baseline p90 must be greater than or equal to p50")
+        return self
 
 
 class PolicyGateResult(BaseModel):
@@ -129,7 +184,7 @@ class PolicyGateResult(BaseModel):
     meets_confidence: bool
 
 
-class RestockCardPayload(BaseModel):
+class RestockCardPayload(VersionedContract):
     """Explainable proposed cart line; it never represents purchasing approval."""
 
     recommendation_id: UUID
