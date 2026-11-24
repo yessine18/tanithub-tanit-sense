@@ -84,9 +84,16 @@ class StoreProfileModel(Base, TenantScopedMixin):
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    country_code: Mapped[str] = mapped_column(String(2), nullable=False)
+    region: Mapped[str] = mapped_column(String(120), nullable=False)
     catchment_area: Mapped[str] = mapped_column(String(200), nullable=False)
     store_format: Mapped[str] = mapped_column(String(80), nullable=False)
+    primary_category: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    lifecycle_state: Mapped[str] = mapped_column(String(32), nullable=False)
     preferences_json: Mapped[dict[str, object]] = mapped_column(JSON, default=dict, nullable=False)
+    constraints_json: Mapped[dict[str, object]] = mapped_column(JSON, default=dict, nullable=False)
+    source_system: Mapped[str] = mapped_column(String(80), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 

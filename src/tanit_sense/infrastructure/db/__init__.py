@@ -29,6 +29,9 @@ from tanit_sense.infrastructure.db.session import (
     get_tenant_session,
     set_tenant_context,
 )
+from tanit_sense.infrastructure.db.store_profile_repository import (
+    PostgresStoreProfileRepository,
+)
 
 __all__ = [
     "AlertModel",
@@ -41,6 +44,7 @@ __all__ = [
     "HybridForecastModel",
     "PlatformSignalModel",
     "PostgresBIIntakeRepository",
+    "PostgresStoreProfileRepository",
     "ProductB2BModel",
     "PurchaseOrderModel",
     "RecommendationModel",

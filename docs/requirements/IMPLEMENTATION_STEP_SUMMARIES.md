@@ -593,3 +593,40 @@ Each summary records:
 - Owner review of Step 16, then choose the next approved slice: BI intake API security or persistent
   store-profile onboarding.
 
+## Step 17 - Persistent store-profile onboarding
+
+**Status:** Completed; awaiting owner acceptance on 2026-11-24
+
+### What was done
+
+- Added authenticated API read/update for tenant-scoped store profiles.
+- Persisted characteristics, preferences, constraints, cold-start state, provenance, and audit data.
+- Added a reversible migration and role, subscription, IDOR, and lifecycle tests.
+
+### What went well
+
+- Tenant/store identity comes only from the verified token and RLS transaction.
+- Manager edits cannot overwrite the system-owned lifecycle state.
+- Preferences remain constraints, not demand evidence.
+
+### What went wrong or remains missing
+
+- Identity-provider signup, tenant provisioning, and multi-store organizations are not defined.
+- The simulated POC form is not connected to this API yet.
+
+### Notes and feedback
+
+- This is authenticated profile onboarding, not public account registration.
+- New profiles are honestly labeled cold-start because no governed history exists.
+
+### Alerts
+
+- Do not expose public signup until verification, invitations, abuse controls, and tenant creation are
+  approved.
+- Do not connect the POC form before authentication and retry/error UX are designed.
+
+### Next
+
+- Owner review of Step 17, then define the secure account/tenant provisioning contract or connect an
+  authenticated POC client to the profile API.
+
