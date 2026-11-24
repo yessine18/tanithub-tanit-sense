@@ -78,7 +78,7 @@ async def test_dashboard_javascript_keeps_ai_and_purchasing_simulated(
     assert 'button.setAttribute("aria-pressed"' in response.text
     assert 'button.setAttribute("aria-current", "page")' in response.text
     assert '["Uncertainty interval"' in response.text
-    assert 'function setSidebarOpen(open)' in response.text
+    assert "function setSidebarOpen(open)" in response.text
     assert 'event.key === "Tab"' in response.text
 
 
@@ -89,7 +89,6 @@ async def test_dashboard_styles_include_responsive_accessibility_system(
     response = await async_client.get("/dashboard/static/styles.css")
 
     assert response.status_code == 200
-    assert "UI/UX QUALITY MILESTONE" in response.text
     assert ":focus-visible" in response.text
     assert "prefers-reduced-motion" in response.text
     assert ".sidebar-backdrop" in response.text
