@@ -177,7 +177,25 @@ Missing, stale, future, duplicate, cross-tenant, or failed evidence blocks revie
 reason codes. A fully passing result is only `ELIGIBLE_FOR_OWNER_REVIEW`. Automatic and
 production release remain forbidden by contract.
 
-## 11. Graceful degradation
+## 11. Owner review, staged rollout, and rollback control
+
+**Owner:** Project Owner / Principal Architect / DevOps and SRE Lead
+
+**Implementation:** `OwnerReleaseReview`, `StagedRolloutPolicy`, and `RolloutStageDecision`
+
+An owner review is bound to one eligible Step 14 decision, tenant, rollout-policy version, and
+candidate model version. Approval is authenticated, justified, evidence-referenced, and scoped to
+the initial stage only.
+
+Each rollout stage declares its governed scope, observation period, and required monitoring
+checks. Missing, stale, future, duplicate, cross-tenant, wrong-stage, or wrong-version evidence
+holds promotion. A configured critical threshold failure produces `ROLLBACK_REQUIRED` with an
+explicit recovery version and runbook reference.
+
+Passing monitoring is only `ELIGIBLE_FOR_OWNER_DECISION`. Automatic promotion, automated
+deployment, and autonomous rollback execution are forbidden by contract.
+
+## 12. Graceful degradation
 
 | Condition | Required behavior |
 |---|---|
@@ -190,7 +208,7 @@ production release remain forbidden by contract.
 | Invalid one-record input | Quarantine that record; preserve unrelated valid records |
 | LLM unavailable | Keep quantitative analytics and cart constraints available |
 
-## 12. Open decisions
+## 13. Open decisions
 
 - `[TO VALIDATE]` BI transport: approved file, API, or event delivery
 - `[TO VALIDATE]` BI grain and identifier mapping
@@ -202,7 +220,8 @@ production release remain forbidden by contract.
 - `[OPEN]` Feedback handoff contract back to BI
 - `[OPEN]` Outcome-label delivery, finality, correction, and retention policy
 - `[OPEN]` Minimum sample size, cohort coverage, drift checks, and model-selection criteria
-- `[OPEN]` Staged rollout, rollback, post-release monitoring, and final release approvers
+- `[OPEN]` Rollout stages, store cohorts, observation periods, and final release approvers
+- `[OPEN]` Monitoring thresholds, escalation routes, rollback target, and audit retention
 
 ## Step 2 acceptance criteria
 

@@ -11,8 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Play:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261124-v55" />
-    <link rel="stylesheet" href="/dashboard/static/styles.css?v=20261124-v55" />
+    <link rel="stylesheet" href="./styles.css?v=20261124-v56" />
+    <link rel="stylesheet" href="/dashboard/static/styles.css?v=20261124-v56" />
   </head>
   <body>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
@@ -903,6 +903,12 @@
                 <b>Release gate: BLOCKED</b>
                 <span>No approved production thresholds or governed outcome cohort exists yet.</span>
               </div>
+              <dl class="release-readiness-grid" aria-label="Owner review and rollout readiness">
+                <div><dt>Owner review</dt><dd>Waiting for eligible evidence</dd></div>
+                <div><dt>Staged rollout</dt><dd>Not started</dd></div>
+                <div><dt>Rollback target</dt><dd>Not configured</dd></div>
+                <div><dt>Production monitoring</dt><dd>No live telemetry</dd></div>
+              </dl>
               <ul>
                 <li>Forecasts must exist before the evaluated period</li>
                 <li>Synthetic and partial outcomes are blocked</li>

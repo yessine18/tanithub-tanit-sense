@@ -489,7 +489,7 @@ Each summary records:
 
 ## Step 14 - Evaluation policy and release gates
 
-**Status:** Implemented on 2026-11-24; owner feedback pending
+**Status:** Completed and accepted on 2026-11-24
 
 ### What was done
 
@@ -521,4 +521,39 @@ Each summary records:
 ### Next
 
 - Step 15: define the owner review, staged rollout, rollback, and post-release monitoring workflow.
+
+## Step 15 - Owner review, staged rollout, rollback, and monitoring
+
+**Status:** Completed and accepted on 2026-11-24
+
+### What was done
+
+- Added authenticated owner-review, rollout-policy, monitoring-check, and rollback-reference contracts.
+- Added deterministic initial-stage authorization, hold, owner-promotion, and rollback-required decisions.
+- Documented the staged rollout and post-release monitoring workflow without deploying anything.
+
+### What went well
+
+- A Step 14 gate and explicit owner approval are both required before stage 1.
+- Missing or stale monitoring holds; configured critical failures require rollback.
+- Passing a stage still requires another human decision and never promotes automatically.
+
+### What went wrong or remains missing
+
+- Real approvers, rollout cohorts, monitoring thresholds, rollback target, and telemetry are unconfirmed.
+- No production deployment, rollback execution, or operational drill exists yet.
+
+### Notes and feedback
+
+- Test stage names, scopes, thresholds, and versions are fixtures only.
+- The contract produces decisions and audit evidence; deployment remains an external controlled action.
+
+### Alerts
+
+- Do not begin rollout until real Step 14 evidence and an approved rollout policy exist.
+- Rollback is incomplete until service, data, tenant isolation, and business-safety checks pass.
+
+### Next
+
+- Owner review of Steps 14 and 15, then validate production policy inputs before any deployment work.
 

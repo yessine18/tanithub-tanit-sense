@@ -3246,3 +3246,62 @@ textarea:focus { border-color: var(--th-primary); outline: none; box-shadow: 0 0
     transition-duration: 0.01ms !important;
   }
 }
+
+.release-readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.release-readiness-grid div {
+  padding: 10px 12px;
+  border: 1px solid var(--th-borders);
+  border-radius: var(--radius-sm);
+  background: var(--th-subtle-bg);
+}
+
+.release-readiness-grid dt {
+  color: var(--th-muted-text);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.release-readiness-grid dd {
+  margin: 3px 0 0;
+  color: var(--th-main-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 540px) {
+  .release-readiness-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-left,
+  .topbar-actions {
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    margin-left: auto;
+  }
+
+  .topbar .data-state,
+  .topbar .manager-chip {
+    display: none;
+  }
+
+  .topbar .custom-select-container.compact {
+    width: min(52vw, 190px);
+    min-width: 0;
+    max-width: 190px;
+  }
+
+  .topbar .custom-dropdown-trigger {
+    padding-inline: 9px;
+  }
+}

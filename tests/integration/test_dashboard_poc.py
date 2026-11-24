@@ -40,6 +40,10 @@ async def test_dashboard_exposes_phase_one_simulation_experience(
     assert "Manager feedback is never treated as observed demand" in response.text
     assert "Release gate: BLOCKED" in response.text
     assert "Passing every gate only enables human owner review" in response.text
+    assert "Owner review and rollout readiness" in response.text
+    assert "Waiting for eligible evidence" in response.text
+    assert "Rollback target" in response.text
+    assert "No live telemetry" in response.text
     assert 'class="skip-link" href="#mainContent"' in response.text
     assert 'id="sidebarBackdrop"' in response.text
     assert 'aria-describedby="modalDescription"' in response.text

@@ -35,6 +35,18 @@ from tanit_sense.forecasting.outcome_evaluation import (
     evaluate_paired_forecasts,
 )
 from tanit_sense.forecasting.registry import ModelArtifactMetadata, ModelRegistry
+from tanit_sense.forecasting.release_operations import (
+    OwnerReleaseReview,
+    OwnerReviewOutcome,
+    RollbackTarget,
+    RolloutMonitoringCheck,
+    RolloutPolicyStatus,
+    RolloutStageDecision,
+    RolloutStagePlan,
+    StageDecisionState,
+    StagedRolloutPolicy,
+    evaluate_rollout_stage,
+)
 
 __all__ = [
     "BacktestReport",
@@ -52,17 +64,27 @@ __all__ = [
     "MarketFeatureVector",
     "OutcomeFinality",
     "OutcomeSourceChannel",
+    "OwnerReleaseReview",
+    "OwnerReviewOutcome",
     "PairedForecastComparisonReport",
     "PairedForecastEvaluationSample",
     "ReleaseGateState",
+    "RollbackTarget",
+    "RolloutMonitoringCheck",
+    "RolloutPolicyStatus",
+    "RolloutStageDecision",
+    "RolloutStagePlan",
+    "StageDecisionState",
     "StatisticalValidationResult",
     "ThresholdDirection",
+    "StagedRolloutPolicy",
     "build_market_feature_vector",
     "build_paired_evaluation_sample",
     "compare_market_feature_vectors",
     "compute_accuracy_metrics",
     "evaluate_prediction_series",
     "evaluate_release_readiness",
+    "evaluate_rollout_stage",
     "evaluate_market_feature_readiness",
     "evaluate_paired_forecasts",
 ]

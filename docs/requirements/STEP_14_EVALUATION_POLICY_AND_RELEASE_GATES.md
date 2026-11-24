@@ -1,6 +1,6 @@
 # Step 14 - Evaluation Policy and Release Gates
 
-> **Status:** `[IMPLEMENTED]` pending owner feedback  
+> **Status:** `[COMPLETED AND ACCEPTED]` on 2026-11-24
 > **Date:** 2026-11-24  
 > **Scope:** Configurable evidence-readiness policy; no production release authorization
 
@@ -71,3 +71,7 @@ or governed real-outcome cohort exists.
   drift failure, or required statistical failure produces explicit reason codes.
 - Passing evidence becomes eligible only for owner review.
 - No threshold is silently treated as confirmed production policy.
+
+### Next
+
+- Step 15: require explicit owner review and define staged rollout, rollback, and monitoring controls.
