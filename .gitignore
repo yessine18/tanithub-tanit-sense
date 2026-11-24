@@ -70,6 +70,11 @@ mlartifacts/
 htmlcov/
 coverage.xml
 
+# One-off local audit and backup artifacts
+scratch/
+tmp/
+*.bak
+
 # IDE & OS
 .DS_Store
 Thumbs.db
