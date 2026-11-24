@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 import numpy as np
 from pydantic import BaseModel
 
@@ -13,6 +15,9 @@ class BacktestReport(BaseModel):
     bias_pct: float
     rmse: float
     tolerance_coverage_pct: float
+    outcome_labels_available: Literal[True] = True
+    synthetic_only: Literal[False] = False
+    accuracy_claims_permitted: Literal[True] = True
 
 
 def compute_accuracy_metrics(
@@ -34,9 +39,19 @@ def compute_accuracy_metrics(
 
 
 def evaluate_prediction_series(
-    *, series_name: str, actuals: list[float], predictions: list[float]
+    *,
+    series_name: str,
+    actuals: list[float],
+    predictions: list[float],
+    outcome_labels_available: bool = False,
+    synthetic_only: bool = False,
 ) -> BacktestReport:
-    """Evaluate a supplied BI baseline or hybrid series without owning its model."""
+    """Evaluate only governed real outcomes; readiness proxies cover unlabeled simulations."""
+
+    if not outcome_labels_available:
+        raise ValueError("forecast accuracy metrics require governed outcome labels")
+    if synthetic_only:
+        raise ValueError("synthetic data cannot support forecast accuracy claims")
     wmape, bias, rmse, coverage = compute_accuracy_metrics(actuals, predictions)
     return BacktestReport(
         series_name=series_name,

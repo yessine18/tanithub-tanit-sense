@@ -8,12 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Play:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Play:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/dashboard/static/styles.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=20261124-v55" />
+    <link rel="stylesheet" href="/dashboard/static/styles.css?v=20261124-v55" />
   </head>
   <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
     <!-- LOGIN & STORE WORKSPACE VIEW -->
     <section class="login-view" id="loginView" aria-labelledby="loginTitle">
       <div class="login-story">
@@ -24,7 +26,7 @@
 
         <div class="story-copy">
           <p class="overline">TanitHub B2B Backoffice</p>
-          <h1 id="loginTitle">A clearer view of what your store may need next.</h1>
+          <h1 id="loginTitle" tabindex="-1">A clearer view of what your store may need next.</h1>
           <p>
             Explore a simulated decision workspace built around your store context,
             platform activity, market signals, and manager preferences.
@@ -122,10 +124,12 @@
               </div>
               <div class="field-block">
                 <label for="newStoreCountry">Country</label>
-                <select id="newStoreCountry" name="newStoreCountry" required>
-                  <option value="Tunisia">Tunisia</option>
-                  <option value="Algeria">Algeria</option>
-                </select>
+                <div class="custom-select-container" id="newStoreCountryContainer">
+                  <select id="newStoreCountry" name="newStoreCountry" required>
+                    <option value="Tunisia">Tunisia</option>
+                    <option value="Algeria">Algeria</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block">
                 <label for="newStoreRegion">City or region</label>
@@ -140,38 +144,46 @@
             <div class="onboarding-grid">
               <div class="field-block">
                 <label for="newStoreFormat">Store format</label>
-                <select id="newStoreFormat" name="newStoreFormat" required>
-                  <option value="neighborhood">Neighborhood store</option>
-                  <option value="shopping-center">Shopping center</option>
-                  <option value="franchise">Franchise</option>
-                  <option value="other">Other retail format</option>
-                </select>
+                <div class="custom-select-container" id="newStoreFormatContainer">
+                  <select id="newStoreFormat" name="newStoreFormat" required>
+                    <option value="neighborhood">Neighborhood store</option>
+                    <option value="shopping-center">Shopping center</option>
+                    <option value="franchise">Franchise</option>
+                    <option value="other">Other retail format</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block">
                 <label for="newPrimaryCategory">Primary product focus</label>
-                <select id="newPrimaryCategory" name="newPrimaryCategory" required>
-                  <option value="WOMEN">Women</option>
-                  <option value="MAN">Men</option>
-                  <option value="TEEN_WOMEN">Teen women</option>
-                  <option value="TEEN_MEN">Teen men</option>
-                  <option value="MIXED">Mixed assortment</option>
-                </select>
+                <div class="custom-select-container" id="newPrimaryCategoryContainer">
+                  <select id="newPrimaryCategory" name="newPrimaryCategory" required>
+                    <option value="WOMEN">Women</option>
+                    <option value="MAN">Men</option>
+                    <option value="TEEN_WOMEN">Teen women</option>
+                    <option value="TEEN_MEN">Teen men</option>
+                    <option value="MIXED">Mixed assortment</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block">
                 <label for="newFulfillment">Fulfillment context</label>
-                <select id="newFulfillment" name="newFulfillment" required>
-                  <option value="store-managed">Store-managed</option>
-                  <option value="zenlogistiques">ZenLogistiques</option>
-                  <option value="not-decided">Not decided yet</option>
-                </select>
+                <div class="custom-select-container" id="newFulfillmentContainer">
+                  <select id="newFulfillment" name="newFulfillment" required>
+                    <option value="store-managed">Store-managed</option>
+                    <option value="zenlogistiques">ZenLogistiques</option>
+                    <option value="not-decided">Not decided yet</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block">
                 <label for="newDeliveryCadence">Preferred delivery rhythm</label>
-                <select id="newDeliveryCadence" name="newDeliveryCadence" required>
-                  <option value="weekly">Weekly</option>
-                  <option value="twice-weekly">Twice weekly</option>
-                  <option value="flexible">Flexible</option>
-                </select>
+                <div class="custom-select-container" id="newDeliveryCadenceContainer">
+                  <select id="newDeliveryCadence" name="newDeliveryCadence" required>
+                    <option value="weekly">Weekly</option>
+                    <option value="twice-weekly">Twice weekly</option>
+                    <option value="flexible">Flexible</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block full-field">
                 <label for="newCatchmentNote">Local area and customer context</label>
@@ -187,27 +199,33 @@
             <div class="onboarding-grid">
               <div class="field-block">
                 <label for="newRiskPreference">Risk posture</label>
-                <select id="newRiskPreference" name="newRiskPreference" required>
-                  <option value="conservative">Conservative</option>
-                  <option value="balanced" selected>Balanced</option>
-                  <option value="growth">Growth-oriented</option>
-                </select>
+                <div class="custom-select-container" id="newRiskPreferenceContainer">
+                  <select id="newRiskPreference" name="newRiskPreference" required>
+                    <option value="conservative">Conservative</option>
+                    <option value="balanced" selected>Balanced</option>
+                    <option value="growth">Growth-oriented</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block">
                 <label for="newPrimaryObjective">Primary objective</label>
-                <select id="newPrimaryObjective" name="newPrimaryObjective" required>
-                  <option value="cash">Protect cash</option>
-                  <option value="balanced" selected>Balance cash and availability</option>
-                  <option value="availability">Protect availability</option>
-                </select>
+                <div class="custom-select-container" id="newPrimaryObjectiveContainer">
+                  <select id="newPrimaryObjective" name="newPrimaryObjective" required>
+                    <option value="cash">Protect cash</option>
+                    <option value="balanced" selected>Balance cash and availability</option>
+                    <option value="availability">Protect availability</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block full-field">
                 <label for="newAlertPreference">Alert preference</label>
-                <select id="newAlertPreference" name="newAlertPreference" required>
-                  <option value="critical">Critical only</option>
-                  <option value="daily" selected>Daily summary</option>
-                  <option value="all">All relevant alerts</option>
-                </select>
+                <div class="custom-select-container" id="newAlertPreferenceContainer">
+                  <select id="newAlertPreference" name="newAlertPreference" required>
+                    <option value="critical">Critical only</option>
+                    <option value="daily" selected>Daily summary</option>
+                    <option value="all">All relevant alerts</option>
+                  </select>
+                </div>
               </div>
               <div class="field-block full-field">
                 <label for="newManagerContext">Anything the agent should remember?</label>
@@ -228,7 +246,7 @@
 
     <!-- MAIN DASHBOARD WORKSPACE VIEW -->
     <div class="app-view" id="appView" hidden>
-      <aside class="sidebar">
+      <aside class="sidebar" id="primarySidebar" aria-label="Primary navigation">
         <div class="sidebar-brand-wrap">
           <a class="brand brand-light" href="#" data-nav="overview" aria-label="TanitHub Sense dashboard">
             <span class="brand-mark" aria-hidden="true">T</span>
@@ -333,8 +351,9 @@
           <span>Change manager</span>
         </button>
       </aside>
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" hidden></button>
 
-      <main class="workspace">
+      <main class="workspace" id="mainContent" tabindex="-1">
         <header class="topbar">
           <div class="topbar-left">
             <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false">
@@ -378,10 +397,12 @@
             <span class="sim-tag">TanitHub B2B</span>
             <span><b>Simulation mode:</b> <span id="scenarioSummary">Forecasts, stock levels, and replenishment proposals are generated for UX validation.</span></span>
           </div>
-          <label class="scenario-control" for="uxScenarioSelect">
-            <span>UX scenario</span>
-            <select id="uxScenarioSelect" aria-describedby="scenarioSource"></select>
-          </label>
+          <div class="scenario-control">
+            <label for="uxScenarioSelect">UX scenario</label>
+            <div class="custom-select-container scenario-select-container" id="scenarioSelectContainer">
+              <select id="uxScenarioSelect" aria-describedby="scenarioSource"></select>
+            </div>
+          </div>
         </div>
         <div class="scenario-state" id="scenarioState" role="status" aria-live="polite">
           <b id="scenarioStateLabel">READY</b>
@@ -432,6 +453,7 @@
           <div class="kpi-grid" id="kpiGrid"></div>
 
           <div class="overview-grid">
+            <!-- ROW 1, COL 1: VELOCITY DEMAND CHART -->
             <article class="panel demand-panel">
               <div class="panel-head">
                 <div>
@@ -453,17 +475,31 @@
               </div>
             </article>
 
-            <article class="panel category-panel">
+            <!-- ROW 1, COL 2: PROPOSED REPLENISHMENT CART -->
+            <article class="panel action-panel">
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Product Mix</p>
-                  <h2>Category pulse</h2>
+                  <p class="eyebrow">Next Action</p>
+                  <h2>Proposed replenishment cart</h2>
                 </div>
-                <span class="tiny-tag">Units</span>
+                <span class="status pending" id="overviewCartStatus">Manager Review</span>
               </div>
-              <div class="category-list" id="categoryList"></div>
+              <div class="action-body">
+                <div class="action-number">
+                  <strong id="overviewCartLines">0</strong>
+                  <span>suggested product lines</span>
+                </div>
+                <p id="overviewCartText"></p>
+              </div>
+              <button class="primary-button full" id="overviewCartButton" data-nav="cart">
+                <span id="overviewCartButtonText">Review simulated cart</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
             </article>
 
+            <!-- ROW 2, COL 1: WHY THIS OUTLOOK (XAI) -->
             <article class="panel explanation-panel">
               <div class="panel-head">
                 <div>
@@ -477,25 +513,16 @@
               <p class="explanation-note">Generated deterministically from verified platform signals and BI baselines.</p>
             </article>
 
-            <article class="panel action-panel">
+            <!-- ROW 2, COL 2: CATEGORY PULSE -->
+            <article class="panel category-panel">
               <div class="panel-head">
                 <div>
-                  <p class="eyebrow">Next Action</p>
-                  <h2>Proposed replenishment cart</h2>
+                  <p class="eyebrow">Product Mix</p>
+                  <h2>Category pulse</h2>
                 </div>
-                <span class="status pending" id="overviewCartStatus">Manager Review</span>
+                <span class="tiny-tag">Units</span>
               </div>
-              <div class="action-number">
-                <strong id="overviewCartLines">0</strong>
-                <span>suggested product lines</span>
-              </div>
-              <p id="overviewCartText"></p>
-              <button class="primary-button full" id="overviewCartButton" data-nav="cart">
-                <span id="overviewCartButtonText">Review simulated cart</span>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </button>
+              <div class="category-list" id="categoryList"></div>
             </article>
 
             <article class="panel conversation-panel">
@@ -528,8 +555,8 @@
           <div class="page-heading split-heading">
             <div>
               <p class="overline">Store Decision Agent</p>
-              <h1>Your store context, visible and editable.</h1>
-              <p>This browser-only template simulates the context the orchestrator would load for the selected store.</p>
+              <h1>Store context and preferences.</h1>
+              <p>Review the exact context this store's logical agent would use.</p>
             </div>
             <span class="status pending">SIMULATED CONTEXT</span>
           </div>
@@ -556,35 +583,43 @@
               <div class="agent-form-grid">
                 <div class="field-block">
                   <label for="riskPreference">Risk posture</label>
-                  <select id="riskPreference">
-                    <option value="conservative">Conservative · wider safety review</option>
-                    <option value="balanced">Balanced · recommended review</option>
-                    <option value="growth">Growth · higher availability focus</option>
-                  </select>
+                  <div class="custom-select-container" id="riskPreferenceContainer">
+                    <select id="riskPreference">
+                      <option value="conservative">Conservative · wider safety review</option>
+                      <option value="balanced">Balanced · recommended review</option>
+                      <option value="growth">Growth · higher availability focus</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="field-block">
                   <label for="primaryObjective">Primary objective</label>
-                  <select id="primaryObjective">
-                    <option value="availability">Protect product availability</option>
-                    <option value="cash">Protect cash and budget</option>
-                    <option value="balanced">Balance availability and cash</option>
-                  </select>
+                  <div class="custom-select-container" id="primaryObjectiveContainer">
+                    <select id="primaryObjective">
+                      <option value="availability">Protect product availability</option>
+                      <option value="cash">Protect cash and budget</option>
+                      <option value="balanced">Balance availability and cash</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="field-block">
                   <label for="deliveryCadence">Preferred delivery rhythm</label>
-                  <select id="deliveryCadence">
-                    <option value="twice-weekly">Twice weekly</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="flexible">Flexible by alert</option>
-                  </select>
+                  <div class="custom-select-container" id="deliveryCadenceContainer">
+                    <select id="deliveryCadence">
+                      <option value="twice-weekly">Twice weekly</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="flexible">Flexible by alert</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="field-block">
                   <label for="alertPreference">Alert preference</label>
-                  <select id="alertPreference">
-                    <option value="critical">Critical actions only</option>
-                    <option value="daily">Daily grouped briefing</option>
-                    <option value="all">All qualified alerts</option>
-                  </select>
+                  <div class="custom-select-container" id="alertPreferenceContainer">
+                    <select id="alertPreference">
+                      <option value="critical">Critical actions only</option>
+                      <option value="daily">Daily grouped briefing</option>
+                      <option value="all">All qualified alerts</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
@@ -603,8 +638,16 @@
               <h2>What this store agent can and cannot use</h2>
             </div>
             <div class="boundary-grid">
-              <div><b>Can use</b><span>Selected store profile, manager preferences, workbook activity, simulated market evidence, and approved peer summaries.</span></div>
-              <div><b>Cannot use</b><span>Another tenant's raw data, hidden long-term memory, direct ERP/POS access, or autonomous purchasing authority.</span></div>
+              <div class="boundary-box allowed">
+                <div class="boundary-tag"><span class="badge-dot"></span> Allowed Context</div>
+                <b>Store-scoped evidence only</b>
+                <span>Selected store profile, manager preferences, workbook activity, simulated market evidence, and approved peer summaries.</span>
+              </div>
+              <div class="boundary-box restricted">
+                <div class="boundary-tag"><span class="badge-dot"></span> Governed Boundary</div>
+                <b>Strictly prohibited & isolated</b>
+                <span>Another tenant's raw data, hidden long-term memory, direct ERP/POS access, or autonomous purchasing authority.</span>
+              </div>
             </div>
           </article>
         </section>
@@ -614,8 +657,8 @@
           <div class="page-heading split-heading">
             <div>
               <p class="overline">Forecast studio</p>
-              <h1>Inspect baseline, adjustment, and uncertainty.</h1>
-              <p>Every number below is simulated for interface testing under TanitHub governance.</p>
+              <h1>Forecast, adjustment, and uncertainty.</h1>
+              <p>Inspect the simulated baseline, final result, interval, and evidence.</p>
             </div>
             <div class="segmented" id="horizonControl" aria-label="Forecast horizon">
               <button data-horizon="7">7 days</button>
@@ -670,6 +713,12 @@
               </div>
               <p id="forecastNarrative"></p>
               <ul id="forecastEvidenceList"></ul>
+              <dl class="xai-provenance" aria-label="Explanation provenance">
+                <div><dt>Source</dt><dd id="xaiSource">—</dd></div>
+                <div><dt>Evidence state</dt><dd id="xaiEvidenceState">—</dd></div>
+                <div><dt>Evidence references</dt><dd id="xaiEvidenceRefs">—</dd></div>
+                <div><dt>Numerical boundary</dt><dd>Deterministic simulation; explanation cannot change values</dd></div>
+              </dl>
               <button class="secondary-button full" id="regenerateNarrative">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
@@ -699,8 +748,8 @@
           <div class="page-heading split-heading">
             <div>
               <p class="overline">AI-assisted cart</p>
-              <h1>A replenishment proposal you can challenge and change.</h1>
-              <p>Quantities, stock, MOQ multiples, and TanitHub wholesale terms applied.</p>
+              <h1>Review and adjust the replenishment proposal.</h1>
+              <p>Check each quantity, constraint, reason, and cost before approval.</p>
             </div>
             <div class="cart-stage">
               <span class="active">1 Review</span>
@@ -728,6 +777,14 @@
                   <dd id="cartUnitCount">0</dd>
                 </div>
                 <div>
+                  <dt>Reviewed lines</dt>
+                  <dd id="cartReviewedCount">0/0</dd>
+                </div>
+                <div>
+                  <dt>Excluded lines</dt>
+                  <dd id="cartExcludedCount">0</dd>
+                </div>
+                <div>
                   <dt>Wholesale subtotal</dt>
                   <dd id="cartSubtotal">0 TND</dd>
                 </div>
@@ -747,12 +804,14 @@
               <label for="cartReason">Manager approval note</label>
               <textarea id="cartReason" rows="3" placeholder="Optional audit note for this purchase proposal..."></textarea>
               <label for="cartDecisionReason">Decision reason</label>
-              <select id="cartDecisionReason">
-                <option value="accepted">Proposal reviewed and accepted</option>
-                <option value="cash">Adjusted for cash-flow protection</option>
-                <option value="local">Adjusted using local store knowledge</option>
-                <option value="existing">Manual replenishment already planned</option>
-              </select>
+              <div class="custom-select-container" id="cartDecisionReasonContainer">
+                <select id="cartDecisionReason">
+                  <option value="accepted">Proposal reviewed and accepted</option>
+                  <option value="cash">Adjusted for cash-flow protection</option>
+                  <option value="local">Adjusted using local store knowledge</option>
+                  <option value="existing">Manual replenishment already planned</option>
+                </select>
+              </div>
               <button class="primary-button full" id="simulateApproval">
                 <span>Simulate final approval</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -764,7 +823,7 @@
                   <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
-                <span>INV-02: Human-in-the-loop enforced. Idempotent key generated upon sign-off.</span>
+                <span>INV-02: Human review enforced. This POC does not create an idempotency key or submit a purchase order.</span>
               </p>
             </aside>
           </div>
@@ -780,10 +839,11 @@
             </div>
           </div>
           <div class="alert-toolbar">
-            <div class="segmented">
+            <div class="segmented" role="group" aria-label="Alert filters">
               <button class="active" data-alert-filter="all">All</button>
-              <button data-alert-filter="high">High priority</button>
+              <button data-alert-filter="action">Action required</button>
               <button data-alert-filter="snoozed">Snoozed</button>
+              <button data-alert-filter="resolved">Resolved</button>
             </div>
             <span id="alertSummary"></span>
           </div>
@@ -795,8 +855,8 @@
           <div class="page-heading">
             <div>
               <p class="overline">Data & Governance Evidence</p>
-              <h1>Know what is real and what is simulated.</h1>
-              <p>Tanit-Sense enforces strict boundaries under ADR-0008, ADR-0009, and ADR-0010.</p>
+              <h1>Evidence, sources, and boundaries.</h1>
+              <p>See which inputs are observed, simulated, unavailable, or blocked.</p>
             </div>
           </div>
           <div class="evidence-grid">
@@ -819,6 +879,36 @@
                 <li>BI-style forecast baseline</li>
                 <li>Weather, fashion trend, and seasonality effects</li>
                 <li>Confidence interval and feature contributions</li>
+              </ul>
+            </article>
+
+            <article class="evidence-card simulated market-evidence-card">
+              <span>Simulated moving market</span>
+              <h2>Freshness, decay, and provenance</h2>
+              <p>Each signal keeps its feature family, validity, decay policy, source version, and evidence reference.</p>
+              <dl class="market-readiness" aria-label="Market feature readiness proxies">
+                <div><dt>Feature disclosure</dt><dd id="marketFamilyCoverage">—</dd></div>
+                <div><dt>Freshness coverage</dt><dd id="marketFreshnessCoverage">—</dd></div>
+                <div><dt>Conflicts</dt><dd id="marketConflictCount">—</dd></div>
+                <div><dt>Forecast accuracy</dt><dd id="marketAccuracyState">Unavailable · no outcome labels</dd></div>
+              </dl>
+              <div class="market-evidence-list" id="marketEvidenceSnapshot"></div>
+            </article>
+
+            <article class="evidence-card boundary evaluation-status-card">
+              <span>Future evaluation contract</span>
+              <h2>Waiting for governed real outcomes</h2>
+              <p>BI and hybrid forecasts will be compared against the same finalized store-SKU labels.</p>
+              <div class="release-gate-status" role="status">
+                <b>Release gate: BLOCKED</b>
+                <span>No approved production thresholds or governed outcome cohort exists yet.</span>
+              </div>
+              <ul>
+                <li>Forecasts must exist before the evaluated period</li>
+                <li>Synthetic and partial outcomes are blocked</li>
+                <li>Manager feedback is never treated as observed demand</li>
+                <li>Model-selection claims remain unapproved</li>
+                <li>Passing every gate only enables human owner review</li>
               </ul>
             </article>
 
@@ -862,7 +952,7 @@
           <div class="page-heading">
             <div>
               <p class="overline">Structured UX feedback</p>
-              <h1>Was this decision state clear and actionable?</h1>
+              <h1>Is this decision clear and actionable?</h1>
               <p>Evaluate each controlled scenario. Feedback stays in this browser session and never approves a purchase.</p>
             </div>
           </div>
@@ -880,42 +970,57 @@
 
               <form id="uxFeedbackForm">
                 <div class="feedback-question-grid">
-                  <label>Was the forecast state clear?
-                    <select id="feedbackStateClear" required>
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
-                    </select>
-                  </label>
-                  <label>Was the quantitative source clear?
-                    <select id="feedbackSourceClear" required>
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
-                    </select>
-                  </label>
-                  <label>Was the allowed next action clear?
-                    <select id="feedbackActionClear" required>
-                      <option value="yes">Yes</option>
-                      <option value="no">No</option>
-                    </select>
-                  </label>
-                  <label>Explanation helpfulness
-                    <select id="feedbackHelpfulness" required>
-                      <option value="5">5 · Very helpful</option>
-                      <option value="4" selected>4 · Helpful</option>
-                      <option value="3">3 · Acceptable</option>
-                      <option value="2">2 · Weak</option>
-                      <option value="1">1 · Not helpful</option>
-                    </select>
-                  </label>
-                  <label>Ease of review
-                    <select id="feedbackEase" required>
-                      <option value="5">5 · Very easy</option>
-                      <option value="4" selected>4 · Easy</option>
-                      <option value="3">3 · Acceptable</option>
-                      <option value="2">2 · Difficult</option>
-                      <option value="1">1 · Very difficult</option>
-                    </select>
-                  </label>
+                  <div class="feedback-question-card">
+                    <label for="feedbackStateClear">Was the forecast state clear?</label>
+                    <div class="custom-select-container" id="feedbackStateClearContainer">
+                      <select id="feedbackStateClear" required>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="feedback-question-card">
+                    <label for="feedbackSourceClear">Was the quantitative source clear?</label>
+                    <div class="custom-select-container" id="feedbackSourceClearContainer">
+                      <select id="feedbackSourceClear" required>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="feedback-question-card">
+                    <label for="feedbackActionClear">Was the allowed next action clear?</label>
+                    <div class="custom-select-container" id="feedbackActionClearContainer">
+                      <select id="feedbackActionClear" required>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="feedback-question-card">
+                    <label for="feedbackHelpfulness">Explanation helpfulness</label>
+                    <div class="custom-select-container" id="feedbackHelpfulnessContainer">
+                      <select id="feedbackHelpfulness" required>
+                        <option value="5">5 · Very helpful</option>
+                        <option value="4" selected>4 · Helpful</option>
+                        <option value="3">3 · Acceptable</option>
+                        <option value="2">2 · Weak</option>
+                        <option value="1">1 · Not helpful</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="feedback-question-card">
+                    <label for="feedbackEase">Ease of review</label>
+                    <div class="custom-select-container" id="feedbackEaseContainer">
+                      <select id="feedbackEase" required>
+                        <option value="5">5 · Very easy</option>
+                        <option value="4" selected>4 · Easy</option>
+                        <option value="3">3 · Acceptable</option>
+                        <option value="2">2 · Difficult</option>
+                        <option value="1">1 · Very difficult</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
                 <label for="feedbackComment">Short note</label>
                 <textarea id="feedbackComment" rows="3" maxlength="500" placeholder="What was clear or confusing?"></textarea>
@@ -946,18 +1051,25 @@
 
     <!-- APPROVAL MODAL -->
     <div class="modal-backdrop" id="approvalModal" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
         <button class="modal-close" id="modalClose" aria-label="Close">×</button>
         <div class="modal-symbol">✓</div>
         <p class="overline">Simulation completed</p>
         <h2 id="modalTitle">Your cart was approved in prototype mode.</h2>
-        <p>No order was created and no external system was contacted. This screen demonstrates the manager confirmation experience.</p>
+        <p id="modalDescription">No order was created and no external system was contacted. This screen demonstrates the manager confirmation experience.</p>
         <div class="modal-reference" id="modalReference"></div>
         <button class="primary-button full" id="modalDone">Return to dashboard</button>
       </div>
     </div>
 
-    <script src="/dashboard/static/poc-data.js?v=7"></script>
-    <script src="/dashboard/static/app.js?v=7"></script>
+    <script src="./poc-data.js?v=20261124-v55"></script>
+    <script src="./app.js?v=20261124-v55"></script>
+    <script>
+      // Fallback if relative script resolution is intercepted
+      if (typeof window.TANIT_POC_STORES === 'undefined') {
+        document.write('<script src="/dashboard/static/poc-data.js?v=20261124-v55"><\/script>');
+        document.write('<script src="/dashboard/static/app.js?v=20261124-v55"><\/script>');
+      }
+    </script>
   </body>
 </html>

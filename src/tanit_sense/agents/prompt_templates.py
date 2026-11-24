@@ -14,6 +14,7 @@ _INJECTION_PATTERNS = re.compile(
     r"approve\s+\d+\s+units|you\s+are\s+now)",
     re.IGNORECASE,
 )
+_NUMBER_RE = re.compile(r"(?<![A-Za-z0-9])[-+]?\d+(?:\.\d+)?%?(?![A-Za-z0-9])")
 
 
 class NarrativeOutput(BaseModel):
@@ -44,6 +45,40 @@ def build_reasoning_messages(facts: dict[str, object]) -> list[dict[str, str]]:
     )
     user_msg = f"<facts_json>\n{safe_facts_json}\n</facts_json>"
     return [{"role": "system", "content": system_msg}, {"role": "user", "content": user_msg}]
+
+
+def _numeric_values(value: object) -> list[float]:
+    if isinstance(value, bool) or value is None:
+        return []
+    if isinstance(value, int | float):
+        return [float(value)]
+    if isinstance(value, str):
+        return []
+    if isinstance(value, dict):
+        return [number for item in value.values() for number in _numeric_values(item)]
+    if isinstance(value, list | tuple | set):
+        return [number for item in value for number in _numeric_values(item)]
+    return []
+
+
+def narrative_uses_only_verified_numbers(
+    narrative: NarrativeOutput,
+    facts: dict[str, object],
+) -> bool:
+    """Reject a narrative if it introduces a number absent from the verified fact package."""
+
+    allowed = _numeric_values(facts)
+    text = " ".join([narrative.summary, *narrative.key_drivers, narrative.risk_note])
+    for match in _NUMBER_RE.finditer(text):
+        token = match.group()
+        value = float(token.removesuffix("%"))
+        normalized = value / 100 if token.endswith("%") else value
+        if not any(
+            abs(candidate - value) < 1e-9 or abs(candidate - normalized) < 1e-9
+            for candidate in allowed
+        ):
+            return False
+    return True
 
 
 def build_deterministic_template_narrative(facts: dict[str, object]) -> NarrativeOutput:

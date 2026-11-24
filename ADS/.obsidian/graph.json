@@ -1,11 +1,11 @@
 {
-  "collapse-filter": true,
+  "collapse-filter": false,
   "search": "",
   "showTags": false,
   "showAttachments": false,
   "hideUnresolved": true,
   "showOrphans": false,
-  "collapse-color-groups": false,
+  "collapse-color-groups": true,
   "colorGroups": [
     {
       "query": "path:\"Agents/Global Orchestrator Agent\"",
@@ -116,6 +116,6 @@
   "repelStrength": 20,
   "linkStrength": 0.28,
   "linkDistance": 500,
-  "scale": 0.45050811767577975,
-  "close": true
+  "scale": 0.4505081176757797,
+  "close": false
 }

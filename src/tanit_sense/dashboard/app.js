@@ -1,5 +1,9 @@
-(() => {
-  "use strict";
+if (window.__TANIT_SENSE_APP_INITIALIZED__) {
+  // Already initialized
+} else {
+  window.__TANIT_SENSE_APP_INITIALIZED__ = true;
+  (() => {
+    "use strict";
 
   const stores = window.TANIT_POC_STORES || [];
   const source = window.TANIT_POC_SOURCE || {};
@@ -21,12 +25,23 @@
     scenarioId: "normal-hybrid-ready",
     model: null,
   };
+  let modalReturnFocus = null;
 
   const genericProducts = [
     ["SIM-1001", "Essential knit", "Navy", 4, 59.9, 31.2],
     ["SIM-1002", "Everyday denim", "Stone", 6, 75.9, 35.4],
     ["SIM-1003", "Lightweight jacket", "Black", 3, 89.9, 48.8],
     ["SIM-1004", "Cotton top", "Ivory", 5, 39.9, 18.6],
+  ];
+
+  const cartReasonOptions = [
+    ["", "Select a reason when required"],
+    ["LOCAL_STORE_KNOWLEDGE", "Local store knowledge"],
+    ["CASH_FLOW_TIGHT", "Cash-flow protection"],
+    ["OVERSTOCK_RISK", "Overstock risk"],
+    ["MANUAL_RESTOCK_ALREADY_PLACED", "Manual replenishment already planned"],
+    ["SUPPLIER_OR_DELIVERY_CONSTRAINT", "Supplier or delivery constraint"],
+    ["OTHER", "Other manager reason"],
   ];
 
   const navLabels = {
@@ -140,10 +155,12 @@
   const customDropdownInstances = new Map();
 
   function buildCustomDropdown(selectElem, containerElem) {
-    if (!selectElem || !containerElem) return;
+    if (!selectElem) return;
+    const container = containerElem || selectElem.parentElement;
+    if (!container) return;
 
     // Remove any previously built custom dropdown
-    const existing = containerElem.querySelector ? containerElem.querySelector(".custom-dropdown-wrap") : null;
+    const existing = container.querySelector ? container.querySelector(".custom-dropdown-wrap") : null;
     if (existing) existing.remove();
 
     const wrap = document.createElement("div");
@@ -169,16 +186,20 @@
     menu.className = "custom-dropdown-menu";
     menu.setAttribute("role", "listbox");
 
+    let highlightedIndex = -1;
+
     function renderOptions() {
       menu.innerHTML = "";
       const currentVal = selectElem.value;
       const options = Array.from(selectElem.options);
 
-      options.forEach((opt) => {
+      options.forEach((opt, idx) => {
         const item = document.createElement("div");
         item.className = `custom-dropdown-option ${opt.value === currentVal ? "selected" : ""}`;
         item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", opt.value === currentVal ? "true" : "false");
         item.setAttribute("data-val", opt.value);
+        item.setAttribute("tabindex", "-1");
 
         const store = stores.find((s) => String(s.id) === opt.value);
         if (store) {
@@ -196,6 +217,7 @@
         item.addEventListener("click", () => {
           selectElem.value = opt.value;
           selectElem.dispatchEvent(new Event("change", { bubbles: true }));
+          selectElem.dispatchEvent(new Event("input", { bubbles: true }));
           closeAllDropdowns();
           updateTriggerLabel();
         });
@@ -205,6 +227,8 @@
     }
 
     function updateTriggerLabel() {
+      trigger.disabled = Boolean(selectElem.disabled);
+      trigger.classList.toggle("disabled", Boolean(selectElem.disabled));
       const selectedOpt = selectElem.options[selectElem.selectedIndex];
       if (selectedOpt) {
         const store = stores.find((s) => String(s.id) === selectedOpt.value);
@@ -213,30 +237,111 @@
         } else {
           valSpan.textContent = selectedOpt.textContent;
         }
+      } else {
+        valSpan.textContent = "Select...";
       }
       renderOptions();
     }
 
     trigger.addEventListener("click", (e) => {
+      if (selectElem.disabled) return;
       e.stopPropagation();
       const isOpen = wrap.classList.contains("open");
       closeAllDropdowns();
       if (!isOpen) {
         wrap.classList.add("open");
         trigger.setAttribute("aria-expanded", "true");
+        const sel = menu.querySelector(".selected");
+        if (sel) sel.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!wrap.classList.contains("open")) {
+          wrap.classList.add("open");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+        const items = $$(".custom-dropdown-option", menu);
+        if (items.length) {
+          highlightedIndex = Math.max(0, items.findIndex((it) => it.classList.contains("selected")));
+          items[highlightedIndex]?.focus();
+        }
+      }
+    });
+
+    menu.addEventListener("keydown", (e) => {
+      const items = $$(".custom-dropdown-option", menu);
+      if (!items.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        highlightedIndex = (highlightedIndex + 1) % items.length;
+        items[highlightedIndex]?.focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        highlightedIndex = (highlightedIndex - 1 + items.length) % items.length;
+        items[highlightedIndex]?.focus();
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (highlightedIndex >= 0 && items[highlightedIndex]) {
+          items[highlightedIndex].click();
+          trigger.focus();
+        }
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeAllDropdowns();
+        trigger.focus();
       }
     });
 
     wrap.appendChild(trigger);
     wrap.appendChild(menu);
-    containerElem.appendChild(wrap);
+    container.appendChild(wrap);
 
     updateTriggerLabel();
 
     // Register instance
-    customDropdownInstances.set(selectElem.id, {
-      wrap,
-      update: updateTriggerLabel,
+    if (selectElem.id) {
+      customDropdownInstances.set(selectElem.id, {
+        wrap,
+        update: updateTriggerLabel,
+      });
+    }
+    return { wrap, update: updateTriggerLabel };
+  }
+
+  function initializeAllDropdowns() {
+    const dropdownConfigs = [
+      ["storeSelect", "loginStoreSelectContainer"],
+      ["activeStoreSelect", "topbarStoreSelectContainer"],
+      ["uxScenarioSelect", "scenarioSelectContainer"],
+      ["cartDecisionReason", "cartDecisionReasonContainer"],
+      ["riskPreference", "riskPreferenceContainer"],
+      ["primaryObjective", "primaryObjectiveContainer"],
+      ["deliveryCadence", "deliveryCadenceContainer"],
+      ["alertPreference", "alertPreferenceContainer"],
+      ["feedbackStateClear", "feedbackStateClearContainer"],
+      ["feedbackSourceClear", "feedbackSourceClearContainer"],
+      ["feedbackActionClear", "feedbackActionClearContainer"],
+      ["feedbackHelpfulness", "feedbackHelpfulnessContainer"],
+      ["feedbackEase", "feedbackEaseContainer"],
+      ["newStoreCountry", "newStoreCountryContainer"],
+      ["newStoreFormat", "newStoreFormatContainer"],
+      ["newPrimaryCategory", "newPrimaryCategoryContainer"],
+      ["newFulfillment", "newFulfillmentContainer"],
+      ["newDeliveryCadence", "newDeliveryCadenceContainer"],
+      ["newRiskPreference", "newRiskPreferenceContainer"],
+      ["newPrimaryObjective", "newPrimaryObjectiveContainer"],
+      ["newAlertPreference", "newAlertPreferenceContainer"],
+    ];
+
+    dropdownConfigs.forEach(([selId, containerId]) => {
+      const select = $(`#${selId}`);
+      const container = $(`#${containerId}`);
+      if (select && container) {
+        buildCustomDropdown(select, container);
+      }
     });
   }
 
@@ -269,15 +374,20 @@
     const baseline = Math.round(dailyBase * horizon);
 
     const driverTemplates = [
-      ["Seasonal profile", 0.07 + random() * 0.05, "Season and collection timing"],
-      ["Web interest", 0.035 + random() * 0.07, "Simulated search and browsing trend"],
-      ["Local weather", -0.045 + random() * 0.08, "Simulated local forecast"],
-      ["Store context", hasActivity ? 0.025 + random() * 0.035 : 0.06 + random() * 0.04, "Store format and catchment assumptions"],
+      ["Seasonal profile", 0.07 + random() * 0.05, "Season and collection timing", "seasonality", "sim-season-v1", "Active · 7-day window", "Linear to expiry"],
+      ["Web interest", 0.035 + random() * 0.07, "Simulated search and browsing trend", "web_trends", "sim-web-v1", "Active · 48-hour window", "Linear 48h"],
+      ["Local weather", -0.045 + random() * 0.08, "Simulated local forecast", "weather", "sim-weather-v1", "Active · 24-hour window", "Exponential half-life 12h"],
+      ["Store context", hasActivity ? 0.025 + random() * 0.035 : 0.06 + random() * 0.04, "Store format and catchment assumptions", "store_context", "sim-profile-v1", "Active until profile change", "No decay"],
     ];
-    const drivers = driverTemplates.map(([name, ratio, evidence]) => ({
+    const drivers = driverTemplates.map(([name, ratio, evidence, featureFamily, sourceVersion, validity, decay]) => ({
       name,
       value: Math.round(baseline * ratio),
       evidence,
+      featureFamily,
+      sourceVersion,
+      validity,
+      decay,
+      provenance: `sim:${featureFamily}:${store.id}`,
     }));
     if (random() > 0.58) drivers[2].value *= -1;
     const adjustment = drivers.reduce((sum, driver) => sum + driver.value, 0);
@@ -328,6 +438,11 @@
         originalQuantity: quantity,
         decision: "pending",
         decisionReason: "",
+        reasonCode: "",
+        managerComment: "",
+        simulatedAvailability: "Available in simulation",
+        simulatedDelivery: "3–5 simulated days",
+        auditHistory: ["PROPOSED · deterministic simulation"],
         removed: false,
       };
     });
@@ -341,7 +456,13 @@
         text: `Simulated web and seasonal signals add ${Math.max(1, drivers[1].value + drivers[0].value)} units to the ${horizon}-day outlook.`,
         type: "Market signal",
         time: "Now",
-        state: "open",
+        lifecycle: "DELIVERED",
+        priority: hasActivity ? 88 : 66,
+        occurrenceCount: 3,
+        deduplicationKey: `${store.id}:market:${dominantCategory}`,
+        recommendedAction: "Review the market evidence and affected cart lines.",
+        snoozedUntil: null,
+        auditHistory: ["DETECTED", "QUALIFIED", "DELIVERED"],
       },
       {
         id: "stock",
@@ -350,7 +471,13 @@
         text: "Simulated stock assumptions fall below one pack for selected cart lines.",
         type: "Cart action",
         time: "Today",
-        state: "open",
+        lifecycle: "DELIVERED",
+        priority: 91,
+        occurrenceCount: 2,
+        deduplicationKey: `${store.id}:cart:low-stock`,
+        recommendedAction: "Review stock assumptions and proposed pack quantities.",
+        snoozedUntil: null,
+        auditHistory: ["DETECTED", "QUALIFIED", "DELIVERED"],
       },
       {
         id: "confidence",
@@ -361,7 +488,15 @@
           : "No platform order activity exists for this store in the workbook. The POC uses cohort-style assumptions.",
         type: hasActivity ? "Evidence" : "Cold start",
         time: "This cycle",
-        state: "open",
+        lifecycle: "DELIVERED",
+        priority: hasActivity ? 42 : 84,
+        occurrenceCount: 1,
+        deduplicationKey: `${store.id}:confidence:${hasActivity ? "active" : "cold-start"}`,
+        recommendedAction: hasActivity
+          ? "Inspect confidence and limitations before reviewing the cart."
+          : "Add local manager context before reviewing cold-start quantities.",
+        snoozedUntil: null,
+        auditHistory: ["DETECTED", "QUALIFIED", "DELIVERED"],
       },
     ];
 
@@ -443,7 +578,13 @@
         text: scenario.summary,
         type: "Evidence gate",
         time: "Now",
-        state: "open",
+        lifecycle: "DELIVERED",
+        priority: 95,
+        occurrenceCount: 1,
+        deduplicationKey: `${currentStore().id}:evidence-gate:${scenario.id}`,
+        recommendedAction: "Resolve or refresh the evidence state before cart preparation.",
+        snoozedUntil: null,
+        auditHistory: ["DETECTED", "QUALIFIED", "DELIVERED"],
       }, ...next.alerts];
     }
     return next;
@@ -473,6 +614,7 @@
       `<option value="${scenario.id}">${scenario.label}</option>`
     )).join("");
     select.value = state.scenarioId;
+    buildCustomDropdown(select, $("#scenarioSelectContainer"));
   }
 
   function updateStoreGlance() {
@@ -497,15 +639,27 @@
       const itemStep = Number(item.dataset.onboardingProgress);
       item.classList.toggle("active", itemStep === state.onboardingStep);
       item.classList.toggle("complete", itemStep < state.onboardingStep);
+      if (itemStep === state.onboardingStep) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
     });
     $("#onboardingBack").hidden = state.onboardingStep === 1;
     $("#onboardingNext").hidden = state.onboardingStep === 3;
     $("#completeOnboarding").hidden = state.onboardingStep !== 3;
+    const activeHeading = $(`[data-onboarding-step="${state.onboardingStep}"] h3`);
+    if (!$("#onboardingForm").hidden) {
+      requestAnimationFrame(() => {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        $("#onboardingForm").scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+        activeHeading?.setAttribute("tabindex", "-1");
+        activeHeading?.focus({ preventScroll: true });
+      });
+    }
   }
 
   function showOnboarding() {
     $("#loginForm").hidden = true;
     $("#onboardingForm").hidden = false;
+    $("#loginView").classList.add("onboarding-active");
     $("#newManagerName").value = $("#managerName").value;
     setOnboardingStep(1);
     $("#newManagerName").focus();
@@ -514,6 +668,7 @@
   function showExistingStoreLogin() {
     $("#onboardingForm").hidden = true;
     $("#loginForm").hidden = false;
+    $("#loginView").classList.remove("onboarding-active");
     setOnboardingStep(1);
   }
 
@@ -556,8 +711,10 @@
     };
 
     populateStoreSelectors();
+    initializeAllDropdowns();
     $("#storeSelect").value = String(newId);
     $("#managerName").value = manager;
+    customDropdownInstances.get("storeSelect")?.update();
     $("#onboardingForm").reset();
     showExistingStoreLogin();
     openDashboard(manager, newId);
@@ -582,6 +739,9 @@
     $("#managerInitial").textContent = state.manager.charAt(0).toUpperCase();
     buildModel();
     navigate("overview");
+    try {
+      sessionStorage.setItem("tanit_sense_session", JSON.stringify({ manager: state.manager, storeId: state.storeId, page: "overview" }));
+    } catch (e) {}
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -599,18 +759,51 @@
 
   function navigate(page) {
     state.page = page;
-    $$(".page").forEach((section) => section.classList.toggle("active", section.dataset.page === page));
-    $$("[data-nav]").forEach((button) => button.classList.toggle("active", button.dataset.nav === page && button.classList.contains("nav-item")));
+    let activeSection = null;
+    $$(".page").forEach((section) => {
+      const isActive = section.dataset.page === page;
+      section.classList.toggle("active", isActive);
+      if (isActive) activeSection = section;
+    });
+    $$("[data-nav]").forEach((button) => {
+      const isActive = button.dataset.nav === page && button.classList.contains("nav-item");
+      button.classList.toggle("active", isActive);
+      if (button.classList.contains("nav-item")) {
+        if (isActive) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      }
+    });
     $("#breadcrumbSection").textContent = navLabels[page] || "Dashboard";
-    $(".sidebar").classList.remove("open");
-    $("#mobileMenu").setAttribute("aria-expanded", "false");
+    setSidebarOpen(false);
     if (page === "forecast") renderForecast();
     if (page === "agent") renderAgentContext();
     if (page === "cart") renderCart();
     if (page === "alerts") renderAlerts();
     if (page === "evidence") renderEvidence();
     if (page === "feedback") renderFeedback();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    try {
+      sessionStorage.setItem("tanit_sense_session", JSON.stringify({ manager: state.manager, storeId: state.storeId, page }));
+    } catch (e) {}
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    requestAnimationFrame(() => {
+      const heading = activeSection?.querySelector("h1");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function setSidebarOpen(open) {
+    const sidebar = $(".sidebar");
+    const menu = $("#mobileMenu");
+    const backdrop = $("#sidebarBackdrop");
+    sidebar?.classList.toggle("open", open);
+    menu?.setAttribute("aria-expanded", String(open));
+    menu?.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    if (backdrop) backdrop.hidden = !open;
+    document.body.classList.toggle("navigation-open", open);
   }
 
   function renderAll() {
@@ -625,7 +818,7 @@
     const store = currentStore();
     $("#dataStateLabel").textContent = state.model.hasActivity ? "Workbook activity" : "Cold-start workspace";
     $("#cartNavCount").textContent = String(activeCartLines().length);
-    $("#alertNavCount").textContent = String(state.model.alerts.filter((alert) => alert.state === "open").length);
+    $("#alertNavCount").textContent = String(state.model.alerts.filter(alertNeedsAction).length);
     $("#feedbackNavCount").textContent = `${state.feedbackRecords.length}/${uxScenarios.length}`;
     $("#activeStoreSelect").value = String(store.id);
 
@@ -637,6 +830,7 @@
     const scenario = currentScenario();
     if (!scenario) return;
     $("#uxScenarioSelect").value = scenario.id;
+    customDropdownInstances.get("uxScenarioSelect")?.update();
     $("#scenarioSummary").textContent = scenario.summary;
     $("#scenarioStateLabel").textContent = scenario.state;
     $("#scenarioSource").textContent = scenario.sourceLabel;
@@ -650,8 +844,12 @@
     return state.model.cart.filter((line) => !line.removed && line.decision !== "rejected");
   }
 
+  function alertNeedsAction(alert) {
+    return ["DELIVERED", "ACKNOWLEDGED"].includes(alert.lifecycle);
+  }
+
   function readablePreference(value) {
-    return String(value || "Not set").replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+    return String(value || "Not set").replaceAll("-", " ").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 
   function renderAgentContext() {
@@ -679,6 +877,11 @@
     $("#deliveryCadence").value = preference.delivery;
     $("#alertPreference").value = preference.alerts;
     $("#storeContextNote").value = preference.localNote;
+
+    customDropdownInstances.get("riskPreference")?.update();
+    customDropdownInstances.get("primaryObjective")?.update();
+    customDropdownInstances.get("deliveryCadence")?.update();
+    customDropdownInstances.get("alertPreference")?.update();
   }
 
   function saveAgentPreferences() {
@@ -717,7 +920,17 @@
   }
 
   function showConversationAnswer(questionType, customQuestion = "") {
-    $("#conversationAnswer").innerHTML = conversationResponse(questionType, customQuestion);
+    const text = conversationResponse(questionType, customQuestion);
+    const box = $("#conversationAnswer");
+    box.innerHTML = `
+      <div class="conversation-bubble">
+        <p>${text}</p>
+        <div class="conversation-provenance">✦ Grounded in active platform evidence · Deterministic simulation</div>
+      </div>
+    `;
+    box.classList.remove("fade-in");
+    void box.offsetWidth;
+    box.classList.add("fade-in");
   }
 
   function narrativeVariant(store, model, variant = 0) {
@@ -732,6 +945,22 @@
       `${model.hasActivity ? "Recent platform activity" : "A cold-start cohort profile"} anchors this simulation for ${store.name}. The explanation does not calculate or change quantities; it summarizes the generated baseline, market adjustments, uncertainty, and store constraints.`,
     ];
     return variants[variant % variants.length];
+  }
+
+  function xaiEvidence(model) {
+    const references = [...new Set(model.drivers.map((driver) => driver.evidence).filter(Boolean))];
+    const stateFlags = {
+      READY: "No blocking anomaly",
+      COLD_START: "Cold-start uncertainty",
+      STALE: "Expired BI validity window",
+      CONFLICTING_EVIDENCE: "Conflicting governed evidence",
+      INSUFFICIENT_EVIDENCE: "No quantitative source",
+    };
+    return {
+      source: model.sourceLabel,
+      state: `${model.state.replaceAll("_", " ")} · ${stateFlags[model.state] || "Review required"}`,
+      references: references.length ? references.join(" · ") : "No usable evidence reference",
+    };
   }
 
   function renderOverview() {
@@ -798,7 +1027,11 @@
   function renderForecast() {
     const store = currentStore();
     const model = state.model;
-    $$("#horizonControl button").forEach((button) => button.classList.toggle("active", Number(button.dataset.horizon) === state.horizon));
+    $$("#horizonControl button").forEach((button) => {
+      const active = Number(button.dataset.horizon) === state.horizon;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     $("#forecastChartTitle").textContent = `${state.horizon}-day demand outlook`;
     $("#forecastState").textContent = model.state;
     $("#forecastState").className = `status ${model.scenario.tone === "warning" ? "pending" : model.scenario.tone}`;
@@ -806,6 +1039,7 @@
       ["Baseline", `${formatNumber(model.baseline)} units`],
       ["Platform adjustment", `${model.adjustment >= 0 ? "+" : ""}${formatNumber(model.adjustment)} units`],
       ["Final result", `${formatNumber(model.finalDemand)} units`],
+      ["Uncertainty interval", `${formatNumber(model.lower)}–${formatNumber(model.upper)} units`],
     ].map(([label, value]) => `<div class="summary-chip"><small>${label}</small><strong>${value}</strong></div>`).join("");
 
     renderInteractiveChart("forecastChart", "forecastChartTooltip", store.actuals.daily, model.forecast, false);
@@ -822,6 +1056,10 @@
     $("#hybridValue").textContent = `${formatNumber(model.finalDemand)} units`;
     $("#forecastNarrative").textContent = narrativeVariant(store, model, state.narrativeIndex);
     $("#forecastEvidenceList").innerHTML = model.drivers.slice(0, 3).map((driver) => `<li><b>${driver.name}</b> · ${driver.evidence} (${driver.value >= 0 ? "+" : ""}${driver.value} units)</li>`).join("");
+    const xai = xaiEvidence(model);
+    $("#xaiSource").textContent = xai.source;
+    $("#xaiEvidenceState").textContent = xai.state;
+    $("#xaiEvidenceRefs").textContent = xai.references;
     $("#confidenceValue").textContent = `${model.confidence}%`;
     $("#confidenceRing").style.setProperty("--confidence", `${model.confidence}%`);
     $("#confidenceText").textContent = model.cartAllowed
@@ -902,6 +1140,7 @@
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Workbook platform activity followed by a simulated forecast">
+        <desc>Recorded platform activity followed by a simulated demand outlook in units. The shaded area represents uncertainty.</desc>
         ${grids}
         ${bandPathD ? `<path class="chart-area" d="${bandPathD}"/>` : ""}
         ${actualPathD ? `<path class="chart-actual" d="${actualPathD}"/>` : ""}
@@ -994,22 +1233,104 @@
       return;
     }
 
-    const lines = state.model.cart.filter((line) => !line.removed);
+    const lines = state.model.cart;
     $("#cartList").innerHTML = lines.length ? lines.map((line) => `
-      <article class="cart-item ${line.decision}" data-line-id="${line.id}">
-        <div class="product-token">${line.name.charAt(0)}</div>
-        <div class="cart-product"><b>${line.name}</b><span>${line.color} · ${line.sku}</span><em class="line-state">${readablePreference(line.decision)}</em></div>
-        <div class="cart-evidence"><b>Simulated demand ${line.demand}</b><span>Stock ${line.stock} · Pack ${line.pack} · MOQ ${line.moq}</span><span>Original proposal ${line.originalQuantity} units</span></div>
-        <div class="qty-control"><button data-qty="minus" aria-label="Reduce ${line.name}" ${line.decision === "rejected" ? "disabled" : ""}>−</button><output>${line.quantity}</output><button data-qty="plus" aria-label="Increase ${line.name}" ${line.decision === "rejected" ? "disabled" : ""}>+</button></div>
-        <div class="cart-cost"><b>${formatCurrency(line.quantity * line.unitCost)}</b><span>${formatCurrency(line.unitCost)} / unit</span></div>
-        <button class="remove-line" data-remove-line aria-label="Remove ${line.name}">×</button>
-        <div class="line-review-actions">
-          <button data-line-action="accept" class="${line.decision === "accepted" ? "active" : ""}">Accept</button>
-          <button data-line-action="override" class="${line.decision === "overridden" ? "active" : ""}">Override</button>
-          <button data-line-action="${line.decision === "rejected" ? "restore" : "reject"}" class="danger">${line.decision === "rejected" ? "Restore" : "Reject"}</button>
+      <article class="cart-item ${line.decision} ${line.removed ? "removed" : ""}" data-line-id="${line.id}">
+        <!-- 1. Header: Product identity, Status Badge, Pricing, Quick Remove -->
+        <div class="cart-item-header">
+          <div class="cart-product-badge">
+            <div class="product-token">${line.name.charAt(0)}</div>
+            <div class="cart-product-info">
+              <div class="cart-title-row">
+                <h3 class="product-name">${line.name}</h3>
+                <span class="cart-line-badge ${line.decision}">${readablePreference(line.decision)}</span>
+              </div>
+              <div class="product-subtext">
+                <span class="product-variant">${line.color}</span>
+                <span class="product-sep">·</span>
+                <span class="product-sku">SKU: ${line.sku}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="cart-item-financials">
+            <div class="cart-cost-display">
+              <span class="unit-rate">${formatCurrency(line.unitCost)} / unit</span>
+              <strong class="line-total-cost">${formatCurrency(line.quantity * line.unitCost)}</strong>
+            </div>
+            <button class="remove-line-btn" data-line-action="${line.removed ? "restore" : "remove"}" title="${line.removed ? "Restore line" : "Exclude from proposal"}" aria-label="${line.removed ? "Restore" : "Remove"} ${line.name}">
+              ${line.removed ? "↺" : "×"}
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Body: Telemetry & constraints pills + Quantity stepper -->
+        <div class="cart-item-body">
+          <div class="cart-telemetry-grid">
+            <div class="telemetry-pill demand-pill">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 4 2 5-6"/></svg>
+              <span>Demand: <b>${line.demand} units</b> <small>(${state.model.confidence}% conf)</small></span>
+            </div>
+            <div class="telemetry-pill constraint-pill">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+              <span>Stock: <b>${line.stock}</b> · Pack: <b>${line.pack}</b> · MOQ: <b>${line.moq}</b></span>
+            </div>
+            <div class="telemetry-pill delivery-pill">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>${line.simulatedAvailability} · ${line.simulatedDelivery}</span>
+            </div>
+          </div>
+
+          <div class="cart-stepper-box">
+            <div class="stepper-wrap">
+              <span class="stepper-label">Order quantity</span>
+              <div class="qty-control" role="group" aria-label="Proposed quantity for ${line.name}">
+                <button data-qty="minus" aria-label="Reduce ${line.name}" ${["rejected", "removed"].includes(line.decision) ? "disabled" : ""}>−</button>
+                <output aria-label="${line.name} proposed quantity">${line.quantity}</output>
+                <button data-qty="plus" aria-label="Increase ${line.name}" ${["rejected", "removed"].includes(line.decision) ? "disabled" : ""}>+</button>
+                <span class="qty-unit-label">units</span>
+              </div>
+            </div>
+            <span class="ai-proposal-baseline">AI baseline: <b>${line.originalQuantity} units</b></span>
+          </div>
+        </div>
+
+        <!-- 3. Footer: Review action pills, override reason, audit trail -->
+        <div class="cart-item-footer">
+          <div class="line-review-actions" role="group" aria-label="Review ${line.name}">
+            <button data-line-action="accept" class="decision-pill accept ${line.decision === "accepted" ? "active" : ""}">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Accept</span>
+            </button>
+            <button data-line-action="override" class="decision-pill override ${line.decision === "overridden" ? "active" : ""}">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span>Override</span>
+            </button>
+            <button data-line-action="${line.decision === "rejected" ? "restore" : "reject"}" class="decision-pill reject ${line.decision === "rejected" ? "active" : ""}">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>${line.decision === "rejected" ? "Restore" : "Reject"}</span>
+            </button>
+          </div>
+
+          <div class="line-review-reason">
+            <label for="reason-${line.id}">Override reason:</label>
+            <div class="custom-select-container">
+              <select id="reason-${line.id}" data-line-reason ${line.decision === "accepted" ? "disabled" : ""}>
+                ${cartReasonOptions.map(([value, label]) => `<option value="${value}" ${line.reasonCode === value ? "selected" : ""}>${label}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <details class="line-audit">
+            <summary>Audit history · ${line.auditHistory.length}</summary>
+            <ol>${line.auditHistory.map((event) => `<li>${event}</li>`).join("")}</ol>
+          </details>
         </div>
       </article>
-    `).join("") : '<article class="panel action-panel"><h2>No lines remain</h2><p>Refresh the simulation to rebuild a proposed cart.</p><button class="secondary-button" id="rebuildCart">Refresh simulation</button></article>';
+    `).join("") : '<article class="panel empty-state"><span class="empty-state-icon" aria-hidden="true">◎</span><h2>No lines remain</h2><p>Refresh the simulation to rebuild a proposed cart.</p><button class="secondary-button" id="rebuildCart">Refresh simulation</button></article>';
+    $$("[data-line-reason]").forEach((select) => {
+      buildCustomDropdown(select, select.parentElement);
+    });
     updateCartSummary();
     $("#cartNavCount").textContent = String(activeCartLines().length);
   }
@@ -1034,11 +1355,16 @@
     $("#cartSubtotal").textContent = formatCurrency(totals.subtotal);
     $("#cartFee").textContent = formatCurrency(totals.fee);
     $("#cartTotal").textContent = formatCurrency(totals.total);
+    const reviewed = state.model.cart.filter((line) => line.decision !== "pending").length;
+    const excluded = state.model.cart.filter((line) => ["rejected", "removed"].includes(line.decision)).length;
+    $("#cartReviewedCount").textContent = `${reviewed}/${state.model.cart.length}`;
+    $("#cartExcludedCount").textContent = String(excluded);
   }
 
   function adjustCartLine(lineId, direction) {
     const line = state.model.cart.find((item) => item.id === lineId);
     if (!line) return;
+    if (["rejected", "removed"].includes(line.decision)) return;
     const next = line.quantity + (direction === "plus" ? line.pack : -line.pack);
     if (next < line.moq) {
       showToast(`MOQ for ${line.name} is ${line.moq} units.`);
@@ -1047,6 +1373,8 @@
     line.quantity = next;
     line.decision = line.quantity === line.originalQuantity ? "pending" : "overridden";
     line.decisionReason = line.decision === "overridden" ? "Manager quantity edit" : "";
+    line.reasonCode = "";
+    line.auditHistory.push(`QUANTITY EDITED · ${line.originalQuantity} → ${line.quantity} units · ${state.manager}`);
     renderCart();
     renderOverview();
   }
@@ -1054,24 +1382,43 @@
   function updateCartLineDecision(lineId, action) {
     const line = state.model.cart.find((item) => item.id === lineId);
     if (!line) return;
+    const actionsRequiringReason = ["override", "reject", "remove"];
+    if (actionsRequiringReason.includes(action) && !line.reasonCode) {
+      showToast(`Choose a reason before you ${action} ${line.name}.`);
+      return;
+    }
     if (action === "accept") {
+      if (line.quantity !== line.originalQuantity) {
+        showToast("Changed quantities must be recorded as an override.");
+        return;
+      }
       line.decision = "accepted";
       line.decisionReason = "Accepted as proposed";
+      line.reasonCode = "";
+      line.removed = false;
     }
     if (action === "override") {
       line.decision = "overridden";
-      line.decisionReason = line.quantity === line.originalQuantity
-        ? "Manager requested manual review"
-        : "Manager quantity edit";
+      line.decisionReason = readablePreference(line.reasonCode);
+      line.removed = false;
     }
     if (action === "reject") {
       line.decision = "rejected";
-      line.decisionReason = "Rejected in UX simulation";
+      line.decisionReason = readablePreference(line.reasonCode);
+      line.removed = false;
+    }
+    if (action === "remove") {
+      line.decision = "removed";
+      line.decisionReason = readablePreference(line.reasonCode);
+      line.removed = true;
     }
     if (action === "restore") {
       line.decision = "pending";
       line.decisionReason = "";
+      line.reasonCode = "";
+      line.removed = false;
     }
+    line.auditHistory.push(`${line.decision.toUpperCase()} · ${line.quantity} units · ${line.decisionReason || "Review reopened"} · ${state.manager}`);
     renderCart();
     renderOverview();
     showToast(`${line.name}: ${readablePreference(line.decision)}.`);
@@ -1079,33 +1426,58 @@
 
   function renderAlerts() {
     const filter = state.alertFilter;
-    $$("[data-alert-filter]").forEach((button) => button.classList.toggle("active", button.dataset.alertFilter === filter));
+    $$("[data-alert-filter]").forEach((button) => {
+      const active = button.dataset.alertFilter === filter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     const visible = state.model.alerts.filter((alert) => {
       if (filter === "all") return true;
-      if (filter === "high") return alert.level === "high" && alert.state !== "snoozed";
-      return alert.state === "snoozed";
+      if (filter === "action") return alertNeedsAction(alert);
+      if (filter === "snoozed") return alert.lifecycle === "SNOOZED";
+      return alert.lifecycle === "RESOLVED";
     });
-    $("#alertSummary").textContent = `${state.model.alerts.filter((alert) => alert.state === "open").length} active simulated alerts`;
+    const actionCount = state.model.alerts.filter(alertNeedsAction).length;
+    const groupedEvents = state.model.alerts.reduce((sum, alert) => sum + alert.occurrenceCount, 0);
+    $("#alertSummary").textContent = `${actionCount} require action · ${groupedEvents} events grouped into ${state.model.alerts.length} alerts`;
     $("#alertsList").innerHTML = visible.length ? visible.map((alert) => `
-      <article class="alert-card ${alert.level} ${alert.state}" data-alert-id="${alert.id}">
+      <article class="alert-card ${alert.level} ${alert.lifecycle.toLowerCase()}" data-alert-id="${alert.id}">
         <div class="alert-severity" aria-hidden="true"></div>
-        <div class="alert-copy"><h2>${alert.title}</h2><p>${alert.text}</p><div class="alert-meta"><span>${alert.level.toUpperCase()} PRIORITY</span><span>${alert.type}</span><span>${alert.time}</span></div></div>
-        <div class="alert-actions">
-          <button data-alert-action="acknowledge">${alert.state === "acknowledged" ? "Acknowledged" : "Acknowledge"}</button>
-          <button data-alert-action="snooze">${alert.state === "snoozed" ? "Resume" : "Snooze"}</button>
+        <div class="alert-copy">
+          <div class="alert-title-row"><h2>${alert.title}</h2><span class="alert-lifecycle">${alert.lifecycle.replaceAll("_", " ")}</span></div>
+          <p>${alert.text}</p>
+          <p class="alert-recommendation"><b>Next:</b> ${alert.recommendedAction}</p>
+          <div class="alert-meta"><span>${alert.level.toUpperCase()} · ${alert.priority}/100</span><span>${alert.type}</span><span>${alert.occurrenceCount} grouped event${alert.occurrenceCount === 1 ? "" : "s"}</span><span>${alert.time}</span></div>
+          ${alert.snoozedUntil ? `<p class="alert-snooze">Suppressed for ${alert.snoozedUntil}; the condition remains active.</p>` : ""}
+          <details class="alert-audit"><summary>Audit history · ${alert.auditHistory.length} events</summary><ol>${alert.auditHistory.map((event) => `<li>${event.replaceAll("_", " ")}</li>`).join("")}</ol></details>
+        </div>
+        <div class="alert-actions" role="group" aria-label="Actions for ${alert.title}">
+          ${alert.lifecycle === "DELIVERED" ? '<button data-alert-action="acknowledge">Acknowledge</button>' : ""}
+          ${["DELIVERED", "ACKNOWLEDGED"].includes(alert.lifecycle) ? '<button data-alert-action="snooze">Snooze 24h</button>' : ""}
+          ${alert.lifecycle === "SNOOZED" ? '<button data-alert-action="resume">Resume</button>' : ""}
+          ${!["RESOLVED", "EXPIRED"].includes(alert.lifecycle) ? '<button data-alert-action="resolve">Resolve</button>' : ""}
         </div>
       </article>
-    `).join("") : '<article class="panel action-panel"><h2>No alerts in this view</h2><p>Choose another filter or refresh the simulation.</p></article>';
-    $("#alertNavCount").textContent = String(state.model.alerts.filter((alert) => alert.state === "open").length);
+    `).join("") : '<article class="panel empty-state"><span class="empty-state-icon" aria-hidden="true">✓</span><h2>No alerts in this view</h2><p>Choose another filter or refresh the simulation.</p></article>';
+    $("#alertNavCount").textContent = String(actionCount);
   }
 
   function updateAlert(alertId, action) {
     const alert = state.model.alerts.find((item) => item.id === alertId);
     if (!alert) return;
-    if (action === "acknowledge") alert.state = alert.state === "acknowledged" ? "open" : "acknowledged";
-    if (action === "snooze") alert.state = alert.state === "snoozed" ? "open" : "snoozed";
+    const transitions = {
+      acknowledge: "ACKNOWLEDGED",
+      snooze: "SNOOZED",
+      resume: "DELIVERED",
+      resolve: "RESOLVED",
+    };
+    const nextLifecycle = transitions[action];
+    if (!nextLifecycle) return;
+    alert.lifecycle = nextLifecycle;
+    alert.snoozedUntil = action === "snooze" ? "the next 24 hours" : null;
+    alert.auditHistory.push(`${nextLifecycle} · ${state.manager} · simulated now`);
     renderAlerts();
-    showToast(`Alert ${alert.state} in simulation mode.`);
+    showToast(`Alert ${nextLifecycle.toLowerCase().replaceAll("_", " ")} in simulation mode.`);
   }
 
   function renderEvidence() {
@@ -1135,7 +1507,21 @@
       ["Risk posture", readablePreference(preference.risk), "Manager preference"],
       ["Primary objective", readablePreference(preference.objective), "Manager preference"],
     ];
-    $("#sourceSnapshot").innerHTML = `<table><thead><tr><th>Field</th><th>Value</th><th>Basis</th></tr></thead><tbody>${rows.map((row) => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td><td>${row[2]}</td></tr>`).join("")}</tbody></table>`;
+    $("#sourceSnapshot").innerHTML = `<table><caption class="sr-only">Evidence source snapshot for the selected store</caption><thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead><tbody>${rows.map((row) => `<tr><th scope="row">${row[0]}</th><td><b>${row[1]}</b></td><td>${row[2]}</td></tr>`).join("")}</tbody></table>`;
+    $("#marketEvidenceSnapshot").innerHTML = model.drivers.map((driver) => `
+      <article class="market-evidence-item">
+        <div><b>${driver.name}</b><span>${driver.featureFamily || "Feature family undisclosed"}</span></div>
+        <strong class="${driver.value >= 0 ? "positive" : "negative"}">${driver.value >= 0 ? "+" : ""}${driver.value} units</strong>
+        <p>${driver.evidence}</p>
+        <small>${driver.validity || "Validity not disclosed"} · ${driver.decay || "Decay not disclosed"}</small>
+        <code>${driver.provenance || "sim:unavailable"} · ${driver.sourceVersion || "version unavailable"}</code>
+      </article>
+    `).join("");
+    const disclosedFamilies = new Set(model.drivers.map((driver) => driver.featureFamily).filter(Boolean));
+    $("#marketFamilyCoverage").textContent = `${disclosedFamilies.size}/${model.drivers.length} disclosed`;
+    $("#marketFreshnessCoverage").textContent = `${model.drivers.filter((driver) => String(driver.validity || "").startsWith("Active")).length}/${model.drivers.length} active`;
+    $("#marketConflictCount").textContent = model.state === "CONFLICTING_EVIDENCE" ? "1 family flagged" : "No family conflict";
+    $("#marketAccuracyState").textContent = "Unavailable · no outcome labels";
   }
 
   function feedbackPasses(record) {
@@ -1162,6 +1548,12 @@
     $("#feedbackEase").value = String(existing?.ease || 4);
     $("#feedbackComment").value = existing?.comment || "";
 
+    customDropdownInstances.get("feedbackStateClear")?.update();
+    customDropdownInstances.get("feedbackSourceClear")?.update();
+    customDropdownInstances.get("feedbackActionClear")?.update();
+    customDropdownInstances.get("feedbackHelpfulness")?.update();
+    customDropdownInstances.get("feedbackEase")?.update();
+
     const passed = state.feedbackRecords.filter(feedbackPasses).length;
     const completed = state.feedbackRecords.length;
     const needsReview = completed - passed;
@@ -1177,9 +1569,11 @@
     $("#feedbackNavCount").textContent = `${completed}/${uxScenarios.length}`;
     $("#feedbackResults").innerHTML = uxScenarios.map((item) => {
       const record = state.feedbackRecords.find((candidate) => candidate.scenarioId === item.id);
-      const result = record ? (feedbackPasses(record) ? "Pass" : "Needs review") : "Not tested";
-      const resultClass = record ? (feedbackPasses(record) ? "pass" : "review") : "pending";
-      return `<div class="feedback-result-row"><b>${item.label}</b><span class="${resultClass}">${result}</span></div>`;
+      const isPassed = record && feedbackPasses(record);
+      const statusPill = record
+        ? (isPassed ? '<span class="status">Pass</span>' : '<span class="status blocked">Needs review</span>')
+        : '<span class="status pending">Pending</span>';
+      return `<div class="feedback-result-row"><b>${item.label}</b>${statusPill}</div>`;
     }).join("");
   }
 
@@ -1229,14 +1623,31 @@
       showToast(`Review all cart lines first. ${pending.length} line${pending.length === 1 ? " is" : "s are"} still pending.`);
       return;
     }
+    const unresolved = state.model.cart.filter((line) =>
+      ["overridden", "rejected", "removed"].includes(line.decision) && !line.reasonCode
+    );
+    if (unresolved.length) {
+      showToast(`Add a structured reason to ${unresolved.length} reviewed line${unresolved.length === 1 ? "" : "s"}.`);
+      return;
+    }
     const reference = `SIM-${currentStore().id}-${String(Date.now()).slice(-6)}`;
     const reason = readablePreference($("#cartDecisionReason").value);
-    $("#modalReference").textContent = `${reference} · ${totals.units} units · ${formatCurrency(totals.total)} · ${reason}`;
+    state.model.cartAuditHistory = state.model.cartAuditHistory || [];
+    state.model.cartAuditHistory.push(`FINAL SIMULATION APPROVAL · ${state.manager} · ${totals.units} units · ${reason}`);
+    $("#modalReference").textContent = `${reference} · ${totals.units} units · ${formatCurrency(totals.total)} · ${reason} · no PO submitted`;
+    modalReturnFocus = document.activeElement;
     $("#approvalModal").hidden = false;
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => $("#modalClose")?.focus());
   }
 
   function closeApprovalModal() {
-    $("#approvalModal").hidden = true;
+    const modal = $("#approvalModal");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("modal-open");
+    modalReturnFocus?.focus();
+    modalReturnFocus = null;
   }
 
   function bindEvents() {
@@ -1290,6 +1701,7 @@
     });
 
     $("#signOutButton").addEventListener("click", () => {
+      setSidebarOpen(false);
       $("#appView").hidden = true;
       $("#loginView").hidden = false;
       showExistingStoreLogin();
@@ -1297,6 +1709,11 @@
       const instance = customDropdownInstances.get("storeSelect");
       if (instance) instance.update();
       updateStoreGlance();
+      try {
+        sessionStorage.removeItem("tanit_sense_session");
+      } catch (e) {}
+      window.scrollTo({ top: 0, behavior: "auto" });
+      $("#loginTitle")?.focus();
     });
 
     $("#refreshSimulation").addEventListener("click", refreshSimulation);
@@ -1354,13 +1771,16 @@
       if (event.target.closest("[data-line-action]")) {
         updateCartLineDecision(item.dataset.lineId, event.target.closest("[data-line-action]").dataset.lineAction);
       }
-      if (event.target.closest("[data-remove-line]")) {
-        const line = state.model.cart.find((candidate) => candidate.id === item.dataset.lineId);
-        if (line) line.removed = true;
-        renderCart();
-        renderOverview();
-        showToast("Line removed from the simulated cart.");
-      }
+    });
+
+    $("#cartList").addEventListener("change", (event) => {
+      const select = event.target.closest("[data-line-reason]");
+      const item = event.target.closest("[data-line-id]");
+      if (!select || !item) return;
+      const line = state.model.cart.find((candidate) => candidate.id === item.dataset.lineId);
+      if (!line) return;
+      line.reasonCode = select.value;
+      line.auditHistory.push(`REASON SELECTED · ${readablePreference(select.value)} · ${state.manager}`);
     });
 
     $("#simulateApproval").addEventListener("click", openApprovalModal);
@@ -1385,20 +1805,58 @@
       renderAlerts();
     }));
 
-    $("#mobileMenu").addEventListener("click", () => {
-      const open = $(".sidebar").classList.toggle("open");
-      $("#mobileMenu").setAttribute("aria-expanded", String(open));
-    });
+    $("#mobileMenu").addEventListener("click", () => setSidebarOpen(!$(".sidebar").classList.contains("open")));
+    $("#sidebarBackdrop").addEventListener("click", () => setSidebarOpen(false));
 
     document.addEventListener("keydown", (event) => {
+      const modal = $("#approvalModal");
+      if (event.key === "Tab" && modal && !modal.hidden) {
+        const focusable = [...modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+        if (focusable.length) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
       if (event.key === "Escape") {
         closeApprovalModal();
         closeAllDropdowns();
-        $(".sidebar").classList.remove("open");
+        setSidebarOpen(false);
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const sidebar = $(".sidebar");
+      if (sidebar && sidebar.classList.contains("open")) {
+        if (!event.target.closest(".sidebar") && !event.target.closest("#mobileMenu")) {
+          setSidebarOpen(false);
+        }
       }
     });
   }
 
   populateStoreSelectors();
+  initializeAllDropdowns();
   bindEvents();
-})();
+
+  let autoOpen = true;
+  try {
+    const saved = sessionStorage.getItem("tanit_sense_session");
+    if (saved) {
+      const data = JSON.parse(saved);
+      openDashboard(data.manager || "Sarah Ben Salem", data.storeId || 61);
+      if (data.page) navigate(data.page);
+      autoOpen = false;
+    }
+  } catch (e) {}
+  if (autoOpen) {
+    openDashboard("Sarah Ben Salem", 61);
+  }
+  })();
+}

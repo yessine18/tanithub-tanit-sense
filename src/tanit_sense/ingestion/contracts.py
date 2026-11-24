@@ -19,6 +19,41 @@ class StoreLifecycleState(StrEnum):
     INACTIVE = "INACTIVE"
 
 
+class BIRecordQualityState(StrEnum):
+    FRESH = "FRESH"
+    STALE = "STALE"
+
+
+class BIIntakeErrorCode(StrEnum):
+    INVALID_SCHEMA = "INVALID_SCHEMA"
+    TENANT_MISMATCH = "TENANT_MISMATCH"
+    FUTURE_DATA_CUTOFF = "FUTURE_DATA_CUTOFF"
+    DUPLICATE_RECORD = "DUPLICATE_RECORD"
+
+
+class AcceptedBIForecastRecord(VersionedContract):
+    record: BIForecastResult
+    quality_state: BIRecordQualityState
+    business_key: str = Field(min_length=16, max_length=500)
+
+
+class QuarantinedBIRecord(VersionedContract):
+    row_number: int = Field(ge=1)
+    error_code: BIIntakeErrorCode
+    message: str = Field(min_length=1, max_length=500)
+    raw_fingerprint: str = Field(pattern="^[a-f0-9]{64}$")
+
+
+class BIForecastBatchOutcome(VersionedContract):
+    batch_id: UUID = Field(default_factory=uuid4)
+    received_at: AwareDateTime
+    file_sha256: str = Field(pattern="^[a-f0-9]{64}$")
+    duplicate_batch: bool = False
+    reprocessed: bool = False
+    accepted: list[AcceptedBIForecastRecord] = Field(default_factory=list)
+    quarantined: list[QuarantinedBIRecord] = Field(default_factory=list)
+
+
 class ManagerPreferences(VersionedContract):
     risk_posture: str = Field(default="BALANCED", min_length=1, max_length=40)
     primary_objective: str = Field(default="BALANCED", min_length=1, max_length=60)
@@ -97,6 +132,7 @@ class ExternalMarketEvidenceRecord(VersionedContract):
     entity_type: str = Field(min_length=1, max_length=40)
     entity_id: str = Field(min_length=1, max_length=120)
     evidence_type: str = Field(min_length=1, max_length=80)
+    feature_family: str | None = Field(default=None, min_length=1, max_length=120)
     direction: EvidenceDirection
     normalized_score: float = Field(ge=-1.0, le=1.0)
     confidence_score: float = Field(ge=0.0, le=1.0)
@@ -116,6 +152,12 @@ class ExternalMarketEvidenceRecord(VersionedContract):
             raise ValueError("observed_at cannot be after expires_at")
         if self.store_id is not None and self.tenant_id is None:
             raise ValueError("store-scoped evidence requires tenant_id")
+        if self.direction == EvidenceDirection.POSITIVE and self.normalized_score < 0:
+            raise ValueError("positive evidence cannot carry a negative normalized_score")
+        if self.direction == EvidenceDirection.NEGATIVE and self.normalized_score > 0:
+            raise ValueError("negative evidence cannot carry a positive normalized_score")
+        if self.direction == EvidenceDirection.NEUTRAL and self.normalized_score != 0:
+            raise ValueError("neutral evidence requires a zero normalized_score")
         return self
 
 
@@ -138,12 +180,17 @@ class SupplierCatalogRecord(VersionedContract):
 
 
 __all__ = [
+    "AcceptedBIForecastRecord",
+    "BIForecastBatchOutcome",
     "BIForecastResult",
+    "BIIntakeErrorCode",
+    "BIRecordQualityState",
     "EvidenceDirection",
     "ExternalMarketEvidenceRecord",
     "ManagerPreferences",
     "OperationalConstraints",
     "PlatformSignalRecord",
+    "QuarantinedBIRecord",
     "StoreLifecycleState",
     "StoreProfileRecord",
     "SupplierCatalogRecord",

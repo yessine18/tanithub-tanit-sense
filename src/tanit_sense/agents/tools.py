@@ -28,12 +28,22 @@ class ForecastGrain(StrEnum):
     STORE_CATEGORY = "STORE_CATEGORY"
 
 
+class EvidenceOverlapPolicy(StrEnum):
+    """Declared treatment when a platform driver overlaps a BI feature family."""
+
+    EXCLUDE_IF_BI_USED = "EXCLUDE_IF_BI_USED"
+    RESIDUALIZED = "RESIDUALIZED"
+    INDEPENDENT = "INDEPENDENT"
+
+
 class ForecastDriver(VersionedContract):
     """Pre-computed local attribution supplied to the LLM as read-only evidence."""
 
     feature: str = Field(min_length=1, max_length=120)
+    feature_family: str | None = Field(default=None, min_length=1, max_length=120)
     contribution_units: float
     evidence_ref: str = Field(min_length=1, max_length=240)
+    overlap_policy: EvidenceOverlapPolicy = EvidenceOverlapPolicy.EXCLUDE_IF_BI_USED
     baseline_units: float | None = Field(default=None, ge=0.0)
     model_version: str | None = Field(default=None, max_length=120)
     unit: str = Field(default="units", pattern="^units$")
@@ -177,6 +187,33 @@ class HybridForecastEvidence(VersionedContract):
         return self
 
 
+class XAIExplanationEvidence(VersionedContract):
+    """Deterministic evidence package supplied to narrative and manager-facing UX layers."""
+
+    tenant_id: UUID
+    store_id: UUID
+    sku_bcu: str = Field(min_length=1, max_length=64)
+    state: ForecastState
+    source_summary: str = Field(min_length=1, max_length=240)
+    horizon_days: int = Field(ge=1)
+    interval_low_units: float = Field(ge=0.0)
+    interval_high_units: float = Field(ge=0.0)
+    confidence_score: float = Field(ge=0.0, le=1.0)
+    data_cutoff: date | None = None
+    positive_drivers: list[ForecastDriver] = Field(default_factory=list, max_length=10)
+    opposing_drivers: list[ForecastDriver] = Field(default_factory=list, max_length=10)
+    anomaly_flags: list[str] = Field(default_factory=list, max_length=20)
+    evidence_references: list[str] = Field(default_factory=list, max_length=20)
+    source_versions: dict[str, str] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def validate_interval(self) -> XAIExplanationEvidence:
+        if self.interval_high_units < self.interval_low_units:
+            raise ValueError("XAI interval high must be greater than or equal to interval low")
+        return self
+
+
 class PolicyGateResult(BaseModel):
     approved_for_card: bool
     reason: str
@@ -195,6 +232,7 @@ class RestockCardPayload(VersionedContract):
     batch_date: date
     status: str
     forecast: HybridForecastEvidence
+    xai: XAIExplanationEvidence
     replenishment: ReplenishmentDecision
     narrative: NarrativeOutput
     used_dgx_llm: bool = False

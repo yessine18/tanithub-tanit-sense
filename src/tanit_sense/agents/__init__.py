@@ -5,6 +5,7 @@ from tanit_sense.agents.orchestrator import RestockOrchestrator
 from tanit_sense.agents.prompt_templates import (
     NarrativeOutput,
     build_deterministic_template_narrative,
+    narrative_uses_only_verified_numbers,
     sanitize_untrusted_text,
 )
 from tanit_sense.agents.tools import (
@@ -16,6 +17,7 @@ from tanit_sense.agents.tools import (
     PolicyGateResult,
     RestockCardPayload,
     StoreCandidateContext,
+    XAIExplanationEvidence,
 )
 
 __all__ = [
@@ -30,6 +32,8 @@ __all__ = [
     "RestockCardPayload",
     "RestockOrchestrator",
     "StoreCandidateContext",
+    "XAIExplanationEvidence",
     "build_deterministic_template_narrative",
+    "narrative_uses_only_verified_numbers",
     "sanitize_untrusted_text",
 ]

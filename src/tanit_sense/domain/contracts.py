@@ -67,8 +67,14 @@ class BusinessAlertContract(VersionedContract):
     first_observed_at: AwareDateTime
     last_observed_at: AwareDateTime
     recommended_action: str = Field(min_length=1, max_length=500)
+    priority_score: float = Field(default=0.0, ge=0.0, le=100.0)
     lifecycle_state: AlertLifecycleState = AlertLifecycleState.DETECTED
     deduplication_key: str = Field(min_length=16, max_length=128)
+    grouping_key: str | None = Field(default=None, min_length=8, max_length=128)
+    occurrence_count: int = Field(default=1, ge=1)
+    snoozed_until: AwareDateTime | None = None
+    resolved_at: AwareDateTime | None = None
+    cooldown_until: AwareDateTime | None = None
     audit_history: list[AlertAuditEvent] = Field(default_factory=list, max_length=100)
 
     @model_validator(mode="after")
@@ -77,6 +83,10 @@ class BusinessAlertContract(VersionedContract):
             raise ValueError("evidence_window_end cannot precede evidence_window_start")
         if self.last_observed_at < self.first_observed_at:
             raise ValueError("last_observed_at cannot precede first_observed_at")
+        if self.lifecycle_state == AlertLifecycleState.SNOOZED and self.snoozed_until is None:
+            raise ValueError("snoozed alerts require snoozed_until")
+        if self.lifecycle_state == AlertLifecycleState.RESOLVED and self.resolved_at is None:
+            raise ValueError("resolved alerts require resolved_at")
         return self
 
 
@@ -86,6 +96,26 @@ class CartLineDecision(StrEnum):
     OVERRIDDEN = "OVERRIDDEN"
     REJECTED = "REJECTED"
     REMOVED = "REMOVED"
+
+
+class CartDecisionReasonCode(StrEnum):
+    LOCAL_STORE_KNOWLEDGE = "LOCAL_STORE_KNOWLEDGE"
+    CASH_FLOW_TIGHT = "CASH_FLOW_TIGHT"
+    OVERSTOCK_RISK = "OVERSTOCK_RISK"
+    MANUAL_RESTOCK_ALREADY_PLACED = "MANUAL_RESTOCK_ALREADY_PLACED"
+    SUPPLIER_OR_DELIVERY_CONSTRAINT = "SUPPLIER_OR_DELIVERY_CONSTRAINT"
+    OTHER = "OTHER"
+
+
+class CartReviewAuditEvent(VersionedContract):
+    actor_user_id: UUID
+    action: CartLineDecision
+    occurred_at: AwareDateTime
+    original_quantity: int = Field(ge=0)
+    resulting_quantity: int = Field(ge=0)
+    reason_code: CartDecisionReasonCode | None = None
+    manager_comment: str = Field(default="", max_length=500)
+    simulated_only: bool = False
 
 
 class CartProposalState(StrEnum):
@@ -111,8 +141,9 @@ class CartLineContract(VersionedContract):
     evidence_references: list[str] = Field(default_factory=list, max_length=30)
     constraint_warnings: list[str] = Field(default_factory=list, max_length=20)
     decision: CartLineDecision = CartLineDecision.PENDING
-    override_reason_code: str | None = Field(default=None, max_length=80)
+    override_reason_code: CartDecisionReasonCode | None = None
     manager_comment: str = Field(default="", max_length=500)
+    review_history: list[CartReviewAuditEvent] = Field(default_factory=list, max_length=100)
 
     @model_validator(mode="after")
     def validate_quantities_and_override(self) -> CartLineContract:
@@ -121,8 +152,13 @@ class CartLineContract(VersionedContract):
                 raise ValueError("proposed_quantity cannot be below minimum_order_quantity")
             if self.proposed_quantity % self.carton_pack_quantity != 0:
                 raise ValueError("proposed_quantity must be a carton pack multiple")
-        if self.decision == CartLineDecision.OVERRIDDEN and not self.override_reason_code:
-            raise ValueError("override_reason_code is required for an overridden line")
+        decisions_requiring_reason = {
+            CartLineDecision.OVERRIDDEN,
+            CartLineDecision.REJECTED,
+            CartLineDecision.REMOVED,
+        }
+        if self.decision in decisions_requiring_reason and not self.override_reason_code:
+            raise ValueError("reason code is required for an override, rejection, or removal")
         return self
 
 
@@ -203,10 +239,12 @@ __all__ = [
     "AlertSeverity",
     "AwareDateTime",
     "BusinessAlertContract",
+    "CartDecisionReasonCode",
     "CartLineContract",
     "CartLineDecision",
     "CartProposalContract",
     "CartProposalState",
+    "CartReviewAuditEvent",
     "FeedbackTargetType",
     "ManagerFeedbackAction",
     "ManagerFeedbackContract",

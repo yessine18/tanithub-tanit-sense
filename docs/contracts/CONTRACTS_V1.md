@@ -11,7 +11,7 @@
 - Tenant/store identifiers are UUIDs where the record is store-scoped.
 - Datetimes require an explicit timezone.
 - Units, source versions, timestamps, and provenance are mandatory where applicable.
-- A later breaking change creates a new contract version; it does not silently reinterpret v1.0.
+- A later breaking change creates a new contract vert dsion; ioes not silently reinterpret v1.0.
 - Store preferences are constraints and presentation context, never observed demand.
 - LLM output is never a quantitative source.
 
@@ -21,11 +21,16 @@
 **Consumer:** Tanit-Sense validation and hybrid layer  
 **Implementation:** `BIForecastResult`
 
+The future intake envelope adds SHA-256 batch identity, a 24-hour duplicate window, explicit
+reprocessing, per-record accepted/quarantined outcomes, visible `FRESH` or `STALE` quality, stable
+error codes, and transport-neutral persistence ports. Production transport and storage adapters
+remain `[TO VALIDATE]`.
+
 Required information:
 
 - Forecast, tenant, and store identifiers
-- Declared grain: `STORE_SKU` or `STORE_CATEGORY`
-- SKU or category identifier matching the grain
+- Declared grain: `STORE_SKU` or `STORE_CATEGORY
+- SKU or category identifier matching the grain`
 - Horizon, unit, generated time, data cutoff, and validity date
 - Source system and model version
 - P50 and P90 quantities
@@ -65,6 +70,14 @@ Observation time cannot precede event time. A single record cannot target both S
 
 Every evidence item includes geography, entity mapping, type, direction, normalized magnitude, confidence, observation and validity windows, decay model, source URL/version, and provenance reference.
 
+The evaluation artifact adds feature family, `FUTURE`/`ACTIVE`/`EXPIRED` freshness, deterministic
+decay factor, decayed score, confidence-weighted score, quantitative-usability flag, limitations,
+and opposing-signal conflict detection. It produces normalized evidence only, never forecast units.
+
+The market feature contract groups usable evidence into unit-free `AVAILABLE`, `CONFLICTING`, or
+`NO_USABLE_EVIDENCE` families. Readiness and stability reports are explicitly proxy-only and
+cannot support accuracy claims. Governed accuracy metrics require real, non-synthetic outcomes.
+
 Missing optional evidence is disclosed and omitted. It is never replaced with an LLM estimate.
 
 ## 5. Hybrid forecast and XAI evidence
@@ -79,12 +92,21 @@ The output distinguishes:
 - Final P50/P90 result
 - Confidence and visible forecast state
 - BI and platform model versions
-- Driver contributions with evidence references
+- Driver contributions with evidence references, feature families, and overlap treatment
 - Anomaly flags
 - Source versions
 - Limitations and data cutoff
 
 Visible states: `READY`, `COLD_START`, `STALE`, `CONFLICTING_EVIDENCE`, and `INSUFFICIENT_EVIDENCE`.
+
+Platform drivers declare `EXCLUDE_IF_BI_USED`, `RESIDUALIZED`, or `INDEPENDENT` overlap
+treatment. Disclosed overlap is excluded by default; undisclosed feature families are flagged
+as unverifiable rather than silently treated as independent.
+
+The manager-facing `XAIExplanationEvidence` artifact preserves the same tenant/store/SKU scope,
+state, interval, confidence, cutoff, positive and opposing drivers, anomaly flags, evidence
+references, source versions, and limitations. It is created deterministically before any
+narrative is requested.
 
 ## 6. Business alert
 
@@ -101,6 +123,10 @@ Lifecycle: `DETECTED`, `QUALIFIED`, `DELIVERED`, `ACKNOWLEDGED`, `SNOOZED`, `RES
 **Implementation:** `CartProposalContract` and `CartLineContract`
 
 Each line preserves the original recommendation and contains proposed/approved quantities, MOQ, pack multiple, cost, confidence, evidence references, warnings, decision, and override reason.
+
+Overrides, rejections, and removals require a structured reason. Each review transition preserves
+the original quantity and appends actor, timestamp, action, resulting quantity, reason, comment,
+and simulation status to the line review history.
 
 Cart approval requires:
 
@@ -120,7 +146,38 @@ Feedback records tenant/store/actor, target, action, reason, comment, original/f
 
 Overrides and rejections require a structured reason. Quantity overrides require the final quantity.
 
-## 9. Graceful degradation
+## 9. Governed outcome and paired evaluation
+
+**Owner:** BI-approved outcome feed or TanitHub governed platform/intake process
+**Implementation:** `GovernedDemandOutcome` and `PairedForecastEvaluationSample`
+
+Every future real label preserves tenant/store/SKU scope, completed period, actual units,
+observation time, approved source channel, source version, provenance, finality, and synthetic
+status. Direct ERP/POS ingestion is not an approved channel.
+
+BI and hybrid predictions are paired against the same outcome. Forecasts generated after the
+evaluation period begins, future cutoffs, partial outcomes, synthetic outcomes, duplicate labels,
+and cross-tenant sample sets are rejected. Manager feedback remains decision feedback and is
+never used as observed demand.
+
+The comparison reports BI and hybrid metrics separately and exposes paired deltas. It does not
+authorize model selection or rollout until cohort, sample-size, drift, and statistical policies
+are approved.
+
+## 10. Evaluation policy and release-readiness gate
+
+**Owner:** Project Owner / Principal Architect
+**Implementation:** `ForecastEvaluationReleasePolicy` and `ForecastReleaseGateDecision`
+
+The policy explicitly supplies required cohorts, minimum samples, evidence age, expected model
+versions, permitted error regression, minimum coverage, required drift checks, and optional
+statistical validation. Production values remain `[OPEN]`; test values are fixtures only.
+
+Missing, stale, future, duplicate, cross-tenant, or failed evidence blocks review with typed
+reason codes. A fully passing result is only `ELIGIBLE_FOR_OWNER_REVIEW`. Automatic and
+production release remain forbidden by contract.
+
+## 11. Graceful degradation
 
 | Condition | Required behavior |
 |---|---|
@@ -133,7 +190,7 @@ Overrides and rejections require a structured reason. Quantity overrides require
 | Invalid one-record input | Quarantine that record; preserve unrelated valid records |
 | LLM unavailable | Keep quantitative analytics and cart constraints available |
 
-## 10. Open decisions
+## 12. Open decisions
 
 - `[TO VALIDATE]` BI transport: approved file, API, or event delivery
 - `[TO VALIDATE]` BI grain and identifier mapping
@@ -143,6 +200,9 @@ Overrides and rejections require a structured reason. Quantity overrides require
 - `[OPEN]` Retention and licensing policy for external evidence
 - `[OPEN]` Durable alert/cart persistence and migrations
 - `[OPEN]` Feedback handoff contract back to BI
+- `[OPEN]` Outcome-label delivery, finality, correction, and retention policy
+- `[OPEN]` Minimum sample size, cohort coverage, drift checks, and model-selection criteria
+- `[OPEN]` Staged rollout, rollback, post-release monitoring, and final release approvers
 
 ## Step 2 acceptance criteria
 

@@ -158,7 +158,7 @@ Each summary records:
 
 ## Step 5 - Manager feedback and UX acceptance
 
-**Status:** Implemented on 2026-11-23; owner feedback pending
+**Status:** Completed and accepted on 2026-11-23
 
 ### What was done
 
@@ -192,4 +192,333 @@ Each summary records:
 ### Next
 
 - Step 6: define the simulated alert lifecycle and manager actions using the same controlled scenarios.
+
+## Step 6 - Simulated alert lifecycle
+
+**Status:** Completed and accepted on 2026-11-23
+
+### What was done
+
+- Added deterministic alert priority, tenant/store deduplication, lifecycle transitions, and audit history.
+- Added manager actions for acknowledgment, 24-hour snooze, resume, and resolution.
+- Added alert filters, grouped-event counts, recommended actions, and visible lifecycle history.
+
+### What went well
+
+- The full acknowledge, snooze, resume, and resolve sequence passed live UX testing.
+- Snoozing suppressed delivery without deleting the condition.
+- Linting, formatting, typing, JavaScript checks, and the full test suite passed.
+
+### What went wrong or remains missing
+
+- Alert actions and audit history disappear when the browser session ends.
+- Real notification channels, escalation, cooldown persistence, and authorization are not connected.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- Repeated events are grouped into one manager task.
+- Resolved alerts leave the action-required count but remain visible in history.
+- Alert priority is deterministic and never calculated by an LLM.
+
+### Alerts
+
+- Production alert actions require authenticated tenant actors and durable audit storage.
+- Alert actions cannot change forecast quantities or approve purchasing.
+
+### Next
+
+- Step 7: implement the deterministic hybrid decision slice using the controlled contracts and scenarios.
+
+## Step 7 - Deterministic hybrid decision slice
+
+**Status:** Completed and accepted on 2026-11-23
+
+### What was done
+
+- Extracted BI/platform fusion into a reusable deterministic module.
+- Added explicit forecast states, provenance, confidence, anomaly flags, and feature-overlap controls.
+- Connected the module to a dedicated orchestration node and tested all controlled scenarios.
+
+### What went well
+
+- Missing, stale, conflicting, cold-start, and normal paths remain explicit.
+- Disclosed overlapping evidence is excluded by default instead of being counted twice.
+- Targeted tests, linting, formatting, typing, and the full test suite passed.
+
+### What went wrong or remains missing
+
+- Real BI feature families, confidence meaning, freshness rules, and signal treatment are not confirmed.
+- Undisclosed driver families can only be flagged; overlap cannot yet be verified.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- Quantities remain deterministic and are never produced by the LLM.
+- Missing BI can use only an approved numerical platform fallback, visibly marked `COLD_START`.
+- Simulated results validate behavior, not forecast accuracy.
+
+### Alerts
+
+- Overlap policies require BI and model-owner validation before production use.
+- Do not connect live signals until provenance, units, freshness, and tenant scope are governed.
+
+### Next
+
+- Step 8: expose the deterministic evidence through the simulated XAI explanation layer and verify numerical consistency.
+
+## Step 8 - Simulated XAI explanation layer
+
+**Status:** Completed and accepted on 2026-11-23
+
+### What was done
+
+- Added a deterministic XAI artifact with interval, confidence, drivers, anomalies, sources, freshness, and limitations.
+- Added a dedicated XAI orchestration node and explanation provenance in the POC.
+- Added a guard that rejects simulated LLM explanations containing unverified numbers.
+
+### What went well
+
+- Forecast and explanation numbers are generated from the same governed evidence.
+- Invalid or unavailable LLM output safely uses the deterministic template.
+- All six controlled scenarios and the full quality suite passed.
+
+### What went wrong or remains missing
+
+- Explanations remain simulated; no DGX or production narrative service is connected.
+- Real BI freshness, feature attribution, and evidence-reference formats remain unconfirmed.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- The explanation summarizes numbers but cannot calculate or change them.
+- Positive and opposing drivers remain separate and retain evidence references.
+- Synthetic explanations test clarity, not forecasting accuracy.
+
+### Alerts
+
+- Production LLM output still requires prompt-injection testing, monitoring, and durable audit logs.
+- Avoid causal language unless future evidence supports a causal claim.
+
+### Next
+
+- Step 9: connect the deterministic decision and XAI artifacts to the simulated cart review and override workflow.
+
+## Step 9 - Simulated cart review and override
+
+**Status:** Completed and accepted on 2026-11-23
+
+### What was done
+
+- Added structured accept, edit, override, reject, remove, restore, and final-review behavior.
+- Preserved original quantities and added append-only simulated review history.
+- Added structured reasons and final approval gates for every cart line.
+
+### What went well
+
+- MOQ and pack constraints remain deterministic after quantity edits.
+- The cart now shows confidence, operational assumptions, reviewed counts, and excluded lines.
+- Contract, dashboard, syntax, typing, linting, and full-suite tests passed.
+
+### What went wrong or remains missing
+
+- Cart actions and audit history disappear when the browser session ends.
+- Supplier availability, delivery, price freshness, budgets, authentication, and B2B submission remain simulated.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- Changed quantities must be recorded as overrides, not silently accepted.
+- Rejected and removed lines preserve the original proposal and approve zero units.
+- Final POC approval creates no order or idempotency key.
+
+### Alerts
+
+- Production approval requires atomic revalidation and authenticated purchaser authorization.
+- Browser-session audit history is not a production immutable audit log.
+
+### Next
+
+- Step 10: define and test the contract slice for future BI results and production persistence adapters without connecting live systems.
+
+## Step 10 - BI intake and persistence contract slice
+
+**Status:** Completed and accepted on 2026-11-23
+
+### What was done
+
+- Added transport-neutral BI batch contracts, per-record validation, quarantine outcomes, and SHA-256 deduplication.
+- Added tenant-explicit persistence ports with in-memory test adapters only.
+- Added visible stale quality, duplicate-record detection, and explicit reprocessing behavior.
+
+### What went well
+
+- One invalid BI row no longer blocks unrelated valid rows in the new contract path.
+- Cross-tenant records and future cutoffs are blocked with stable error codes.
+- Contract, linting, formatting, typing, and full-suite tests passed.
+
+### What went wrong or remains missing
+
+- BI transport, delivery schedule, final schema, confidence meaning, and feature disclosure remain unconfirmed.
+- PostgreSQL, quarantine storage, atomic persistence, retention, and monitoring are not implemented.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- Stale BI results remain visible as stale instead of being silently discarded.
+- Duplicate batches are skipped for 24 hours unless explicit reprocessing is requested.
+- In-memory repositories are contract tests, not production persistence.
+
+### Alerts
+
+- Do not build a mandatory CSV or API transport until the BI delivery method is confirmed.
+- Production persistence requires RLS, transactions, durable watermarks, and quarantine auditability.
+
+### Next
+
+- Step 11: define the external moving-market evidence adapter contract and simulated freshness/decay behavior.
+
+## Step 11 - External market evidence and decay
+
+**Status:** Completed and accepted on 2026-11-23
+
+### What was done
+
+- Added simulated provider contracts for weather, trends, social, events, and influencer evidence.
+- Added deterministic freshness, decay, confidence weighting, provenance, and conflict detection.
+- Added moving-market freshness and provenance details to the POC evidence view.
+
+### What went well
+
+- Future, active, expired, undisclosed, and conflicting evidence remain explicit.
+- Tenant, store, geography, entity, source, and feature-family boundaries are preserved.
+- Contract, dashboard, syntax, linting, formatting, typing, and full-suite tests passed.
+
+### What went wrong or remains missing
+
+- No live weather, web-trend, social-media, event, or influencer provider is connected.
+- Provider selection, licensing, refresh schedules, decay policies, and confidence calibration remain unconfirmed.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- Market evidence remains normalized evidence and does not directly create forecast units.
+- Missing or expired signals are omitted or disclosed; an LLM cannot replace them.
+- Opposing active signals are flagged instead of silently averaged.
+
+### Alerts
+
+- Live providers require licensing, privacy, prompt-injection, provenance, and outage review.
+- Signal-to-unit translation requires a separately approved deterministic model and evaluation plan.
+
+### Next
+
+- Step 12: define deterministic market-feature fusion inputs and evaluation metrics without training on unavailable historical sales.
+
+## Step 12 - Market features and proxy evaluation
+
+**Status:** Completed and accepted on 2026-11-24
+
+### What was done
+
+- Added unit-free deterministic market feature vectors grouped by governed feature family.
+- Added readiness and snapshot-stability proxy metrics for use without sales labels.
+- Blocked governed accuracy evaluation when outcomes are missing or synthetic.
+
+### What went well
+
+- Available, missing, and conflicting feature families remain distinct.
+- Tenant, store, entity, provenance, freshness, and source versions stay attached.
+- Contract, dashboard, syntax, linting, formatting, typing, and full-suite tests passed.
+
+### What went wrong or remains missing
+
+- No historical sales outcomes or BI result history exists for accuracy evaluation.
+- No market-feature-to-demand-unit model is trained or approved.
+- The live PostgreSQL RLS test was skipped because no local database was available.
+
+### Notes and feedback
+
+- Readiness and stability are proxy metrics, not forecast performance.
+- Synthetic evidence can validate workflow behavior but cannot prove improvement.
+- Conflicting evidence produces no aggregate feature value.
+
+### Alerts
+
+- Do not report WMAPE, bias, RMSE, calibration, or uplift until governed real outcomes exist.
+- Feature-to-unit translation requires a separately approved model, labels, and evaluation design.
+
+### Next
+
+- Step 13: define the future outcome-feedback and evaluation contract for comparing BI baseline and hybrid results when real labels become available.
+
+## Step 13 - Outcome feedback and evaluation contract
+
+**Status:** Completed and accepted on 2026-11-24
+
+### What was done
+
+- Added governed real-outcome and paired BI/hybrid evaluation contracts.
+- Added deterministic comparison of separate BI and hybrid accuracy reports.
+- Added leakage, finality, synthetic-label, duplicate-label, and tenant-isolation gates.
+
+### What went well
+
+- Both forecasts use the same finalized store-SKU outcome and preserve full provenance.
+- Manager feedback remains separate from observed demand.
+- The POC clearly states that it is waiting for governed real outcomes.
+
+### What went wrong or remains missing
+
+- No real outcome labels, BI history, cohort policy, or approved minimum sample size exists.
+- No live persistence, outcome adapter, or scheduled evaluation job is implemented.
+
+### Notes and feedback
+
+- Metric deltas describe only the evaluated paired sample.
+- Model selection and rollout claims remain blocked pending an approved evaluation policy.
+
+### Alerts
+
+- Do not use synthetic or partial outcomes for accuracy claims.
+- Do not convert manager feedback or cart overrides into demand labels.
+
+### Next
+
+- Step 14: define the production-ready evaluation policy, cohort coverage, minimum samples, drift checks, and release decision gates.
+
+## Step 14 - Evaluation policy and release gates
+
+**Status:** Implemented on 2026-11-24; owner feedback pending
+
+### What was done
+
+- Added configurable cohort, sample, freshness, model-version, performance, coverage, drift, and statistical gates.
+- Added explicit blocked reason codes and an owner-review eligibility state.
+- Added a visible blocked release-gate state to the POC.
+
+### What went well
+
+- Missing, stale, duplicate, future, cross-tenant, or failed evidence closes the gate.
+- Passing all checks still requires human owner review and cannot authorize production release.
+- Thresholds remain explicit policy inputs rather than hidden constants.
+
+### What went wrong or remains missing
+
+- Production cohort definitions, thresholds, drift method, statistical method, and approvers are not confirmed.
+- No governed real outcomes or production evaluation jobs exist.
+
+### Notes and feedback
+
+- Unit-test thresholds are fixtures only and are not business policy.
+- A new ADR is unnecessary until an irreversible framework or final production policy is selected.
+
+### Alerts
+
+- Do not convert `ELIGIBLE_FOR_OWNER_REVIEW` into automatic approval.
+- Do not publish model-improvement claims before owner-approved policy and real evidence pass.
+
+### Next
+
+- Step 15: define the owner review, staged rollout, rollback, and post-release monitoring workflow.
 

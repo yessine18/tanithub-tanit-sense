@@ -55,6 +55,30 @@ def create_application() -> FastAPI:
             },
         )
 
+    @application.get("/styles.css", include_in_schema=False)
+    @application.get("/dashboard/styles.css", include_in_schema=False)
+    async def serve_root_styles() -> FileResponse:
+        return FileResponse(
+            _DASHBOARD_DIR / "styles.css",
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
+    @application.get("/poc-data.js", include_in_schema=False)
+    @application.get("/dashboard/poc-data.js", include_in_schema=False)
+    async def serve_root_data() -> FileResponse:
+        return FileResponse(
+            _DASHBOARD_DIR / "poc-data.js",
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
+    @application.get("/app.js", include_in_schema=False)
+    @application.get("/dashboard/app.js", include_in_schema=False)
+    async def serve_root_app() -> FileResponse:
+        return FileResponse(
+            _DASHBOARD_DIR / "app.js",
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+
     @application.get("/metrics", include_in_schema=False)
     async def prometheus_metrics() -> Response:
         return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)

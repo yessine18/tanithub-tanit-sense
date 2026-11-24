@@ -12,6 +12,7 @@ from tanit_sense.agents.prompt_templates import (
     NarrativeOutput,
     build_deterministic_template_narrative,
     build_reasoning_messages,
+    narrative_uses_only_verified_numbers,
 )
 from tanit_sense.core.config import settings
 from tanit_sense.core.exceptions import UpstreamSourcingException
@@ -86,6 +87,8 @@ class DGXInferenceClient:
             data = resp.json()
             content = data["choices"][0]["message"]["content"]
             narrative = NarrativeOutput.model_validate_json(content)
+            if not narrative_uses_only_verified_numbers(narrative, facts):
+                raise ValueError("DGX narrative introduced an unverified numerical value")
             return narrative, True
         except Exception as exc:
             logger.warning("DGX Spark inference fallback triggered (%s)", exc)

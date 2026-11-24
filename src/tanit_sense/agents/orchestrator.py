@@ -20,6 +20,7 @@ from tanit_sense.agents.tools import (
     PolicyGateResult,
     RestockCardPayload,
     StoreCandidateContext,
+    XAIExplanationEvidence,
 )
 from tanit_sense.core.config import settings
 from tanit_sense.domain.replenishment import (
@@ -27,6 +28,8 @@ from tanit_sense.domain.replenishment import (
     ReplenishmentInput,
     ReplenishmentSolver,
 )
+from tanit_sense.forecasting.hybrid import build_hybrid_forecast
+from tanit_sense.forecasting.xai import build_xai_evidence
 
 
 class OrchestratorState(TypedDict, total=False):
@@ -34,6 +37,7 @@ class OrchestratorState(TypedDict, total=False):
     recommendation_id: UUID
     min_confidence_threshold: float
     forecast: HybridForecastEvidence
+    xai: XAIExplanationEvidence
     replenishment: ReplenishmentDecision
     policy_gate: PolicyGateResult
     terminal_status: str
@@ -68,6 +72,7 @@ def _facts(state: OrchestratorState) -> dict[str, object]:
     candidate = state["candidate"]
     forecast = state["forecast"]
     replenishment = state["replenishment"]
+    xai = state["xai"]
     return {
         "sku_bcu": sanitize_untrusted_text(candidate.sku_bcu, max_len=64),
         "product_title": sanitize_untrusted_text(candidate.product_title, max_len=80),
@@ -78,6 +83,11 @@ def _facts(state: OrchestratorState) -> dict[str, object]:
         "final_p90_units": forecast.final_p90_units,
         "confidence_score": forecast.confidence_score,
         "drivers": [driver.model_dump() for driver in forecast.drivers],
+        "xai_source_summary": xai.source_summary,
+        "xai_interval_low_units": xai.interval_low_units,
+        "xai_interval_high_units": xai.interval_high_units,
+        "xai_anomaly_flags": xai.anomaly_flags,
+        "xai_evidence_references": xai.evidence_references,
         "limitations": forecast.limitations,
         "effective_inventory": replenishment.effective_inventory,
         "reorder_point": replenishment.reorder_point,
@@ -108,76 +118,17 @@ class RestockOrchestrator:
     def _node_contract_check(state: OrchestratorState) -> dict[str, Any]:
         candidate = state["candidate"]
         bi = candidate.bi_forecast
-        limitations = list(candidate.limitations)
-
-        if candidate.evidence_conflict:
-            forecast_state = ForecastState.CONFLICTING_EVIDENCE
-        elif bi is not None and candidate.current_date > bi.valid_until:
-            forecast_state = ForecastState.STALE
-            limitations.append("BI result is past its declared validity window")
-        elif bi is None and candidate.platform_forecast_p50_units is None:
-            forecast_state = ForecastState.INSUFFICIENT_EVIDENCE
-            limitations.append("No BI result or approved platform forecast is available")
-        elif bi is None or bi.cold_start:
-            forecast_state = ForecastState.COLD_START
-        else:
-            forecast_state = ForecastState.READY
-
         if bi is not None and bi.data_cutoff > candidate.current_date:
             raise ValueError("BI result data_cutoff cannot be in the future")
+        return {}
 
-        horizon = bi.horizon_days if bi is not None else 7
-        baseline_p50 = bi.p50_units if bi is not None else None
-        baseline_p90 = bi.p90_units if bi is not None else None
-        if bi is None and candidate.platform_forecast_p50_units is not None:
-            final_p50 = candidate.platform_forecast_p50_units
-            final_p90 = candidate.platform_forecast_p90_units or final_p50
-            adjustment = final_p50
-        elif bi is not None:
-            adjustment = candidate.platform_adjustment_units
-            final_p50 = max(0.0, bi.p50_units + adjustment)
-            final_p90 = max(final_p50, bi.p90_units + adjustment)
-        else:
-            adjustment = 0.0
-            final_p50 = final_p90 = 0.0
+    @staticmethod
+    def _node_hybrid_fusion(state: OrchestratorState) -> dict[str, Any]:
+        return {"forecast": build_hybrid_forecast(state["candidate"])}
 
-        confidence_values = [
-            value
-            for value in (
-                bi.confidence_score if bi is not None else None,
-                candidate.platform_confidence_score,
-            )
-            if value is not None
-        ]
-        confidence = min(confidence_values) if confidence_values else 0.0
-        return {
-            "forecast": HybridForecastEvidence(
-                tenant_id=candidate.tenant_id,
-                store_id=candidate.store_id,
-                sku_bcu=candidate.sku_bcu,
-                state=forecast_state,
-                horizon_days=horizon,
-                bi_baseline_p50_units=baseline_p50,
-                bi_baseline_p90_units=baseline_p90,
-                platform_adjustment_units=adjustment,
-                final_p50_units=final_p50,
-                final_p90_units=final_p90,
-                confidence_score=confidence,
-                bi_model_version=bi.model_version if bi is not None else None,
-                platform_model_version=candidate.platform_model_version,
-                data_cutoff=bi.data_cutoff if bi is not None else candidate.current_date,
-                drivers=candidate.drivers,
-                source_versions={
-                    key: value
-                    for key, value in {
-                        "bi_model": bi.model_version if bi is not None else None,
-                        "platform_model": candidate.platform_model_version,
-                    }.items()
-                    if value is not None
-                },
-                limitations=limitations,
-            )
-        }
+    @staticmethod
+    def _node_xai(state: OrchestratorState) -> dict[str, Any]:
+        return {"xai": build_xai_evidence(state["forecast"])}
 
     @staticmethod
     def _node_constraint_solver(state: OrchestratorState) -> dict[str, Any]:
@@ -295,6 +246,7 @@ class RestockOrchestrator:
             batch_date=candidate.current_date,
             status=status,
             forecast=state["forecast"],
+            xai=state["xai"],
             replenishment=state["replenishment"],
             narrative=narrative,
             used_dgx_llm=used_llm,
@@ -313,12 +265,16 @@ class RestockOrchestrator:
     def _compile_graph(self) -> Any:
         builder: StateGraph[OrchestratorState] = StateGraph(OrchestratorState)
         builder.add_node("node_contract_check", self._node_contract_check)
+        builder.add_node("node_hybrid_fusion", self._node_hybrid_fusion)
+        builder.add_node("node_xai", self._node_xai)
         builder.add_node("node_constraint_solver", self._node_constraint_solver)
         builder.add_node("node_policy_gate", self._node_policy_gate)
         builder.add_node("node_context_reasoning", self._node_context_reasoning)
         builder.add_node("node_cart_prepare", self._node_cart_prepare)
         builder.set_entry_point("node_contract_check")
-        builder.add_edge("node_contract_check", "node_constraint_solver")
+        builder.add_edge("node_contract_check", "node_hybrid_fusion")
+        builder.add_edge("node_hybrid_fusion", "node_xai")
+        builder.add_edge("node_xai", "node_constraint_solver")
         builder.add_edge("node_constraint_solver", "node_policy_gate")
         builder.add_conditional_edges(
             "node_policy_gate",

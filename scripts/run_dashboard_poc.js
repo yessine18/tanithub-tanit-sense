@@ -17,16 +17,28 @@ const contentTypes = {
 };
 
 function resolveAsset(urlPath) {
-  if (urlPath === "/" || urlPath === "/dashboard" || urlPath === "/dashboard/") {
+  // Strip query string if present
+  const cleanPath = urlPath.split("?")[0];
+
+  if (cleanPath === "/" || cleanPath === "/dashboard" || cleanPath === "/dashboard/" || cleanPath === "/index.html") {
     return path.join(dashboardRoot, "index.html");
   }
 
-  const prefix = "/dashboard/static/";
-  if (!urlPath.startsWith(prefix)) return null;
+  let requestedName = null;
+  const staticPrefix = "/dashboard/static/";
+  const dashboardPrefix = "/dashboard/";
 
-  const requestedName = decodeURIComponent(urlPath.slice(prefix.length));
+  if (cleanPath.startsWith(staticPrefix)) {
+    requestedName = decodeURIComponent(cleanPath.slice(staticPrefix.length));
+  } else if (cleanPath.startsWith(dashboardPrefix)) {
+    requestedName = decodeURIComponent(cleanPath.slice(dashboardPrefix.length));
+  } else if (cleanPath.startsWith("/")) {
+    requestedName = decodeURIComponent(cleanPath.slice(1));
+  }
+
   if (!requestedName || requestedName !== path.basename(requestedName)) return null;
-  return path.join(dashboardRoot, requestedName);
+  const targetPath = path.join(dashboardRoot, requestedName);
+  return fs.existsSync(targetPath) ? targetPath : null;
 }
 
 const server = http.createServer((request, response) => {
@@ -35,7 +47,7 @@ const server = http.createServer((request, response) => {
 
   if (!assetPath) {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    response.end("Not found");
+    response.end("Not found: " + requestUrl.pathname);
     return;
   }
 
@@ -49,7 +61,10 @@ const server = http.createServer((request, response) => {
     }
 
     response.writeHead(200, {
-      "Cache-Control": "no-store",
+      "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+      "Pragma": "no-cache",
+      "Expires": "0",
+      "Access-Control-Allow-Origin": "*",
       "Content-Type": contentTypes[path.extname(assetPath).toLowerCase()] || "application/octet-stream",
     });
     response.end(contents);
