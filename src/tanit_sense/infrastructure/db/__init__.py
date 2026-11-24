@@ -1,10 +1,13 @@
 """PostgreSQL models, async sessions, and RLS enforcement."""
 
 from tanit_sense.infrastructure.db.base import Base
+from tanit_sense.infrastructure.db.bi_intake_repository import PostgresBIIntakeRepository
 from tanit_sense.infrastructure.db.models import (
     AlertModel,
     AuditLogModel,
     BIForecastResultModel,
+    BIIntakeBatchModel,
+    BIIntakeQuarantineModel,
     ExternalMarketEvidenceModel,
     HybridForecastModel,
     PlatformSignalModel,
@@ -31,10 +34,13 @@ __all__ = [
     "AlertModel",
     "AuditLogModel",
     "BIForecastResultModel",
+    "BIIntakeBatchModel",
+    "BIIntakeQuarantineModel",
     "Base",
     "ExternalMarketEvidenceModel",
     "HybridForecastModel",
     "PlatformSignalModel",
+    "PostgresBIIntakeRepository",
     "ProductB2BModel",
     "PurchaseOrderModel",
     "RecommendationModel",

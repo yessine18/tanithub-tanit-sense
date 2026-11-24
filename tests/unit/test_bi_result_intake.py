@@ -6,6 +6,12 @@ from uuid import UUID, uuid4
 
 import pytest
 
+from tanit_sense.infrastructure.db import (
+    BIForecastResultModel,
+    BIIntakeBatchModel,
+    BIIntakeQuarantineModel,
+    PostgresBIIntakeRepository,
+)
 from tanit_sense.ingestion.bi_result_intake import (
     InMemoryBatchWatermarkStore,
     InMemoryBIForecastResultRepository,
@@ -186,3 +192,69 @@ def test_repository_port_keeps_tenants_isolated_and_returns_latest() -> None:
 
     with pytest.raises(ValueError, match="cross-tenant"):
         repository.save_batch(other_tenant, outcome.accepted)
+
+
+@pytest.mark.asyncio
+async def test_postgres_repository_stages_batch_results_and_quarantine_atomically() -> None:
+    class _Session:
+        def __init__(self) -> None:
+            self.added: list[object] = []
+            self.flushed = False
+
+        def add(self, item: object) -> None:
+            self.added.append(item)
+
+        async def flush(self) -> None:
+            self.flushed = True
+
+    tenant_id = uuid4()
+    valid = _row(tenant_id, uuid4())
+    invalid = _row(tenant_id, uuid4(), sku="SKU-BAD")
+    invalid["p90_units"] = 1
+    rows = [valid, invalid]
+    outcome = process_bi_result_rows(
+        rows,
+        raw_batch_bytes=_bytes(rows),
+        expected_tenant_id=tenant_id,
+        received_at=RECEIVED_AT,
+        current_date=CURRENT_DATE,
+        watermark_store=InMemoryBatchWatermarkStore(),
+    )
+    session = _Session()
+    repository = PostgresBIIntakeRepository(session)  # type: ignore[arg-type]
+
+    await repository.save_outcome(tenant_id=tenant_id, outcome=outcome)
+
+    assert session.flushed is True
+    assert sum(isinstance(item, BIIntakeBatchModel) for item in session.added) == 1
+    assert sum(isinstance(item, BIForecastResultModel) for item in session.added) == 1
+    assert sum(isinstance(item, BIIntakeQuarantineModel) for item in session.added) == 1
+    stored_result = next(item for item in session.added if isinstance(item, BIForecastResultModel))
+    assert stored_result.tenant_id == tenant_id
+    assert stored_result.batch_id == outcome.batch_id
+    assert stored_result.quality_state == BIRecordQualityState.FRESH.value
+
+
+@pytest.mark.asyncio
+async def test_postgres_repository_rejects_cross_tenant_outcome() -> None:
+    class _Session:
+        def add(self, item: object) -> None:
+            raise AssertionError(f"unexpected write: {item}")
+
+        async def flush(self) -> None:
+            raise AssertionError("unexpected flush")
+
+    tenant_id = uuid4()
+    rows = [_row(tenant_id, uuid4())]
+    outcome = process_bi_result_rows(
+        rows,
+        raw_batch_bytes=_bytes(rows),
+        expected_tenant_id=tenant_id,
+        received_at=RECEIVED_AT,
+        current_date=CURRENT_DATE,
+        watermark_store=InMemoryBatchWatermarkStore(),
+    )
+    repository = PostgresBIIntakeRepository(_Session())  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError, match="cross-tenant"):
+        await repository.save_outcome(tenant_id=uuid4(), outcome=outcome)

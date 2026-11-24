@@ -8,6 +8,8 @@ TENANT_SCOPED_TABLES: tuple[str, ...] = (
     "supplier_catalog",
     "store_profiles",
     "platform_signals",
+    "bi_intake_batches",
+    "bi_intake_quarantine",
     "bi_forecast_results",
     "hybrid_forecasts",
     "business_alerts",

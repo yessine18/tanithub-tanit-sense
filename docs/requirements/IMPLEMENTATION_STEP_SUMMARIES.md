@@ -557,3 +557,39 @@ Each summary records:
 
 - Owner review of Steps 14 and 15, then validate production policy inputs before any deployment work.
 
+## Step 16 - Production foundation
+
+**Status:** Completed and accepted on 2026-11-24
+
+### What was done
+
+- Added durable, tenant-scoped BI batch, accepted-result, and quarantine evidence.
+- Added active PostgreSQL/Redis readiness checks and fail-closed production lock selection.
+- Added RLS, migration, provenance, CORS, and purchasing-role hardening.
+
+### What went well
+
+- No live BI, ERP, purchasing, or deployment integration was introduced.
+- Cross-tenant writes, missing dependencies, and non-durable production locks fail closed.
+- Legacy BI rows are retained and explicitly labeled instead of receiving invented provenance.
+
+### What went wrong or remains missing
+
+- No local PostgreSQL service was available for the live migration and RLS penetration test.
+- BI transport, retention, production origins, secrets, and operational owners remain open.
+
+### Notes and feedback
+
+- The POC remains simulated; this work prepares the persistence boundary only.
+- Readiness proves dependency availability, not forecast quality or evidence freshness.
+
+### Alerts
+
+- Do not expose BI intake or deploy until its authentication and operating policy are approved.
+- Test backup restoration and migration rollback on the target PostgreSQL environment first.
+
+### Next
+
+- Owner review of Step 16, then choose the next approved slice: BI intake API security or persistent
+  store-profile onboarding.
+

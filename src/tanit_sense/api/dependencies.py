@@ -55,8 +55,10 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 @lru_cache(maxsize=1)
 def get_idempotency_store() -> IdempotencyStore:
-    """Lazily initialize resilient Redis/Memory idempotency store."""
+    """Use durable Redis in production; permit memory fallback only for local POC work."""
     redis_cache = RedisIdempotencyCache.from_url(settings.REDIS_URL)
+    if settings.ENVIRONMENT.lower() in {"production", "staging"}:
+        return redis_cache
     fallback = InMemoryIdempotencyCache()
     return ResilientIdempotencyCache(redis_cache, fallback)
 

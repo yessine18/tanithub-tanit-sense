@@ -317,7 +317,6 @@ async def get_decision_principal(
     allowed_roles = {
         PlatformRole.TENANT_PURCHASER,
         PlatformRole.TENANT_ADMIN,
-        PlatformRole.PLATFORM_ADMIN,
     }
     if (
         principal.subscription_tier == SubscriptionTier.STARTER

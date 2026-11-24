@@ -24,6 +24,9 @@ class Settings(BaseSettings):
         default="dev-secret-key-replace-in-production-64chars-min-length-required"
     )
     API_V1_STR: str = "/api/v1"
+    CORS_ALLOWED_ORIGINS: list[str] = Field(
+        default_factory=lambda: ["http://localhost:8000", "http://127.0.0.1:8000"]
+    )
 
     # Multi-Tenant Database
     DATABASE_URL: str = Field(
@@ -32,6 +35,7 @@ class Settings(BaseSettings):
 
     # Redis Cache & Broker
     REDIS_URL: str = Field(default="redis://localhost:6379/0")
+    READINESS_TIMEOUT_SECONDS: float = Field(default=2.0, gt=0.0, le=10.0)
 
     # Ingestion Directories
     DATA_INTAKE_DIR: str = "data/intake"

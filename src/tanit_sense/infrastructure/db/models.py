@@ -104,20 +104,69 @@ class PlatformSignalModel(Base, TenantScopedMixin):
 
 class BIForecastResultModel(Base, TenantScopedMixin):
     __tablename__ = "bi_forecast_results"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "business_key", name="uq_bi_result_business_key"),
+    )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    batch_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("bi_intake_batches.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
     store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    sku_bcu: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    grain: Mapped[str] = mapped_column(String(32), nullable=False)
+    sku_bcu: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    category_id: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
     horizon_days: Mapped[int] = mapped_column(Integer, nullable=False)
     generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     data_cutoff: Mapped[date] = mapped_column(Date, nullable=False)
     valid_until: Mapped[date] = mapped_column(Date, nullable=False)
+    source_system: Mapped[str] = mapped_column(String(80), nullable=False)
     model_version: Mapped[str] = mapped_column(String(120), nullable=False)
     p50_units: Mapped[float] = mapped_column(Float, nullable=False)
     p90_units: Mapped[float] = mapped_column(Float, nullable=False)
     confidence_score: Mapped[float] = mapped_column(Float, nullable=False)
+    confidence_definition: Mapped[str] = mapped_column(String(240), nullable=False)
+    calibration_method: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    unit: Mapped[str] = mapped_column(String(16), nullable=False)
     cold_start: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     feature_families_json: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    quality_state: Mapped[str] = mapped_column(String(24), nullable=False)
+    business_key: Mapped[str] = mapped_column(String(500), nullable=False)
+
+
+class BIIntakeBatchModel(Base, TenantScopedMixin):
+    __tablename__ = "bi_intake_batches"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    file_sha256: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    reprocessed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    accepted_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    quarantined_count: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class BIIntakeQuarantineModel(Base, TenantScopedMixin):
+    __tablename__ = "bi_intake_quarantine"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "batch_id", "row_number", name="uq_bi_quarantine_row"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    batch_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("bi_intake_batches.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    row_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    error_code: Mapped[str] = mapped_column(String(40), nullable=False)
+    message: Mapped[str] = mapped_column(String(500), nullable=False)
+    raw_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
 
 
 class ExternalMarketEvidenceModel(Base):
