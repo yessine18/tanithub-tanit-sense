@@ -704,3 +704,38 @@ Each summary records:
 - Owner review of Step 19, then choose between real identity-provider evaluation and the next
   backend contract slice.
 
+## Step 20 - Tenant-scoped store-agent context
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added a reusable context contract for the logical agent associated with each store.
+- Added a read-only authenticated endpoint that loads profile, preferences, constraints, and state.
+- Added stable agent identity and explicit active, cold-start, pre-opening, and inactive routing.
+
+### What went well
+
+- The backend contract is independent of the temporary POC frontend.
+- Tenant and store identity come from authentication and fail closed on mismatches.
+- One governed template serves every store without copied code or uncontrolled LLM memory.
+
+### What went wrong or remains missing
+
+- No workflow execution, persistent agent memory, real AI, or multi-store organization model exists.
+- Cross-store intelligence remains disabled because its privacy and cohort policy is unapproved.
+
+### Notes and feedback
+
+- Manager preferences remain constraints, not demand evidence.
+- The same store agent is loaded for authorized store users while preserving their individual role.
+
+### Alerts
+
+- Never allow a store-scoped request to query another tenant's raw records.
+- Do not activate peer-store features before aggregation and privacy rules are approved.
+
+### Next
+
+- Owner review of Step 20, then connect this context to the deterministic orchestration entry point.
+
