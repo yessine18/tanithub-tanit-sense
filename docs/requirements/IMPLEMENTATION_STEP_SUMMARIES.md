@@ -879,3 +879,38 @@ Each summary records:
 
 - Owner review of Step 24, then add durable workflow-result persistence and retrieval contracts.
 
+## Step 25 - Durable workflow-result persistence
+
+**Status:** Completed; awaiting owner acceptance
+
+### What was done
+
+- Added immutable PostgreSQL storage for completed and blocked deterministic workflow results.
+- Added RLS, checksum verification, idempotent create-only persistence, and a reversible migration.
+- Added authenticated read-only retrieval by workflow-run ID.
+
+### What went well
+
+- Identical retries do not duplicate results; changed retries and tampering fail closed.
+- Browser clients cannot create, modify, delete, or choose the result tenant.
+- Stored artifacts preserve trace, provenance, forecast, XAI, limitations, and blocked reasons.
+
+### What went wrong or remains missing
+
+- No local PostgreSQL service was available to execute the migration and live trigger/RLS test.
+- Retention, archival, deletion, listing, and background-execution policies remain open.
+
+### Notes and feedback
+
+- Result retrieval is backend-stack independent and safe for a future TanitHub frontend.
+- Persistence adds no LLM narrative, alert, cart, approval, or purchasing authority.
+
+### Alerts
+
+- Run migration upgrade/downgrade and RLS penetration tests on the target PostgreSQL environment.
+- Approve retention/legal-deletion policy before treating database immutability as permanent policy.
+
+### Next
+
+- Owner review of Step 25, then define the authenticated workflow execution API and rate limits.
+

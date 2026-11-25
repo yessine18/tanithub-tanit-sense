@@ -17,6 +17,7 @@ from tanit_sense.infrastructure.db.models import (
     StoreProfileModel,
     SupplierCatalogModel,
     TenantModel,
+    WorkflowResultModel,
 )
 from tanit_sense.infrastructure.db.rls import (
     TENANT_SCOPED_TABLES,
@@ -31,6 +32,10 @@ from tanit_sense.infrastructure.db.session import (
 )
 from tanit_sense.infrastructure.db.store_profile_repository import (
     PostgresStoreProfileRepository,
+)
+from tanit_sense.infrastructure.db.workflow_result_repository import (
+    PostgresWorkflowResultRepository,
+    WorkflowResultIntegrityError,
 )
 
 __all__ = [
@@ -52,10 +57,13 @@ __all__ = [
     "SupplierCatalogModel",
     "TENANT_SCOPED_TABLES",
     "TenantModel",
+    "WorkflowResultIntegrityError",
+    "WorkflowResultModel",
     "create_async_engine_from_url",
     "create_session_factory",
     "disable_rls_statements",
     "enable_rls_statements",
     "get_tenant_session",
     "set_tenant_context",
+    "PostgresWorkflowResultRepository",
 ]

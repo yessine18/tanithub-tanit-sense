@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, Protocol, TypedDict
+from uuid import UUID
 
 from langgraph.graph import END, StateGraph
 
@@ -25,6 +26,15 @@ class ForecastXAIState(TypedDict, total=False):
     execution_state: DeterministicForecastExecutionState
     forecast: HybridForecastEvidence
     xai: XAIExplanationEvidence
+
+
+class WorkflowResultWriter(Protocol):
+    async def save(
+        self,
+        *,
+        tenant_id: UUID,
+        result: DeterministicForecastXAIResult,
+    ) -> tuple[DeterministicForecastXAIResult, bool]: ...
 
 
 class DeterministicForecastXAIOrchestrator:
@@ -116,5 +126,19 @@ class DeterministicForecastXAIOrchestrator:
             quantitative_output_produced=True,
         )
 
+    async def run_and_persist(
+        self,
+        readiness: CandidateReadinessResult,
+        *,
+        repository: WorkflowResultWriter,
+    ) -> tuple[DeterministicForecastXAIResult, bool]:
+        """Execute the deterministic slice and durably create its immutable result."""
+        result = await self.run(readiness)
+        return await repository.save(tenant_id=readiness.tenant_id, result=result)
 
-__all__ = ["DeterministicForecastXAIOrchestrator", "ForecastXAIState"]
+
+__all__ = [
+    "DeterministicForecastXAIOrchestrator",
+    "ForecastXAIState",
+    "WorkflowResultWriter",
+]

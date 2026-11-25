@@ -208,6 +208,24 @@ class HybridForecastModel(Base, TenantScopedMixin):
     )
 
 
+class WorkflowResultModel(Base, TenantScopedMixin):
+    """Immutable deterministic workflow artifact keyed by its public run identifier."""
+
+    __tablename__ = "workflow_results"
+    __table_args__ = (UniqueConstraint("tenant_id", "trace_id", name="uq_workflow_result_trace"),)
+
+    workflow_run_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    store_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    trace_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    execution_state: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    forecast_state: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    sku_bcu: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    contract_version: Mapped[str] = mapped_column(String(16), nullable=False)
+    result_json: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    result_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
 class AlertModel(Base, TenantScopedMixin):
     __tablename__ = "business_alerts"
     __table_args__ = (UniqueConstraint("tenant_id", "deduplication_key", name="uq_alert_dedup"),)

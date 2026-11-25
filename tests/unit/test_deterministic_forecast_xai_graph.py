@@ -109,3 +109,26 @@ async def test_blocked_candidate_stops_before_forecast_and_xai() -> None:
     assert result.xai is None
     assert result.quantitative_output_produced is False
     assert result.llm_used is False
+
+
+@pytest.mark.asyncio
+async def test_graph_can_persist_result_through_create_only_port() -> None:
+    readiness = _blocked()
+
+    class _Writer:
+        def __init__(self) -> None:
+            self.saved = None
+
+        async def save(self, *, tenant_id, result):
+            assert tenant_id == readiness.tenant_id
+            self.saved = result
+            return result, True
+
+    writer = _Writer()
+    stored, created = await DeterministicForecastXAIOrchestrator().run_and_persist(
+        readiness,
+        repository=writer,
+    )
+    assert created is True
+    assert writer.saved == stored
+    assert stored.workflow_run_id == readiness.workflow_run_id
