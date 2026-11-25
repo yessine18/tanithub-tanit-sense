@@ -1,6 +1,6 @@
 # Step 23 - Governed Candidate-Readiness Gate
 
-> **Status:** `[COMPLETED - AWAITING OWNER ACCEPTANCE]`
+> **Status:** `[COMPLETED AND ACCEPTED]` on 2026-11-25
 > **Date:** 2026-11-25
 > **Scope:** Evidence-to-candidate mapping; no live adapters or workflow execution
 

@@ -811,7 +811,7 @@ Each summary records:
 
 ## Step 23 - Governed candidate-readiness gate
 
-**Status:** Completed; awaiting owner acceptance
+**Status:** Completed and accepted on 2026-11-25
 
 ### What was done
 
