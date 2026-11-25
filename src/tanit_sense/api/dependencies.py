@@ -20,6 +20,11 @@ from tanit_sense.infrastructure.db.session import (
     create_session_factory,
     get_tenant_session,
 )
+from tanit_sense.infrastructure.rate_limit import (
+    InMemoryWorkflowRateLimiter,
+    RedisWorkflowRateLimiter,
+    WorkflowRateLimiter,
+)
 
 
 class ResilientIdempotencyCache:
@@ -61,6 +66,21 @@ def get_idempotency_store() -> IdempotencyStore:
         return redis_cache
     fallback = InMemoryIdempotencyCache()
     return ResilientIdempotencyCache(redis_cache, fallback)
+
+
+@lru_cache(maxsize=1)
+def get_workflow_rate_limiter() -> WorkflowRateLimiter:
+    """Require Redis in deployed environments; local POC uses isolated memory state."""
+    if settings.ENVIRONMENT.lower() in {"production", "staging"}:
+        return RedisWorkflowRateLimiter.from_url(
+            settings.REDIS_URL,
+            limit=settings.WORKFLOW_RATE_LIMIT_REQUESTS,
+            window_seconds=settings.WORKFLOW_RATE_LIMIT_WINDOW_SECONDS,
+        )
+    return InMemoryWorkflowRateLimiter(
+        limit=settings.WORKFLOW_RATE_LIMIT_REQUESTS,
+        window_seconds=settings.WORKFLOW_RATE_LIMIT_WINDOW_SECONDS,
+    )
 
 
 async def get_tenant_db_session(

@@ -914,3 +914,39 @@ Each summary records:
 
 - Owner review of Step 25, then define the authenticated workflow execution API and rate limits.
 
+## Step 26 - Authenticated workflow execution API
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added an authenticated API that accepts workflow scope only and runs the server-side coordinator.
+- Added tenant/user rate limiting with mandatory Redis in production and local memory in development.
+- Connected server-side provider inputs through readiness, forecast/XAI, and immutable persistence.
+
+### What went well
+
+- Browsers cannot submit identity, evidence, inventory, supplier terms, forecasts, or model outputs.
+- Rate-limit rejection happens before execution; production Redis failure fails closed.
+- The coordinator preserves every existing tenant, provenance, numerical, and persistence boundary.
+
+### What went wrong or remains missing
+
+- Real governed input adapters are not configured, so the default endpoint honestly returns `503`.
+- Production rate, concurrency, timeout, idempotency, queue, Redis, and PostgreSQL tests remain open.
+
+### Notes and feedback
+
+- The current 10 requests per 60 seconds default is technical protection and `[TO VALIDATE]`.
+- No LLM, alert, cart, approval, or purchase action is reachable from this endpoint.
+
+### Alerts
+
+- Never replace the internal provider with raw browser-supplied evidence.
+- Do not enable production execution until Redis, PostgreSQL, adapters, and policies are validated.
+
+### Next
+
+- Owner review of Step 26, then implement the first trusted read-only adapter slice for local/POC
+  operational and supplier inputs without creating a direct ERP dependency.
+

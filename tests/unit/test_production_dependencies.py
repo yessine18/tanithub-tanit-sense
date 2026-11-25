@@ -9,12 +9,17 @@ from fastapi.security import HTTPAuthorizationCredentials
 from tanit_sense.api.dependencies import (
     ResilientIdempotencyCache,
     get_idempotency_store,
+    get_workflow_rate_limiter,
 )
 from tanit_sense.api.v1.approval import get_decision_principal
 from tanit_sense.core.config import settings
 from tanit_sense.core.security import PlatformRole, create_access_token
 from tanit_sense.domain.actors import SubscriptionTier
 from tanit_sense.infrastructure.cache import RedisIdempotencyCache
+from tanit_sense.infrastructure.rate_limit import (
+    InMemoryWorkflowRateLimiter,
+    RedisWorkflowRateLimiter,
+)
 
 
 def test_production_idempotency_never_uses_memory_fallback(monkeypatch) -> None:
@@ -33,6 +38,24 @@ def test_development_can_use_resilient_poc_fallback(monkeypatch) -> None:
         assert isinstance(get_idempotency_store(), ResilientIdempotencyCache)
     finally:
         get_idempotency_store.cache_clear()
+
+
+def test_workflow_rate_limit_requires_redis_when_deployed(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    get_workflow_rate_limiter.cache_clear()
+    try:
+        assert isinstance(get_workflow_rate_limiter(), RedisWorkflowRateLimiter)
+    finally:
+        get_workflow_rate_limiter.cache_clear()
+
+
+def test_workflow_rate_limit_uses_memory_only_in_local_development(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+    get_workflow_rate_limiter.cache_clear()
+    try:
+        assert isinstance(get_workflow_rate_limiter(), InMemoryWorkflowRateLimiter)
+    finally:
+        get_workflow_rate_limiter.cache_clear()
 
 
 @pytest.mark.asyncio

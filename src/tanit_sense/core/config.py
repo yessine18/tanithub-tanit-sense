@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     # Redis Cache & Broker
     REDIS_URL: str = Field(default="redis://localhost:6379/0")
     READINESS_TIMEOUT_SECONDS: float = Field(default=2.0, gt=0.0, le=10.0)
+    WORKFLOW_RATE_LIMIT_REQUESTS: int = Field(default=10, ge=1, le=100)
+    WORKFLOW_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=10, le=3600)
 
     # Ingestion Directories
     DATA_INTAKE_DIR: str = "data/intake"
