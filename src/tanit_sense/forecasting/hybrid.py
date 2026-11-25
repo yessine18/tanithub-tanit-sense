@@ -88,7 +88,7 @@ def build_hybrid_forecast(candidate: StoreCandidateContext) -> HybridForecastEvi
         state = ForecastState.READY
 
     drivers, excluded_units = _select_drivers(candidate, limitations, anomaly_flags)
-    horizon_days = bi.horizon_days if bi is not None else 7
+    horizon_days = bi.horizon_days if bi is not None else candidate.platform_horizon_days or 7
     baseline_p50 = bi.p50_units if bi is not None else None
     baseline_p90 = bi.p90_units if bi is not None else None
 

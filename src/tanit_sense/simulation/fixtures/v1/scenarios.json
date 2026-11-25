@@ -146,6 +146,7 @@
         "bi_forecast": null,
         "platform_forecast_p50_units": 45,
         "platform_forecast_p90_units": 75,
+        "platform_horizon_days": 7,
         "platform_model_version": "platform-sim-v1",
         "platform_confidence_score": 0.71,
         "drivers": [{"feature": "similar_store_pattern", "contribution_units": 45, "evidence_ref": "sim:cohort:no-bi", "model_version": "platform-sim-v1"}],

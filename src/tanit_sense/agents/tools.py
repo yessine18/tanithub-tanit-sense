@@ -108,6 +108,7 @@ class StoreCandidateContext(BaseModel):
     bi_forecast: BIForecastResult | None = None
     platform_forecast_p50_units: float | None = Field(default=None, ge=0.0)
     platform_forecast_p90_units: float | None = Field(default=None, ge=0.0)
+    platform_horizon_days: int | None = Field(default=None, ge=1, le=365)
     platform_adjustment_units: float = 0.0
     platform_model_version: str | None = Field(default=None, max_length=120)
     platform_confidence_score: float | None = Field(default=None, ge=0.0, le=1.0)
@@ -142,6 +143,8 @@ class StoreCandidateContext(BaseModel):
         p90 = self.platform_forecast_p90_units
         if (p50 is None) != (p90 is None):
             raise ValueError("platform p50 and p90 must be supplied together")
+        if (p50 is None) != (self.platform_horizon_days is None):
+            raise ValueError("platform forecast and horizon must be supplied together")
         if p50 is not None and p90 is not None and p90 < p50:
             raise ValueError("platform p90 must be greater than or equal to platform p50")
         return self

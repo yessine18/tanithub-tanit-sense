@@ -809,3 +809,38 @@ Each summary records:
 
 - Owner review of Step 22, then define the governed evidence-to-candidate readiness and mapping gate.
 
+## Step 23 - Governed candidate-readiness gate
+
+**Status:** Completed; awaiting owner acceptance
+
+### What was done
+
+- Added a fail-closed mapper from assembled evidence to the deterministic forecast candidate.
+- Added explicit operational snapshots and deterministic platform-model output contracts.
+- Added blockers for missing, ambiguous, stale, mismatched, or cross-tenant inputs.
+
+### What went well
+
+- No missing numerical input is silently replaced with zero.
+- BI-only and platform-only cold-start paths are both supported with provenance.
+- Platform-only forecasts now preserve their declared horizon instead of assuming seven days.
+
+### What went wrong or remains missing
+
+- No live numerical, inventory, pricing, supplier, or model adapter is connected.
+- Multiple-supplier selection and operational freshness policy remain open.
+
+### Notes and feedback
+
+- Manager preferences are not mapped into demand quantities.
+- Candidate readiness permits deterministic evaluation only, not cart approval or purchasing.
+
+### Alerts
+
+- Do not expose numerical snapshot submission directly to browser clients.
+- Do not choose between multiple suppliers or BI results until a policy is approved.
+
+### Next
+
+- Owner review of Step 23, then connect ready candidates to the deterministic forecast/XAI graph.
+

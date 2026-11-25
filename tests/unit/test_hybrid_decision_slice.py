@@ -128,6 +128,7 @@ def test_missing_bi_uses_explicit_platform_cold_start() -> None:
             "bi_forecast": None,
             "platform_forecast_p50_units": 40,
             "platform_forecast_p90_units": 70,
+            "platform_horizon_days": 7,
             "platform_adjustment_units": 0,
         }
     )
