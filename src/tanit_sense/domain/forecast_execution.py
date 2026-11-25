@@ -59,6 +59,8 @@ class DeterministicForecastXAIResult(VersionedContract):
                 self.xai.confidence_score,
             ):
                 raise ValueError("XAI artifact does not match deterministic forecast output")
+            if self.forecast.market_evidence != self.xai.market_evidence:
+                raise ValueError("XAI market evidence does not match deterministic forecast output")
         elif (
             self.forecast is not None
             or self.xai is not None

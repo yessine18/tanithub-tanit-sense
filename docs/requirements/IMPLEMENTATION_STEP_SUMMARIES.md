@@ -1022,3 +1022,39 @@ Each summary records:
 - Owner review of Step 28, then add simulated external-market evidence with freshness, decay, and
   provenance so the POC can demonstrate moving-market context safely.
 
+## Step 29 - POC external-market evidence
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added synthetic web-trend and local-weather evidence for the POC SKU.
+- Added validity, freshness, decay, confidence, source version, and provenance metadata.
+- Propagated identical market evidence through candidate, forecast, and XAI contracts.
+
+### What went well
+
+- Web-trend decay is deterministic and its model driver links to the same evidence provenance.
+- Market context is visible without independently changing the simulated forecast quantity.
+- Forecast and XAI validation prevents market metadata divergence.
+
+### What went wrong or remains missing
+
+- Evidence and sources are synthetic; no live market provider is connected.
+- Provider licensing, refresh SLA, storage, deduplication, and calibration remain open.
+
+### Notes and feedback
+
+- The 36–54 unit cold-start forecast remains unchanged.
+- No LLM, live web call, frontend change, cart, approval, or purchase action was added.
+
+### Alerts
+
+- Never claim that these synthetic signals prove market accuracy or forecast uplift.
+- Keep live providers blocked until allowlists, licensing, freshness, and calibration are approved.
+
+### Next
+
+- Owner review of Step 29, then connect the disposable POC frontend to the authenticated execution
+  and result APIs so managers can see the backend cold-start forecast, XAI, and market provenance.
+

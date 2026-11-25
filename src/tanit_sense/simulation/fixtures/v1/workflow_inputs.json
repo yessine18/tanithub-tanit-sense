@@ -41,7 +41,35 @@
           "Synthetic platform forecast for UX and integration testing only",
           "No BI result or observed demand history is available"
         ]
-      }
+      },
+      "external_evidence": [
+        {
+          "evidence_type": "WEB_TREND",
+          "feature_family": "web_trends",
+          "direction": "POSITIVE",
+          "normalized_score": 0.55,
+          "confidence_score": 0.78,
+          "observed_age_hours": 1,
+          "valid_from_age_hours": 2,
+          "expires_in_hours": 47,
+          "decay_model": "LINEAR_TO_EXPIRY",
+          "source_uri": "https://poc.invalid/trends/poc-sku-001",
+          "source_version": "poc-web-trends-v1"
+        },
+        {
+          "evidence_type": "WEATHER_CONTEXT",
+          "feature_family": "weather",
+          "direction": "NEUTRAL",
+          "normalized_score": 0,
+          "confidence_score": 0.65,
+          "observed_age_hours": 1,
+          "valid_from_age_hours": 2,
+          "expires_in_hours": 12,
+          "decay_model": "NONE",
+          "source_uri": "https://poc.invalid/weather/local",
+          "source_version": "poc-weather-v1"
+        }
+      ]
     }
   ]
 }

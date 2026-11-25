@@ -9,7 +9,12 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from tanit_sense.agents.tools import ForecastDriver, StoreCandidateContext
+from tanit_sense.agents.tools import (
+    ForecastDriver,
+    MarketEvidenceContext,
+    MarketEvidenceFreshness,
+    StoreCandidateContext,
+)
 from tanit_sense.domain.contracts import AwareDateTime, VersionedContract
 from tanit_sense.domain.evidence_assembly import EvidenceAssemblyState, StoreEvidenceBundle
 from tanit_sense.domain.orchestration_entry import StoreWorkflowTargetType
@@ -271,6 +276,20 @@ def build_candidate_readiness(
         drivers=platform_output.drivers if platform_output is not None else [],
         limitations=limitations
         + (platform_output.limitations if platform_output is not None else []),
+        market_evidence=[
+            MarketEvidenceContext(
+                evidence_id=assessment.evidence_id,
+                feature_family=assessment.feature_family,
+                freshness_state=MarketEvidenceFreshness(assessment.freshness_state.value),
+                confidence_score=assessment.confidence_score,
+                decay_factor=assessment.decay_factor,
+                confidence_weighted_score=assessment.confidence_weighted_score,
+                source_version=assessment.source_version,
+                provenance_ref=assessment.provenance_ref,
+                expires_at=assessment.expires_at,
+            )
+            for assessment in bundle.external_market_snapshot.assessments
+        ],
         current_on_hand=operational.current_on_hand,
         in_transit_units=operational.in_transit_units,
         committed_units=operational.committed_units,
@@ -290,6 +309,8 @@ def build_candidate_readiness(
         source_references["bi"] = f"bi:{bi.forecast_id}:{bi.model_version}"
     if platform_output is not None:
         source_references["platform_model"] = platform_output.provenance_ref
+    for market_item in candidate.market_evidence:
+        source_references[f"external_{market_item.evidence_id}"] = market_item.provenance_ref
     return CandidateReadinessResult(
         tenant_id=bundle.tenant_id,
         store_id=bundle.store_id,

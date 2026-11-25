@@ -45,6 +45,7 @@ def get_workflow_input_provider() -> WorkflowInputProvider:
             environment=settings.ENVIRONMENT,
             enabled=settings.ENABLE_POC_WORKFLOW_INPUTS,
             enable_platform_forecast=settings.ENABLE_POC_PLATFORM_FORECAST,
+            enable_external_market_evidence=(settings.ENABLE_POC_EXTERNAL_MARKET_EVIDENCE),
         )
     return UnavailableWorkflowInputProvider()
 

@@ -141,4 +141,5 @@ def build_hybrid_forecast(candidate: StoreCandidateContext) -> HybridForecastEvi
             if value is not None
         },
         limitations=limitations,
+        market_evidence=candidate.market_evidence,
     )

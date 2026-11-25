@@ -45,4 +45,5 @@ def build_xai_evidence(forecast: HybridForecastEvidence) -> XAIExplanationEviden
         evidence_references=evidence_references,
         source_versions=dict(forecast.source_versions),
         limitations=list(forecast.limitations),
+        market_evidence=list(forecast.market_evidence),
     )

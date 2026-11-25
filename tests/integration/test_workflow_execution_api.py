@@ -211,6 +211,7 @@ async def test_local_poc_adapter_completes_cold_start_forecast_and_xai(
     monkeypatch.setattr(settings, "ENVIRONMENT", "development")
     monkeypatch.setattr(settings, "ENABLE_POC_WORKFLOW_INPUTS", True)
     monkeypatch.setattr(settings, "ENABLE_POC_PLATFORM_FORECAST", True)
+    monkeypatch.setattr(settings, "ENABLE_POC_EXTERNAL_MARKET_EVIDENCE", True)
     get_workflow_input_provider.cache_clear()
     app.dependency_overrides[get_store_agent_context] = lambda: context
     app.dependency_overrides[get_workflow_rate_limiter] = lambda: _AllowLimiter()
@@ -239,6 +240,13 @@ async def test_local_poc_adapter_completes_cold_start_forecast_and_xai(
         assert body["xai"]["source_summary"] == (
             "Approved platform forecast; BI baseline unavailable"
         )
+        market = body["xai"]["market_evidence"]
+        assert len(market) == 2
+        assert all(item["freshness_state"] == "ACTIVE" for item in market)
+        web = next(item for item in market if item["feature_family"] == "web_trends")
+        assert 0 < web["decay_factor"] < 1
+        assert web["provenance_ref"].endswith(":external:web_trends")
+        assert body["forecast"]["market_evidence"] == market
         assert body["quantitative_output_produced"] is True
         assert body["llm_used"] is False
         assert response.headers["x-workflow-result-created"] == "true"

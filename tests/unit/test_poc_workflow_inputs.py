@@ -103,6 +103,33 @@ async def test_optional_platform_forecast_is_deterministic_and_provenanced() -> 
 
 
 @pytest.mark.asyncio
+async def test_optional_market_evidence_is_scoped_fresh_and_provenanced() -> None:
+    context = _context()
+    provider = LocalPOCWorkflowInputProvider(
+        environment="development",
+        enabled=True,
+        enable_platform_forecast=True,
+        enable_external_market_evidence=True,
+    )
+    supplied = await provider.collect(context=context, scope=_scope())
+
+    records = supplied.evidence.external_evidence
+    assert len(records) == 2
+    assert all(record.tenant_id == context.tenant_id for record in records)
+    assert all(record.store_id == context.store_id for record in records)
+    assert all(record.geo_zone == context.region for record in records)
+    assert all(record.valid_from <= record.observed_at < record.expires_at for record in records)
+    assert all(record.provenance_ref.startswith("poc-fixture:") for record in records)
+    assert supplied.platform_output is not None
+    web_driver = next(
+        driver
+        for driver in supplied.platform_output.drivers
+        if driver.feature_family == "web_trends"
+    )
+    assert web_driver.evidence_ref.endswith(":external:web_trends")
+
+
+@pytest.mark.asyncio
 async def test_provider_fails_closed_outside_development_or_for_unknown_sku() -> None:
     context = _context()
     with pytest.raises(WorkflowExecutionUnavailable, match="disabled"):

@@ -49,6 +49,26 @@ class ForecastDriver(VersionedContract):
     unit: str = Field(default="units", pattern="^units$")
 
 
+class MarketEvidenceFreshness(StrEnum):
+    FUTURE = "FUTURE"
+    ACTIVE = "ACTIVE"
+    EXPIRED = "EXPIRED"
+
+
+class MarketEvidenceContext(VersionedContract):
+    """Read-only market metadata; it cannot create forecast units by itself."""
+
+    evidence_id: UUID
+    feature_family: str | None = Field(default=None, max_length=120)
+    freshness_state: MarketEvidenceFreshness
+    confidence_score: float = Field(ge=0.0, le=1.0)
+    decay_factor: float = Field(ge=0.0, le=1.0)
+    confidence_weighted_score: float = Field(ge=-1.0, le=1.0)
+    source_version: str = Field(min_length=1, max_length=120)
+    provenance_ref: str = Field(min_length=1, max_length=500)
+    expires_at: AwareDateTime
+
+
 class BIForecastResult(VersionedContract):
     """Governed quantitative result received from the BI forecasting service."""
 
@@ -115,6 +135,7 @@ class StoreCandidateContext(BaseModel):
     evidence_conflict: bool = False
     drivers: list[ForecastDriver] = Field(default_factory=list, max_length=20)
     limitations: list[str] = Field(default_factory=list, max_length=10)
+    market_evidence: list[MarketEvidenceContext] = Field(default_factory=list, max_length=20)
     current_on_hand: int = Field(ge=0)
     in_transit_units: int = Field(default=0, ge=0)
     committed_units: int = Field(default=0, ge=0)
@@ -174,6 +195,7 @@ class HybridForecastEvidence(VersionedContract):
     anomaly_flags: list[str] = Field(default_factory=list, max_length=20)
     source_versions: dict[str, str] = Field(default_factory=dict)
     limitations: list[str] = Field(default_factory=list)
+    market_evidence: list[MarketEvidenceContext] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
     def validate_intervals_and_baseline(self) -> HybridForecastEvidence:
@@ -209,6 +231,7 @@ class XAIExplanationEvidence(VersionedContract):
     evidence_references: list[str] = Field(default_factory=list, max_length=20)
     source_versions: dict[str, str] = Field(default_factory=dict)
     limitations: list[str] = Field(default_factory=list, max_length=20)
+    market_evidence: list[MarketEvidenceContext] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
     def validate_interval(self) -> XAIExplanationEvidence:
