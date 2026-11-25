@@ -774,3 +774,38 @@ Each summary records:
 
 - Owner review of Step 21, then implement tenant-safe evidence assembly for the orchestration graph.
 
+## Step 22 - Tenant-safe evidence assembly
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added an internal bundle for BI, platform, external-market, and supplier evidence.
+- Added tenant, store, SKU/category, validity, decay, conflict, and provenance checks.
+- Added explicit collected, limited, empty, and blocked states.
+
+### What went well
+
+- Every tested cross-tenant evidence family fails closed.
+- Missing evidence is reported without invented replacements.
+- External validity and conflicts remain available for later XAI.
+
+### What went wrong or remains missing
+
+- No live evidence adapters or public evidence endpoint were added.
+- The bundle cannot yet become a numerical forecast candidate because required mappings are open.
+
+### Notes and feedback
+
+- Evidence collection is not forecast readiness; every bundle states that execution is not ready.
+- Store preferences remain in context and are never converted into demand evidence.
+
+### Alerts
+
+- Do not accept raw evidence records from browser clients.
+- Do not run forecasting until the candidate-readiness contract has every required numerical field.
+
+### Next
+
+- Owner review of Step 22, then define the governed evidence-to-candidate readiness and mapping gate.
+
