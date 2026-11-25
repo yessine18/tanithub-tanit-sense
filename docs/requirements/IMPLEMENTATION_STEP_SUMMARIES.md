@@ -881,7 +881,7 @@ Each summary records:
 
 ## Step 25 - Durable workflow-result persistence
 
-**Status:** Completed; awaiting owner acceptance
+**Status:** Completed and accepted on 2026-11-25
 
 ### What was done
 
