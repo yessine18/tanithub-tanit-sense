@@ -11,7 +11,7 @@
 - Tenant/store identifiers are UUIDs where the record is store-scoped.
 - Datetimes require an explicit timezone.
 - Units, source versions, timestamps, and provenance are mandatory where applicable.
-- A later breaking change creates a new contract vert dsion; ioes not silently reinterpret v1.0.
+- A later breaking change creates a new contract version; it does not silently reinterpret v1.0.
 - Store preferences are constraints and presentation context, never observed demand.
 - LLM output is never a quantitative source.
 
@@ -29,8 +29,8 @@ remain `[TO VALIDATE]`.
 Required information:
 
 - Forecast, tenant, and store identifiers
-- Declared grain: `STORE_SKU` or `STORE_CATEGORY
-- SKU or category identifier matching the grain`
+- Declared grain: `STORE_SKU` or `STORE_CATEGORY`
+- SKU or category identifier matching the grain
 - Horizon, unit, generated time, data cutoff, and validity date
 - Source system and model version
 - P50 and P90 quantities
@@ -195,7 +195,24 @@ explicit recovery version and runbook reference.
 Passing monitoring is only `ELIGIBLE_FOR_OWNER_DECISION`. Automatic promotion, automated
 deployment, and autonomous rollback execution are forbidden by contract.
 
-## 12. Graceful degradation
+## 12. Identity and tenant provisioning
+
+**Owner:** TanitHub identity and tenant-provisioning boundary
+
+**Implementation:** `RegistrationIntent`, `VerifiedIdentityEvidence`,
+`ProvisioningAuthorization`, `TenantProvisioningCommand`, and `TenantInvitation`
+
+Public registration may provide contact, store, country, and consent-version information only. It
+cannot select tenant/store IDs, subscription tier, lifecycle state, application role, or approval.
+Tenant provisioning requires matching verified identity evidence plus a separate current
+authorization. Tenant invitations require an authenticated tenant administrator, an expiring
+window, a tenant role, and the matching verified identity.
+
+Credential storage, provider tokens, email delivery, verification codes, MFA, recovery, session
+management, database persistence, and the provider choice remain `[OPEN]`. ADR-0011 confirms the
+provider-neutral ownership boundary without selecting a vendor.
+
+## 13. Graceful degradation
 
 | Condition | Required behavior |
 |---|---|
@@ -208,7 +225,7 @@ deployment, and autonomous rollback execution are forbidden by contract.
 | Invalid one-record input | Quarantine that record; preserve unrelated valid records |
 | LLM unavailable | Keep quantitative analytics and cart constraints available |
 
-## 13. Open decisions
+## 14. Open decisions
 
 - `[TO VALIDATE]` BI transport: approved file, API, or event delivery
 - `[TO VALIDATE]` BI grain and identifier mapping
@@ -222,10 +239,12 @@ deployment, and autonomous rollback execution are forbidden by contract.
 - `[OPEN]` Minimum sample size, cohort coverage, drift checks, and model-selection criteria
 - `[OPEN]` Rollout stages, store cohorts, observation periods, and final release approvers
 - `[OPEN]` Monitoring thresholds, escalation routes, rollback target, and audit retention
+- `[OPEN]` Identity provider, MFA/recovery, tenant authorization, registration abuse controls,
+  invitations, and multi-store organization model
 
 ## Step 2 acceptance criteria
 
-- Versioned Pydantic contracts exist for all nine governed interfaces.
+- Versioned Pydantic contracts exist for all governed interfaces.
 - Tenant, timestamps, units, provenance, uncertainty, and lifecycle states are validated.
 - Human approval and original recommendations remain preserved.
 - Missing or invalid evidence has explicit behavior.

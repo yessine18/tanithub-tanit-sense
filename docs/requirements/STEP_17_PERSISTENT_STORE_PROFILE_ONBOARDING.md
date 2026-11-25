@@ -1,6 +1,6 @@
 # Step 17 - Persistent Store-Profile Onboarding
 
-> **Status:** `[COMPLETED - AWAITING OWNER ACCEPTANCE]`
+> **Status:** `[COMPLETED AND ACCEPTED]` on 2026-11-25
 > **Date:** 2026-11-24
 > **Scope:** Authenticated profile persistence; no identity-provider or live BI integration
 

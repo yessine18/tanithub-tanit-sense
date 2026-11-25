@@ -595,7 +595,7 @@ Each summary records:
 
 ## Step 17 - Persistent store-profile onboarding
 
-**Status:** Completed; awaiting owner acceptance on 2026-11-24
+**Status:** Completed and accepted on 2026-11-25
 
 ### What was done
 
@@ -629,4 +629,41 @@ Each summary records:
 
 - Owner review of Step 17, then define the secure account/tenant provisioning contract or connect an
   authenticated POC client to the profile API.
+
+## Step 18 - Account and tenant provisioning contract
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added provider-neutral registration, identity-evidence, provisioning, invitation, and membership
+  contracts.
+- Added deterministic email, verification, expiry, authorization, tenant-role, and invitation gates.
+- Added proposed ADR-0011 without selecting a real provider or exposing public signup.
+
+### What went well
+
+- Public input cannot select tenant IDs, subscriptions, lifecycle states, or roles.
+- Credentials and provider tokens remain outside Tanit-Sense.
+- The contract can support a future provider without coupling the domain to one vendor.
+
+### What went wrong or remains missing
+
+- Identity provider, MFA, recovery, tenant approval, abuse controls, and retention are unconfirmed.
+- No endpoint, database persistence, email delivery, or POC connection exists yet.
+
+### Notes and feedback
+
+- Verified identity and provisioning authorization are separate requirements.
+- Tenant invitations are admin-created, expiring, role-bounded, and identity-matched.
+
+### Alerts
+
+- Do not expose public registration from these contracts alone.
+- Do not store passwords, verification codes, provider tokens, or recovery secrets here.
+
+### Next
+
+- Owner review of Step 18 and proposed ADR-0011, then select a simulated authentication adapter for
+  the POC or evaluate a real identity provider separately.
 

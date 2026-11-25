@@ -106,5 +106,6 @@ platform activity. Simulated final approval never creates an order.
 - ADR-0008: decoupled hybrid forecasting inputs
 - ADR-0009: explainable AI-assisted analytics
 - ADR-0010: AI-assisted cart and alert lifecycle
+- ADR-0011: provider-neutral identity and tenant-provisioning boundary
 
 See `docs/ARCHITECTURE_PIVOT_SUMMARY.md` for the pivot rationale and implementation boundaries.
