@@ -844,3 +844,38 @@ Each summary records:
 
 - Owner review of Step 23, then connect ready candidates to the deterministic forecast/XAI graph.
 
+## Step 24 - Deterministic forecast and XAI graph
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added an isolated LangGraph slice for candidate gating, hybrid fusion, and XAI generation.
+- Added completed and blocked result contracts with workflow, trace, and provenance continuity.
+- Added strict forecast/XAI numerical and scope consistency validation.
+
+### What went well
+
+- Blocked candidates cannot produce a forecast or XAI artifact.
+- Ready candidates retain identical quantities and confidence across forecast and XAI.
+- LLM, alert, cart, and purchasing nodes are completely absent from this graph.
+
+### What went wrong or remains missing
+
+- No public endpoint, durable workflow storage, or live evidence adapter invokes the graph yet.
+- Successful calculation does not prove real-world accuracy or authorize release.
+
+### Notes and feedback
+
+- This is the reusable deterministic backend core, independent of the temporary frontend.
+- The existing full replenishment orchestrator remains separate for later governed connection.
+
+### Alerts
+
+- Do not interpret graph completion as manager approval or purchasing authority.
+- Do not expose execution until authentication, persistence, rate limits, and adapter ownership exist.
+
+### Next
+
+- Owner review of Step 24, then add durable workflow-result persistence and retrieval contracts.
+
