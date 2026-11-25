@@ -59,6 +59,10 @@ def test_fixture_is_explicitly_synthetic_and_not_accuracy_evidence() -> None:
     assert fixture.synthetic_only is True
     assert fixture.accuracy_claims_permitted is False
     assert {item.sku_bcu for item in fixture.items} == {"POC-SKU-001"}
+    forecast = fixture.items[0].platform_forecast
+    assert forecast.model_version == "poc-platform-model-v1"
+    assert forecast.horizon_days == 14
+    assert forecast.p90_units >= forecast.p50_units
 
 
 @pytest.mark.asyncio
@@ -76,6 +80,26 @@ async def test_local_provider_scopes_fixture_to_authenticated_store() -> None:
     assert supplied.evidence.supplier_constraints[0].tenant_id == context.tenant_id
     assert supplied.evidence.bi_results == []
     assert supplied.platform_output is None
+
+
+@pytest.mark.asyncio
+async def test_optional_platform_forecast_is_deterministic_and_provenanced() -> None:
+    context = _context()
+    provider = LocalPOCWorkflowInputProvider(
+        environment="development",
+        enabled=True,
+        enable_platform_forecast=True,
+    )
+    supplied = await provider.collect(context=context, scope=_scope())
+
+    assert supplied.platform_output is not None
+    assert supplied.platform_output.tenant_id == context.tenant_id
+    assert supplied.platform_output.forecast_p50_units == 36
+    assert supplied.platform_output.forecast_p90_units == 54
+    assert supplied.platform_output.horizon_days == 14
+    assert supplied.platform_output.producer_type == "DETERMINISTIC_MODEL"
+    assert supplied.platform_output.provenance_ref.endswith(":platform-forecast")
+    assert len(supplied.platform_output.drivers) == 2
 
 
 @pytest.mark.asyncio

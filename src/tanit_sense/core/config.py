@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     ENABLE_DEMO_AUTH: bool = True
     DEMO_TOKEN_TTL_SECONDS: int = Field(default=1800, ge=300, le=3600)
     ENABLE_POC_WORKFLOW_INPUTS: bool = True
+    ENABLE_POC_PLATFORM_FORECAST: bool = True
 
     # Multi-Tenant Database
     DATABASE_URL: str = Field(

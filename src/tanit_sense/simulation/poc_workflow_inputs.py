@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from importlib.resources import files
 from typing import Literal
@@ -10,11 +10,16 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
+from tanit_sense.agents.tools import ForecastDriver
 from tanit_sense.application.workflow_execution import (
     WorkflowExecutionUnavailable,
     WorkflowNumericalInputs,
 )
-from tanit_sense.domain.candidate_readiness import OperationalSnapshot
+from tanit_sense.domain.candidate_readiness import (
+    OperationalSnapshot,
+    PlatformQuantitativeMode,
+    PlatformQuantitativeOutput,
+)
 from tanit_sense.domain.contracts import VersionedContract
 from tanit_sense.domain.evidence_assembly import StoreEvidenceInputs
 from tanit_sense.domain.orchestration_entry import (
@@ -23,6 +28,28 @@ from tanit_sense.domain.orchestration_entry import (
 )
 from tanit_sense.domain.store_agent import StoreAgentContext
 from tanit_sense.ingestion.contracts import SupplierCatalogRecord
+
+
+class POCForecastDriver(VersionedContract):
+    feature: str = Field(min_length=1, max_length=120)
+    feature_family: str = Field(min_length=1, max_length=120)
+    contribution_units: float
+
+
+class POCPlatformForecast(VersionedContract):
+    horizon_days: int = Field(ge=1, le=365)
+    p50_units: float = Field(ge=0.0)
+    p90_units: float = Field(ge=0.0)
+    confidence_score: float = Field(ge=0.0, le=1.0)
+    model_version: str = Field(min_length=1, max_length=120)
+    drivers: list[POCForecastDriver] = Field(default_factory=list, max_length=20)
+    limitations: list[str] = Field(default_factory=list, max_length=10)
+
+    @model_validator(mode="after")
+    def validate_interval(self) -> POCPlatformForecast:
+        if self.p90_units < self.p50_units:
+            raise ValueError("POC platform p90 must be greater than or equal to p50")
+        return self
 
 
 class POCWorkflowItem(VersionedContract):
@@ -39,6 +66,7 @@ class POCWorkflowItem(VersionedContract):
     base_wholesale_price_tnd: float = Field(gt=0.0)
     available_stock: int = Field(ge=0)
     delivery_lead_days: int = Field(ge=1)
+    platform_forecast: POCPlatformForecast
 
     @model_validator(mode="after")
     def validate_pack_and_moq(self) -> POCWorkflowItem:
@@ -72,9 +100,16 @@ def load_poc_workflow_input_fixture() -> POCWorkflowInputFixture:
 class LocalPOCWorkflowInputProvider:
     """Scope a packaged synthetic template to one authenticated local-development store."""
 
-    def __init__(self, *, environment: str, enabled: bool) -> None:
+    def __init__(
+        self,
+        *,
+        environment: str,
+        enabled: bool,
+        enable_platform_forecast: bool = False,
+    ) -> None:
         self._environment = environment.strip().lower()
         self._enabled = enabled
+        self._enable_platform_forecast = enable_platform_forecast
 
     async def collect(
         self,
@@ -124,15 +159,46 @@ class LocalPOCWorkflowInputProvider:
             delivery_lead_days=item.delivery_lead_days,
             valid_on=now.date(),
         )
+        platform_output: PlatformQuantitativeOutput | None = None
+        if self._enable_platform_forecast:
+            simulated = item.platform_forecast
+            platform_output = PlatformQuantitativeOutput(
+                tenant_id=context.tenant_id,
+                store_id=context.store_id,
+                sku_bcu=item.sku_bcu,
+                mode=PlatformQuantitativeMode.STANDALONE_FORECAST,
+                horizon_days=simulated.horizon_days,
+                forecast_p50_units=simulated.p50_units,
+                forecast_p90_units=simulated.p90_units,
+                confidence_score=simulated.confidence_score,
+                model_version=simulated.model_version,
+                generated_at=now,
+                valid_until=now.date() + timedelta(days=simulated.horizon_days),
+                provenance_ref=f"{provenance}:platform-forecast",
+                drivers=[
+                    ForecastDriver(
+                        feature=driver.feature,
+                        feature_family=driver.feature_family,
+                        contribution_units=driver.contribution_units,
+                        evidence_ref=f"{provenance}:driver:{index}",
+                        model_version=simulated.model_version,
+                    )
+                    for index, driver in enumerate(simulated.drivers, start=1)
+                ],
+                limitations=simulated.limitations,
+            )
+
         return WorkflowNumericalInputs(
             evidence=StoreEvidenceInputs(supplier_constraints=[supplier]),
             operational=operational,
-            platform_output=None,
+            platform_output=platform_output,
         )
 
 
 __all__ = [
     "LocalPOCWorkflowInputProvider",
+    "POCForecastDriver",
+    "POCPlatformForecast",
     "POCWorkflowInputFixture",
     "POCWorkflowItem",
     "load_poc_workflow_input_fixture",

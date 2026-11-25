@@ -203,13 +203,14 @@ async def test_execution_endpoint_requires_authentication(async_client: AsyncCli
 
 
 @pytest.mark.asyncio
-async def test_local_poc_adapter_executes_and_honestly_blocks_without_forecast(
+async def test_local_poc_adapter_completes_cold_start_forecast_and_xai(
     async_client: AsyncClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     context, token = _identity()
     monkeypatch.setattr(settings, "ENVIRONMENT", "development")
     monkeypatch.setattr(settings, "ENABLE_POC_WORKFLOW_INPUTS", True)
+    monkeypatch.setattr(settings, "ENABLE_POC_PLATFORM_FORECAST", True)
     get_workflow_input_provider.cache_clear()
     app.dependency_overrides[get_store_agent_context] = lambda: context
     app.dependency_overrides[get_workflow_rate_limiter] = lambda: _AllowLimiter()
@@ -227,9 +228,19 @@ async def test_local_poc_adapter_executes_and_honestly_blocks_without_forecast(
         )
         assert response.status_code == 200
         body = response.json()
-        assert body["state"] == "BLOCKED"
-        assert "NO_QUANTITATIVE_SOURCE" in body["blockers"]
-        assert body["quantitative_output_produced"] is False
+        assert body["state"] == "COMPLETED"
+        assert body["blockers"] == []
+        assert body["forecast"]["state"] == "COLD_START"
+        assert body["forecast"]["bi_baseline_p50_units"] is None
+        assert body["forecast"]["final_p50_units"] == 36
+        assert body["forecast"]["final_p90_units"] == 54
+        assert body["forecast"]["horizon_days"] == 14
+        assert body["xai"]["interval_low_units"] == 36
+        assert body["xai"]["source_summary"] == (
+            "Approved platform forecast; BI baseline unavailable"
+        )
+        assert body["quantitative_output_produced"] is True
+        assert body["llm_used"] is False
         assert response.headers["x-workflow-result-created"] == "true"
     finally:
         get_workflow_input_provider.cache_clear()

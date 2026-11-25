@@ -986,3 +986,39 @@ Each summary records:
 - Owner review of Step 27, then add a deterministic simulated platform-forecast adapter so the
   local POC can exercise completed forecast and XAI output without pretending BI exists.
 
+## Step 28 - Deterministic POC platform forecast
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added a versioned synthetic standalone platform forecast for `POC-SKU-001`.
+- Added p50, p90, horizon, confidence, deterministic drivers, limitations, and provenance.
+- Connected local execution through forecast, XAI, and immutable persistence.
+
+### What went well
+
+- The local API now returns a completed 14-day cold-start forecast with matching XAI.
+- BI remains explicitly unavailable; no fake BI baseline is created.
+- Disabling the platform-forecast flag preserves the missing-quantitative-source path.
+
+### What went wrong or remains missing
+
+- The forecast and drivers are synthetic, not trained or live market outputs.
+- Only one POC SKU exists, and the frontend does not display the backend result yet.
+
+### Notes and feedback
+
+- The simulated result is 36–54 units with 0.62 confidence and cannot support accuracy claims.
+- No LLM, alert, cart, approval, or purchasing action is involved.
+
+### Alerts
+
+- Never present this fixture as a BI result or real forecast performance.
+- Never enable the simulated provider in staging or production.
+
+### Next
+
+- Owner review of Step 28, then add simulated external-market evidence with freshness, decay, and
+  provenance so the POC can demonstrate moving-market context safely.
+

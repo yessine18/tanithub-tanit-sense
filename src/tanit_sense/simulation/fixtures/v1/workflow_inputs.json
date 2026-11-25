@@ -18,7 +18,30 @@
       "min_order_qty": 12,
       "base_wholesale_price_tnd": 24.5,
       "available_stock": 240,
-      "delivery_lead_days": 3
+      "delivery_lead_days": 3,
+      "platform_forecast": {
+        "horizon_days": 14,
+        "p50_units": 36,
+        "p90_units": 54,
+        "confidence_score": 0.62,
+        "model_version": "poc-platform-model-v1",
+        "drivers": [
+          {
+            "feature": "Synthetic local interest pattern",
+            "feature_family": "local_pattern",
+            "contribution_units": 5
+          },
+          {
+            "feature": "Synthetic web trend",
+            "feature_family": "web_trends",
+            "contribution_units": 3
+          }
+        ],
+        "limitations": [
+          "Synthetic platform forecast for UX and integration testing only",
+          "No BI result or observed demand history is available"
+        ]
+      }
     }
   ]
 }
