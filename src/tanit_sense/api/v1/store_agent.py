@@ -12,6 +12,11 @@ from tanit_sense.api.v1.store_profile import (
     get_profile_reader,
     get_store_profile_repository,
 )
+from tanit_sense.domain.orchestration_entry import (
+    StoreWorkflowEntryDecision,
+    StoreWorkflowScope,
+    build_store_workflow_entry,
+)
 from tanit_sense.domain.store_agent import (
     StoreAgentContext,
     StoreAgentContextError,
@@ -21,8 +26,7 @@ from tanit_sense.domain.store_agent import (
 router = APIRouter(prefix="/store-agent", tags=["Store Agent"])
 
 
-@router.get("/context", response_model=StoreAgentContext)
-async def read_store_agent_context(
+async def get_store_agent_context(
     principal: AuthenticatedPrincipal = Depends(get_profile_reader),
     repository: StoreProfileRepositoryPort = Depends(get_store_profile_repository),
 ) -> StoreAgentContext:
@@ -47,3 +51,23 @@ async def read_store_agent_context(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Store-agent context boundary violation",
         ) from exc
+
+
+@router.get("/context", response_model=StoreAgentContext)
+async def read_store_agent_context(
+    context: StoreAgentContext = Depends(get_store_agent_context),
+) -> StoreAgentContext:
+    return context
+
+
+@router.post("/workflow-entry", response_model=StoreWorkflowEntryDecision)
+async def create_store_workflow_entry(
+    scope: StoreWorkflowScope,
+    context: StoreAgentContext = Depends(get_store_agent_context),
+) -> StoreWorkflowEntryDecision:
+    """Create a traceable routing decision without executing downstream nodes."""
+    return build_store_workflow_entry(
+        context=context,
+        scope=scope,
+        created_at=datetime.now(UTC),
+    )

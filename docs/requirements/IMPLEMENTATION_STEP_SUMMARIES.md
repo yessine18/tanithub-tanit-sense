@@ -739,3 +739,38 @@ Each summary records:
 
 - Owner review of Step 20, then connect this context to the deterministic orchestration entry point.
 
+## Step 21 - Deterministic orchestration entry
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Connected authenticated store-agent context to a typed workflow-entry endpoint.
+- Added store, SKU, and category request scopes with server-generated run and trace identifiers.
+- Added deterministic active, cold-start, pre-opening, and inactive lifecycle routing.
+
+### What went well
+
+- Identity remains server-owned and cannot be injected through the request body.
+- The response clearly proves that no forecast, LLM, cart, or purchase execution occurred.
+- The contract remains independent of the temporary frontend.
+
+### What went wrong or remains missing
+
+- Workflow traces are not persisted yet.
+- Evidence intake and the existing forecast graph are not executed by this step.
+
+### Notes and feedback
+
+- This endpoint is a safe preflight, not a forecast endpoint.
+- Cold-start and pre-opening routes remain honest about missing observed demand.
+
+### Alerts
+
+- Do not treat `READY_FOR_EVIDENCE` as forecast readiness.
+- Do not connect the restock graph until governed evidence can build its candidate contract.
+
+### Next
+
+- Owner review of Step 21, then implement tenant-safe evidence assembly for the orchestration graph.
+
