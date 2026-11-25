@@ -23,6 +23,7 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     feedbackRecords: [],
     onboardingStep: 1,
     demoSession: null,
+    backendWorkflowResult: null,
     authMode: "browser-only",
     scenarioId: "normal-hybrid-ready",
     model: null,
@@ -212,6 +213,164 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
         "fallback",
       );
       return false;
+    }
+  }
+
+  function setBackendWorkflowStatus(message, stateName = "ready") {
+    const status = $("#backendWorkflowStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = stateName;
+  }
+
+  function appendBackendListItem(list, text) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    list.appendChild(item);
+  }
+
+  function backendApiReady() {
+    return Boolean(
+      state.demoSession?.access_token
+      && currentStore()?.profilePersistence === "simulated-api",
+    );
+  }
+
+  function resetBackendWorkflow() {
+    state.backendWorkflowResult = null;
+    $("#backendWorkflowResult").hidden = true;
+    $("#refreshBackendResult").disabled = true;
+    $("#runBackendWorkflow").disabled = !backendApiReady();
+    setBackendWorkflowStatus(
+      backendApiReady()
+        ? "Ready to run the authenticated deterministic POC for this store."
+        : "Browser-only fallback: the backend workflow is unavailable.",
+      backendApiReady() ? "ready" : "fallback",
+    );
+  }
+
+  function renderBackendWorkflowResult(result) {
+    state.backendWorkflowResult = result;
+    const container = $("#backendWorkflowResult");
+    const forecast = result.forecast;
+    const xai = result.xai;
+    container.hidden = false;
+    $("#refreshBackendResult").disabled = false;
+    $("#backendWorkflowId").textContent = `Immutable workflow result · ${result.workflow_run_id}`;
+
+    if (result.state !== "COMPLETED" || !forecast || !xai) {
+      $("#backendForecastState").textContent = "BLOCKED";
+      $("#backendForecastState").className = "status blocked";
+      $("#backendP50").textContent = "Not produced";
+      $("#backendP90").textContent = "Not produced";
+      $("#backendConfidence").textContent = "Not available";
+      $("#backendXaiSource").textContent = "The deterministic evidence gate blocked this result.";
+      $("#backendForecastMeta").textContent = "No quantity was invented as a fallback.";
+      const limitations = $("#backendLimitations");
+      limitations.replaceChildren();
+      (result.limitations || ["Required evidence is unavailable."]).forEach((item) => appendBackendListItem(limitations, item));
+      $("#backendMarketEvidence").replaceChildren();
+      setBackendWorkflowStatus("Analysis completed in a blocked state. Review the evidence limitations.", "blocked");
+      return;
+    }
+
+    $("#backendForecastState").textContent = forecast.state.replaceAll("_", " ");
+    $("#backendForecastState").className = `status ${forecast.state === "COLD_START" ? "pending" : "active"}`;
+    $("#backendP50").textContent = `${formatNumber(forecast.final_p50_units, 1)} units`;
+    $("#backendP90").textContent = `${formatNumber(forecast.final_p90_units, 1)} units`;
+    $("#backendConfidence").textContent = `${formatNumber(forecast.confidence_score * 100, 0)}%`;
+    $("#backendXaiSource").textContent = xai.source_summary;
+    $("#backendForecastMeta").textContent = `${forecast.horizon_days}-day horizon · ${forecast.platform_model_version || "platform model version unavailable"} · BI baseline unavailable`;
+
+    const limitations = $("#backendLimitations");
+    limitations.replaceChildren();
+    const limitationItems = result.limitations?.length ? result.limitations : ["No additional limitation was supplied."];
+    limitationItems.forEach((item) => appendBackendListItem(limitations, item));
+
+    const marketGrid = $("#backendMarketEvidence");
+    marketGrid.replaceChildren();
+    if (!xai.market_evidence?.length) {
+      const empty = document.createElement("p");
+      empty.className = "backend-result-meta";
+      empty.textContent = "No external market evidence was available.";
+      marketGrid.appendChild(empty);
+    } else {
+      xai.market_evidence.forEach((evidence) => {
+        const card = document.createElement("article");
+        card.className = "backend-market-card";
+        const title = document.createElement("strong");
+        title.textContent = (evidence.feature_family || "market signal").replaceAll("_", " ");
+        const freshness = document.createElement("span");
+        freshness.textContent = `${evidence.freshness_state} · ${formatNumber(evidence.confidence_score * 100, 0)}% source confidence`;
+        const decay = document.createElement("span");
+        decay.textContent = `Decay ${formatNumber(evidence.decay_factor * 100, 0)}% · ${evidence.source_version}`;
+        const provenance = document.createElement("small");
+        provenance.textContent = evidence.provenance_ref;
+        card.append(title, freshness, decay, provenance);
+        marketGrid.appendChild(card);
+      });
+    }
+    setBackendWorkflowStatus("Authenticated backend analysis completed and saved immutably for this local session.", "active");
+  }
+
+  async function backendWorkflowRequest(url, options = {}) {
+    if (!backendApiReady()) {
+      throw new Error("The local authenticated API is unavailable. Continue with the browser-only simulation.");
+    }
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        "Authorization": `Bearer ${state.demoSession.access_token}`,
+        ...(options.headers || {}),
+      },
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      const retry = response.headers.get("Retry-After");
+      const detail = body.detail || `Backend workflow unavailable (${response.status})`;
+      throw new Error(retry ? `${detail}. Try again in ${retry} seconds.` : detail);
+    }
+    return response.json();
+  }
+
+  async function executeBackendWorkflow() {
+    const button = $("#runBackendWorkflow");
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    setBackendWorkflowStatus("Running the deterministic forecast and XAI slice…", "loading");
+    try {
+      const result = await backendWorkflowRequest("/api/v1/workflow-executions", {
+        method: "POST",
+        body: JSON.stringify({
+          request_type: "FORECAST",
+          target_type: "SKU",
+          target_id: "POC-SKU-001",
+          horizon_days: 14,
+        }),
+      });
+      renderBackendWorkflowResult(result);
+    } catch (error) {
+      setBackendWorkflowStatus(error.message, "error");
+    } finally {
+      button.disabled = !backendApiReady();
+      button.removeAttribute("aria-busy");
+    }
+  }
+
+  async function refreshBackendWorkflowResult() {
+    const workflowRunId = state.backendWorkflowResult?.workflow_run_id;
+    if (!workflowRunId) return;
+    const button = $("#refreshBackendResult");
+    button.disabled = true;
+    setBackendWorkflowStatus("Refreshing the immutable saved result…", "loading");
+    try {
+      const result = await backendWorkflowRequest(`/api/v1/workflow-results/${encodeURIComponent(workflowRunId)}`);
+      renderBackendWorkflowResult(result);
+    } catch (error) {
+      setBackendWorkflowStatus(error.message, "error");
+    } finally {
+      button.disabled = false;
     }
   }
 
@@ -841,6 +1000,7 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     $("#managerDisplay").textContent = state.manager;
     $("#managerInitial").textContent = state.manager.charAt(0).toUpperCase();
     buildModel();
+    resetBackendWorkflow();
     navigate("overview");
     try {
       sessionStorage.setItem("tanit_sense_session", JSON.stringify({ manager: state.manager, storeId: state.storeId, page: "overview" }));
@@ -1778,6 +1938,7 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
       event.preventDefault();
       const store = stores.find((item) => item.id === Number($("#storeSelect").value)) || stores[0];
       await requestDemoSession($("#managerName").value, store);
+      await persistDemoProfile(store);
       openDashboard($("#managerName").value, $("#storeSelect").value);
     });
 
@@ -1803,16 +1964,20 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
       }
     });
 
-    $("#activeStoreSelect").addEventListener("change", (event) => {
+    $("#activeStoreSelect").addEventListener("change", async (event) => {
       state.storeId = Number(event.target.value);
       state.round = 0;
       state.narrativeIndex = 0;
+      await requestDemoSession(state.manager, currentStore());
+      await persistDemoProfile(currentStore());
+      resetBackendWorkflow();
       buildModel();
       showToast(`Switched to ${currentStore().name}.`);
     });
 
     $("#signOutButton").addEventListener("click", () => {
       state.demoSession = null;
+      state.backendWorkflowResult = null;
       state.authMode = "browser-only";
       setDemoAuthStatus(
         "Browser-only simulation. The local authenticated adapter will be attempted when you continue.",
@@ -1833,6 +1998,8 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     });
 
     $("#refreshSimulation").addEventListener("click", refreshSimulation);
+    $("#runBackendWorkflow").addEventListener("click", executeBackendWorkflow);
+    $("#refreshBackendResult").addEventListener("click", refreshBackendWorkflowResult);
 
     $("#uxScenarioSelect").addEventListener("change", (event) => {
       state.scenarioId = event.target.value;

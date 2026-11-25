@@ -6,6 +6,7 @@ import asyncio
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from tanit_sense.core.security import PlatformRole
+from tanit_sense.domain.forecast_execution import DeterministicForecastXAIResult
 from tanit_sense.ingestion.contracts import StoreProfileRecord
 
 _DEMO_NAMESPACE = uuid5(NAMESPACE_URL, "https://tanithub.com/tanit-sense/demo-auth/v1")
@@ -77,10 +78,58 @@ class InMemoryDemoStoreProfileRepository:
 demo_store_profile_repository = InMemoryDemoStoreProfileRepository()
 
 
+class InMemoryDemoWorkflowResultRepository:
+    """Create-once tenant-scoped workflow results for the local POC only."""
+
+    def __init__(self) -> None:
+        self._results: dict[tuple[UUID, UUID], DeterministicForecastXAIResult] = {}
+        self._lock = asyncio.Lock()
+
+    async def get(
+        self,
+        *,
+        tenant_id: UUID,
+        workflow_run_id: UUID,
+    ) -> DeterministicForecastXAIResult | None:
+        async with self._lock:
+            result = self._results.get((tenant_id, workflow_run_id))
+            return None if result is None else result.model_copy(deep=True)
+
+    async def save(
+        self,
+        *,
+        tenant_id: UUID,
+        result: DeterministicForecastXAIResult,
+    ) -> tuple[DeterministicForecastXAIResult, bool]:
+        if result.tenant_id != tenant_id or result.store_id != tenant_id:
+            raise ValueError("demo workflow result does not match the authenticated tenant")
+        key = (tenant_id, result.workflow_run_id)
+        async with self._lock:
+            current = self._results.get(key)
+            if current is not None:
+                if current != result:
+                    raise ValueError(
+                        "demo workflow run already exists with different immutable content"
+                    )
+                return current.model_copy(deep=True), False
+            stored = result.model_copy(deep=True)
+            self._results[key] = stored
+            return stored.model_copy(deep=True), True
+
+    async def reset(self) -> None:
+        async with self._lock:
+            self._results.clear()
+
+
+demo_workflow_result_repository = InMemoryDemoWorkflowResultRepository()
+
+
 __all__ = [
     "InMemoryDemoStoreProfileRepository",
+    "InMemoryDemoWorkflowResultRepository",
     "demo_auth_enabled",
     "demo_store_profile_repository",
+    "demo_workflow_result_repository",
     "derive_demo_tenant_id",
     "derive_demo_user_id",
 ]

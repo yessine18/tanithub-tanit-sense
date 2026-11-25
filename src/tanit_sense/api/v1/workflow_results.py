@@ -11,11 +11,16 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from tanit_sense.api.auth import AuthenticatedPrincipal
 from tanit_sense.api.dependencies import get_session_factory
 from tanit_sense.api.v1.store_profile import get_profile_reader
+from tanit_sense.core.config import settings
 from tanit_sense.domain.forecast_execution import DeterministicForecastXAIResult
 from tanit_sense.infrastructure.db.session import get_tenant_session
 from tanit_sense.infrastructure.db.workflow_result_repository import (
     PostgresWorkflowResultRepository,
     WorkflowResultIntegrityError,
+)
+from tanit_sense.simulation.demo_auth import (
+    demo_auth_enabled,
+    demo_workflow_result_repository,
 )
 
 router = APIRouter(prefix="/workflow-results", tags=["Workflow Results"])
@@ -33,6 +38,12 @@ class WorkflowResultReader(Protocol):
 async def get_workflow_result_repository(
     principal: AuthenticatedPrincipal = Depends(get_profile_reader),
 ) -> AsyncIterator[WorkflowResultReader]:
+    if demo_auth_enabled(
+        environment=settings.ENVIRONMENT,
+        enabled=settings.ENABLE_DEMO_AUTH,
+    ):
+        yield demo_workflow_result_repository
+        return
     session_factory = get_session_factory()
     async with get_tenant_session(session_factory, principal.tenant_id) as session:
         yield PostgresWorkflowResultRepository(session)

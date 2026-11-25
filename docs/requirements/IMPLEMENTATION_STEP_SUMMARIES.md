@@ -1058,3 +1058,40 @@ Each summary records:
 - Owner review of Step 29, then connect the disposable POC frontend to the authenticated execution
   and result APIs so managers can see the backend cold-start forecast, XAI, and market provenance.
 
+## Step 30 - POC frontend-to-backend workflow
+
+**Status:** Completed, pending owner acceptance on 2026-11-25
+
+### What was done
+
+- Connected store login/profile context to the authenticated workflow API.
+- Added a manager-facing backend result panel with P50, P90, confidence, XAI, limitations, and
+  market provenance.
+- Added development-only tenant-scoped immutable result storage and refresh.
+
+### What went well
+
+- The full flow works without BI, PostgreSQL, Redis, an LLM, or purchasing integration.
+- Cross-tenant result access returns `404`, and immutable refresh returns the same result.
+- Desktop and mobile rendered checks passed.
+
+### What went wrong or remains missing
+
+- Port 8000 was occupied by the standalone browser-only server; FastAPI validation used port 8010.
+- All inputs are synthetic and local results disappear when the server restarts.
+
+### Notes and feedback
+
+- Backend output is 36 P50, 54 P90, 62% confidence, explicitly marked `COLD START`.
+- The current frontend remains disposable; the authenticated API contracts and backend logic are
+  reusable.
+
+### Alerts
+
+- Never enable demo auth, POC fixtures, or memory persistence in staging or production.
+- Do not present these results as BI output or real forecast accuracy.
+
+### Next
+
+- Owner review of Step 30 before selecting and defining Step 31.
+

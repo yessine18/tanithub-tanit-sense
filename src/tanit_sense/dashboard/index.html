@@ -455,6 +455,54 @@
 
           <div class="kpi-grid" id="kpiGrid"></div>
 
+          <article class="panel backend-workflow-panel" aria-labelledby="backendWorkflowTitle">
+            <div class="panel-head backend-workflow-head">
+              <div>
+                <p class="eyebrow">Authenticated backend POC</p>
+                <h2 id="backendWorkflowTitle">Run the governed forecast slice</h2>
+                <p class="backend-workflow-intro">Uses simulated server-side inputs for POC-SKU-001. No BI result, LLM, cart, or purchase action is used.</p>
+              </div>
+              <div class="backend-workflow-actions">
+                <button class="primary-button" id="runBackendWorkflow" type="button">Run backend analysis</button>
+                <button class="secondary-button" id="refreshBackendResult" type="button" disabled>Refresh saved result</button>
+              </div>
+            </div>
+            <p class="backend-workflow-status" id="backendWorkflowStatus" role="status" aria-live="polite">Sign in through the local API to run this deterministic POC.</p>
+            <div class="backend-result" id="backendWorkflowResult" hidden>
+              <div class="backend-result-summary">
+                <span class="status pending" id="backendForecastState">Waiting</span>
+                <div>
+                  <small>Expected demand (P50)</small>
+                  <strong id="backendP50">—</strong>
+                </div>
+                <div>
+                  <small>Uncertainty upper bound (P90)</small>
+                  <strong id="backendP90">—</strong>
+                </div>
+                <div>
+                  <small>Confidence</small>
+                  <strong id="backendConfidence">—</strong>
+                </div>
+              </div>
+              <div class="backend-result-details">
+                <section>
+                  <h3>Explanation</h3>
+                  <p id="backendXaiSource">—</p>
+                  <p class="backend-result-meta" id="backendForecastMeta">—</p>
+                </section>
+                <section>
+                  <h3>Limitations</h3>
+                  <ul id="backendLimitations"></ul>
+                </section>
+              </div>
+              <section class="backend-market-section">
+                <h3>External market evidence</h3>
+                <div class="backend-market-grid" id="backendMarketEvidence"></div>
+              </section>
+              <p class="backend-workflow-id" id="backendWorkflowId"></p>
+            </div>
+          </article>
+
           <div class="overview-grid">
             <!-- ROW 1, COL 1: VELOCITY DEMAND CHART -->
             <article class="panel demand-panel">

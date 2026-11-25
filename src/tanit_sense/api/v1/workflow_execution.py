@@ -27,6 +27,10 @@ from tanit_sense.infrastructure.db.workflow_result_repository import (
     PostgresWorkflowResultRepository,
 )
 from tanit_sense.infrastructure.rate_limit import WorkflowRateLimiter
+from tanit_sense.simulation.demo_auth import (
+    demo_auth_enabled,
+    demo_workflow_result_repository,
+)
 from tanit_sense.simulation.poc_workflow_inputs import LocalPOCWorkflowInputProvider
 
 router = APIRouter(prefix="/workflow-executions", tags=["Workflow Execution"])
@@ -53,6 +57,12 @@ def get_workflow_input_provider() -> WorkflowInputProvider:
 async def get_workflow_result_writer(
     principal: AuthenticatedPrincipal = Depends(get_profile_reader),
 ) -> AsyncIterator[WorkflowResultRepositoryPort]:
+    if demo_auth_enabled(
+        environment=settings.ENVIRONMENT,
+        enabled=settings.ENABLE_DEMO_AUTH,
+    ):
+        yield demo_workflow_result_repository
+        return
     session_factory = get_session_factory()
     async with get_tenant_session(session_factory, principal.tenant_id) as session:
         yield PostgresWorkflowResultRepository(session)

@@ -49,6 +49,10 @@ async def test_dashboard_exposes_phase_one_simulation_experience(
     assert 'class="skip-link" href="#mainContent"' in response.text
     assert 'id="sidebarBackdrop"' in response.text
     assert 'aria-describedby="modalDescription"' in response.text
+    assert "Authenticated backend POC" in response.text
+    assert 'id="runBackendWorkflow"' in response.text
+    assert "Uncertainty upper bound (P90)" in response.text
+    assert "External market evidence" in response.text
 
 
 @pytest.mark.asyncio
@@ -90,6 +94,10 @@ async def test_dashboard_javascript_keeps_ai_and_purchasing_simulated(
     assert 'fetch("/api/v1/store/profile"' in response.text
     assert "Browser-only fallback active" in response.text
     assert "state.demoSession.access_token" in response.text
+    assert 'backendWorkflowRequest("/api/v1/workflow-executions"' in response.text
+    assert "refreshBackendWorkflowResult" in response.text
+    assert "No quantity was invented as a fallback" in response.text
+    assert "await persistDemoProfile(store)" in response.text
 
 
 @pytest.mark.asyncio
@@ -104,6 +112,8 @@ async def test_dashboard_styles_include_responsive_accessibility_system(
     assert ".sidebar-backdrop" in response.text
     assert ".empty-state" in response.text
     assert ".login-view.onboarding-active .login-story" in response.text
+    assert ".backend-result-summary" in response.text
+    assert ".backend-market-grid" in response.text
 
 
 @pytest.mark.asyncio
