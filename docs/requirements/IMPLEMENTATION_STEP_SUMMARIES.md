@@ -950,3 +950,39 @@ Each summary records:
 - Owner review of Step 26, then implement the first trusted read-only adapter slice for local/POC
   operational and supplier inputs without creating a direct ERP dependency.
 
+## Step 27 - Local POC operational and supplier adapter
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added one validated synthetic SKU fixture with operational and supplier inputs.
+- Added a development-only provider that scopes fixture records to the authenticated store.
+- Connected local API execution through persistence while preserving missing-forecast blockers.
+
+### What went well
+
+- Browsers still cannot submit inventory, price, MOQ, supplier, or forecast quantities.
+- Unknown SKUs and all production/staging usage fail closed.
+- The complete local path honestly returns `NO_QUANTITATIVE_SOURCE` instead of inventing a forecast.
+
+### What went wrong or remains missing
+
+- Only `POC-SKU-001` is supported and all values are synthetic.
+- No BI, deterministic platform forecast, market signal, or real supplier adapter exists.
+
+### Notes and feedback
+
+- The protected `data/` folder and frontend were untouched.
+- The fixture proves integration behavior only and cannot support accuracy claims.
+
+### Alerts
+
+- Never enable or copy the POC fixture into production.
+- Do not remove the quantitative-source blocker until a governed deterministic source exists.
+
+### Next
+
+- Owner review of Step 27, then add a deterministic simulated platform-forecast adapter so the
+  local POC can exercise completed forecast and XAI output without pretending BI exists.
+

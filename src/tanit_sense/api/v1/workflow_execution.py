@@ -18,6 +18,7 @@ from tanit_sense.application.workflow_execution import (
     WorkflowInputProvider,
     WorkflowResultRepositoryPort,
 )
+from tanit_sense.core.config import settings
 from tanit_sense.domain.forecast_execution import DeterministicForecastXAIResult
 from tanit_sense.domain.orchestration_entry import StoreWorkflowScope
 from tanit_sense.domain.store_agent import StoreAgentContext
@@ -26,6 +27,7 @@ from tanit_sense.infrastructure.db.workflow_result_repository import (
     PostgresWorkflowResultRepository,
 )
 from tanit_sense.infrastructure.rate_limit import WorkflowRateLimiter
+from tanit_sense.simulation.poc_workflow_inputs import LocalPOCWorkflowInputProvider
 
 router = APIRouter(prefix="/workflow-executions", tags=["Workflow Execution"])
 
@@ -37,7 +39,12 @@ def get_workflow_execution_coordinator() -> WorkflowExecutionCoordinator:
 
 @lru_cache(maxsize=1)
 def get_workflow_input_provider() -> WorkflowInputProvider:
-    """Stay unavailable until trusted server-side adapters are configured."""
+    """Use explicit local fixtures only in development; deployed environments stay closed."""
+    if settings.ENVIRONMENT.strip().lower() == "development":
+        return LocalPOCWorkflowInputProvider(
+            environment=settings.ENVIRONMENT,
+            enabled=settings.ENABLE_POC_WORKFLOW_INPUTS,
+        )
     return UnavailableWorkflowInputProvider()
 
 

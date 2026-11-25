@@ -1,0 +1,139 @@
+"""Development-only read adapter for packaged synthetic workflow inputs."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from functools import lru_cache
+from importlib.resources import files
+from typing import Literal
+from uuid import UUID
+
+from pydantic import Field, model_validator
+
+from tanit_sense.application.workflow_execution import (
+    WorkflowExecutionUnavailable,
+    WorkflowNumericalInputs,
+)
+from tanit_sense.domain.candidate_readiness import OperationalSnapshot
+from tanit_sense.domain.contracts import VersionedContract
+from tanit_sense.domain.evidence_assembly import StoreEvidenceInputs
+from tanit_sense.domain.orchestration_entry import (
+    StoreWorkflowScope,
+    StoreWorkflowTargetType,
+)
+from tanit_sense.domain.store_agent import StoreAgentContext
+from tanit_sense.ingestion.contracts import SupplierCatalogRecord
+
+
+class POCWorkflowItem(VersionedContract):
+    sku_bcu: str = Field(min_length=1, max_length=64)
+    product_title: str = Field(min_length=1, max_length=200)
+    current_on_hand: int = Field(ge=0)
+    in_transit_units: int = Field(ge=0)
+    committed_units: int = Field(ge=0)
+    unit_retail_price_tnd: float = Field(gt=0.0)
+    std_lead_time_days: float = Field(ge=0.0)
+    supplier_id: UUID
+    carton_pack_qty: int = Field(ge=1)
+    min_order_qty: int = Field(ge=1)
+    base_wholesale_price_tnd: float = Field(gt=0.0)
+    available_stock: int = Field(ge=0)
+    delivery_lead_days: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def validate_pack_and_moq(self) -> POCWorkflowItem:
+        if self.min_order_qty % self.carton_pack_qty != 0:
+            raise ValueError("POC MOQ must be a carton-pack multiple")
+        return self
+
+
+class POCWorkflowInputFixture(VersionedContract):
+    fixture_id: str = Field(min_length=1, max_length=120)
+    fixture_version: str = Field(min_length=1, max_length=120)
+    synthetic_only: Literal[True]
+    accuracy_claims_permitted: Literal[False]
+    purpose: str = Field(min_length=1, max_length=500)
+    items: list[POCWorkflowItem] = Field(min_length=1, max_length=20)
+
+    @model_validator(mode="after")
+    def validate_unique_skus(self) -> POCWorkflowInputFixture:
+        skus = [item.sku_bcu for item in self.items]
+        if len(skus) != len(set(skus)):
+            raise ValueError("POC workflow fixture SKUs must be unique")
+        return self
+
+
+@lru_cache(maxsize=1)
+def load_poc_workflow_input_fixture() -> POCWorkflowInputFixture:
+    path = files("tanit_sense.simulation").joinpath("fixtures", "v1", "workflow_inputs.json")
+    return POCWorkflowInputFixture.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+class LocalPOCWorkflowInputProvider:
+    """Scope a packaged synthetic template to one authenticated local-development store."""
+
+    def __init__(self, *, environment: str, enabled: bool) -> None:
+        self._environment = environment.strip().lower()
+        self._enabled = enabled
+
+    async def collect(
+        self,
+        *,
+        context: StoreAgentContext,
+        scope: StoreWorkflowScope,
+    ) -> WorkflowNumericalInputs:
+        if not self._enabled or self._environment != "development":
+            raise WorkflowExecutionUnavailable("Local POC workflow inputs are disabled")
+        if scope.target_type != StoreWorkflowTargetType.SKU or scope.target_id is None:
+            raise WorkflowExecutionUnavailable(
+                "Local POC workflow inputs require an explicit SKU target"
+            )
+
+        fixture = load_poc_workflow_input_fixture()
+        item = next((row for row in fixture.items if row.sku_bcu == scope.target_id), None)
+        if item is None:
+            raise WorkflowExecutionUnavailable(
+                f"No packaged POC input exists for SKU {scope.target_id}"
+            )
+
+        now = datetime.now(UTC)
+        provenance = f"poc-fixture:{fixture.fixture_id}:{fixture.fixture_version}:{item.sku_bcu}"
+        operational = OperationalSnapshot(
+            tenant_id=context.tenant_id,
+            store_id=context.store_id,
+            sku_bcu=item.sku_bcu,
+            product_title=item.product_title,
+            current_on_hand=item.current_on_hand,
+            in_transit_units=item.in_transit_units,
+            committed_units=item.committed_units,
+            unit_retail_price_tnd=item.unit_retail_price_tnd,
+            std_lead_time_days=item.std_lead_time_days,
+            captured_at=now,
+            source_system="TANIT_SENSE_POC_FIXTURE",
+            source_version=fixture.fixture_version,
+            provenance_ref=provenance,
+        )
+        supplier = SupplierCatalogRecord(
+            tenant_id=context.tenant_id,
+            supplier_id=item.supplier_id,
+            sku_bcu=item.sku_bcu,
+            carton_pack_qty=item.carton_pack_qty,
+            min_order_qty=item.min_order_qty,
+            base_wholesale_price_tnd=item.base_wholesale_price_tnd,
+            available_stock=item.available_stock,
+            delivery_lead_days=item.delivery_lead_days,
+            valid_on=now.date(),
+        )
+        return WorkflowNumericalInputs(
+            evidence=StoreEvidenceInputs(supplier_constraints=[supplier]),
+            operational=operational,
+            platform_output=None,
+        )
+
+
+__all__ = [
+    "LocalPOCWorkflowInputProvider",
+    "POCWorkflowInputFixture",
+    "POCWorkflowItem",
+    "load_poc_workflow_input_fixture",
+]

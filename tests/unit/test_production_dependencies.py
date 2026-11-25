@@ -12,6 +12,8 @@ from tanit_sense.api.dependencies import (
     get_workflow_rate_limiter,
 )
 from tanit_sense.api.v1.approval import get_decision_principal
+from tanit_sense.api.v1.workflow_execution import get_workflow_input_provider
+from tanit_sense.application.workflow_execution import UnavailableWorkflowInputProvider
 from tanit_sense.core.config import settings
 from tanit_sense.core.security import PlatformRole, create_access_token
 from tanit_sense.domain.actors import SubscriptionTier
@@ -20,6 +22,7 @@ from tanit_sense.infrastructure.rate_limit import (
     InMemoryWorkflowRateLimiter,
     RedisWorkflowRateLimiter,
 )
+from tanit_sense.simulation.poc_workflow_inputs import LocalPOCWorkflowInputProvider
 
 
 def test_production_idempotency_never_uses_memory_fallback(monkeypatch) -> None:
@@ -56,6 +59,22 @@ def test_workflow_rate_limit_uses_memory_only_in_local_development(monkeypatch) 
         assert isinstance(get_workflow_rate_limiter(), InMemoryWorkflowRateLimiter)
     finally:
         get_workflow_rate_limiter.cache_clear()
+
+
+def test_poc_workflow_inputs_are_selected_only_for_development(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    get_workflow_input_provider.cache_clear()
+    try:
+        assert isinstance(get_workflow_input_provider(), UnavailableWorkflowInputProvider)
+    finally:
+        get_workflow_input_provider.cache_clear()
+
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+    get_workflow_input_provider.cache_clear()
+    try:
+        assert isinstance(get_workflow_input_provider(), LocalPOCWorkflowInputProvider)
+    finally:
+        get_workflow_input_provider.cache_clear()
 
 
 @pytest.mark.asyncio

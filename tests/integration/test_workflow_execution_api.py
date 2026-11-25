@@ -177,6 +177,9 @@ async def test_unconfigured_server_side_adapters_fail_closed(async_client: Async
     context, token = _identity()
     app.dependency_overrides[get_store_agent_context] = lambda: context
     app.dependency_overrides[get_workflow_rate_limiter] = lambda: _AllowLimiter()
+    app.dependency_overrides[get_workflow_input_provider] = lambda: (
+        UnavailableWorkflowInputProvider()
+    )
     app.dependency_overrides[get_workflow_result_writer] = lambda: _Repository()
     try:
         response = await async_client.post(
@@ -197,3 +200,37 @@ async def test_execution_endpoint_requires_authentication(async_client: AsyncCli
         json={"request_type": "DASHBOARD"},
     )
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_local_poc_adapter_executes_and_honestly_blocks_without_forecast(
+    async_client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    context, token = _identity()
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+    monkeypatch.setattr(settings, "ENABLE_POC_WORKFLOW_INPUTS", True)
+    get_workflow_input_provider.cache_clear()
+    app.dependency_overrides[get_store_agent_context] = lambda: context
+    app.dependency_overrides[get_workflow_rate_limiter] = lambda: _AllowLimiter()
+    app.dependency_overrides[get_workflow_result_writer] = lambda: _Repository()
+    try:
+        response = await async_client.post(
+            "/api/v1/workflow-executions",
+            headers={"Authorization": f"Bearer {token}"},
+            json={
+                "request_type": "FORECAST",
+                "target_type": "SKU",
+                "target_id": "POC-SKU-001",
+                "horizon_days": 14,
+            },
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert body["state"] == "BLOCKED"
+        assert "NO_QUANTITATIVE_SOURCE" in body["blockers"]
+        assert body["quantitative_output_produced"] is False
+        assert response.headers["x-workflow-result-created"] == "true"
+    finally:
+        get_workflow_input_provider.cache_clear()
+        app.dependency_overrides.clear()

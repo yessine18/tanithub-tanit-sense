@@ -1,0 +1,24 @@
+{
+  "fixture_id": "tanit-sense-local-workflow-inputs",
+  "fixture_version": "poc-operational-supplier-v1",
+  "synthetic_only": true,
+  "accuracy_claims_permitted": false,
+  "purpose": "Exercise tenant-scoped operational and supplier workflow boundaries without ERP, BI, or live supplier integration.",
+  "items": [
+    {
+      "sku_bcu": "POC-SKU-001",
+      "product_title": "Synthetic POC replenishment item",
+      "current_on_hand": 18,
+      "in_transit_units": 6,
+      "committed_units": 4,
+      "unit_retail_price_tnd": 49.9,
+      "std_lead_time_days": 0.75,
+      "supplier_id": "00000000-0000-4000-8000-000000000901",
+      "carton_pack_qty": 6,
+      "min_order_qty": 12,
+      "base_wholesale_price_tnd": 24.5,
+      "available_stock": 240,
+      "delivery_lead_days": 3
+    }
+  ]
+}
