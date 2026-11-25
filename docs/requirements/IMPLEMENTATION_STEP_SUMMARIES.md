@@ -667,3 +667,40 @@ Each summary records:
 - Owner review of Step 18 and proposed ADR-0011, then select a simulated authentication adapter for
   the POC or evaluate a real identity provider separately.
 
+## Step 19 - Simulated authenticated POC profile connection
+
+**Status:** Completed and accepted on 2026-11-25
+
+### What was done
+
+- Added a development-only simulated session endpoint with server-owned tenant, user, role, and tier.
+- Connected POC login and signup to the authenticated store-profile API with in-memory persistence.
+- Added visible standalone browser-only fallback and page-memory-only demo tokens.
+
+### What went well
+
+- The real Step 17 profile contract is exercised without a real identity provider or database.
+- Production rejects the demo endpoint, and browser input cannot self-assign privileges.
+- The AI, forecast, cart, and purchasing flows remain simulations.
+
+### What went wrong or remains missing
+
+- Profiles reset when the API process restarts.
+- Real authentication, tenant provisioning, multi-store membership, and production persistence are
+  still missing.
+
+### Notes and feedback
+
+- FastAPI local mode demonstrates the connected journey; standalone Node.js remains browser-only.
+- The simulated token proves only the POC interaction, not a real user's identity.
+
+### Alerts
+
+- Never enable demo authentication in staging or production.
+- Never use demo sessions to authorize purchasing or production access.
+
+### Next
+
+- Owner review of Step 19, then choose between real identity-provider evaluation and the next
+  backend contract slice.
+

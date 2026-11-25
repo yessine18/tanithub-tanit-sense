@@ -48,10 +48,13 @@
           </div>
         </div>
 
-        <p class="story-foot">POC only. No authentication, live AI, database, or purchasing integration.</p>
+        <p class="story-foot">POC only. Authentication and profile persistence are simulated locally; no live identity provider, AI, or purchasing integration.</p>
       </div>
 
       <div class="login-panel-wrap">
+        <p class="demo-auth-status" id="demoAuthStatus" role="status" aria-live="polite">
+          Browser-only simulation. The local authenticated adapter will be attempted when you continue.
+        </p>
         <form class="login-panel" id="loginForm">
           <div class="simulation-pill"><span></span> TanitHub Simulation</div>
           <h2>Open store workspace</h2>
@@ -91,7 +94,7 @@
           <button class="secondary-button full" id="startOnboarding" type="button">
             Register a new store
           </button>
-          <p class="form-note">Seven eligible retail stores were found in workbook Book1.xlsx.</p>
+          <p class="form-note">Seven eligible retail stores were found in workbook Book1.xlsx. Demo tokens stay in page memory only.</p>
         </form>
 
         <form class="login-panel onboarding-panel" id="onboardingForm" hidden>
@@ -239,7 +242,7 @@
             <button class="primary-button" id="onboardingNext" type="button">Continue</button>
             <button class="primary-button" id="completeOnboarding" type="submit" hidden>Create simulated store agent</button>
           </div>
-          <p class="form-note">Browser-session simulation only. No account, database record, or external integration is created.</p>
+          <p class="form-note">Local FastAPI mode attempts a simulated authenticated profile save. Standalone mode remains browser-only. No real account or identity-provider record is created.</p>
         </form>
       </div>
     </section>

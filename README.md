@@ -71,11 +71,11 @@ Copy `.env.example` to `.env` for local development. Never commit real credentia
 
 ## Store-manager UX proof of concept
 
-The `/dashboard` route now exposes a browser-only UX prototype for stakeholder testing. It
+The `/dashboard` route exposes a UX prototype for stakeholder testing. It
 uses a read-only snapshot derived from `data/Book1.xlsx` for the seven rows classified as
 `RETAIL_STORE`. Forecasts, market signals, explanations, confidence, alerts, inventory, MOQ
-assumptions, and cart actions are deterministic simulations. The POC does not call a database,
-an AI service, a supplier service, or a purchasing integration.
+assumptions, and cart actions are deterministic simulations. The POC does not call an AI service,
+a supplier service, or a purchasing integration.
 
 The standalone POC needs only Node.js and has no package dependencies:
 
@@ -92,7 +92,10 @@ python -m uvicorn tanit_sense.api.main:app --reload
 
 Open `http://127.0.0.1:8000/dashboard`, enter any manager name, and select a store. COSMOS and
 FENEC demonstrate the cold-start experience; the five Barsha stores demonstrate workbook-backed
-platform activity. Simulated final approval never creates an order.
+platform activity. In local FastAPI development, a short-lived simulated session connects the POC
+to the authenticated store-profile API using process-memory persistence. The token remains only in
+page memory, and the adapter is unavailable outside development. The standalone Node.js server
+visibly falls back to browser-only state. Simulated final approval never creates an order.
 
 ## Architecture decisions
 

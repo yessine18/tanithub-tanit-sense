@@ -2,23 +2,33 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from tanit_sense.api.auth import AuthenticatedPrincipal, require_tanit_sense_subscription
-from tanit_sense.api.dependencies import get_tenant_db_session
+from tanit_sense.api.auth import (
+    AuthenticatedPrincipal,
+    get_current_principal,
+    require_tanit_sense_subscription,
+)
+from tanit_sense.api.dependencies import get_session_factory
+from tanit_sense.core.config import settings
 from tanit_sense.core.security import PlatformRole
 from tanit_sense.infrastructure.db import PostgresStoreProfileRepository
+from tanit_sense.infrastructure.db.session import get_tenant_session
 from tanit_sense.ingestion.contracts import (
     ManagerPreferences,
     OperationalConstraints,
     StoreLifecycleState,
     StoreProfileRecord,
+)
+from tanit_sense.simulation.demo_auth import (
+    demo_auth_enabled,
+    demo_store_profile_repository,
 )
 
 router = APIRouter(prefix="/store/profile", tags=["Store Profile"])
@@ -63,10 +73,19 @@ class StoreProfileRepositoryPort(Protocol):
     ) -> tuple[StoreProfileRecord, bool]: ...
 
 
-def get_store_profile_repository(
-    session: AsyncSession = Depends(get_tenant_db_session),
-) -> StoreProfileRepositoryPort:
-    return PostgresStoreProfileRepository(session)
+async def get_store_profile_repository(
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> AsyncIterator[StoreProfileRepositoryPort]:
+    """Use the explicit local demo adapter or an RLS-scoped production transaction."""
+    if demo_auth_enabled(
+        environment=settings.ENVIRONMENT,
+        enabled=settings.ENABLE_DEMO_AUTH,
+    ):
+        yield demo_store_profile_repository
+        return
+    session_factory = get_session_factory()
+    async with get_tenant_session(session_factory, principal.tenant_id) as session:
+        yield PostgresStoreProfileRepository(session)
 
 
 async def get_profile_reader(

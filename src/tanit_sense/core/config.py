@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     CORS_ALLOWED_ORIGINS: list[str] = Field(
         default_factory=lambda: ["http://localhost:8000", "http://127.0.0.1:8000"]
     )
+    ENABLE_DEMO_AUTH: bool = True
+    DEMO_TOKEN_TTL_SECONDS: int = Field(default=1800, ge=300, le=3600)
 
     # Multi-Tenant Database
     DATABASE_URL: str = Field(

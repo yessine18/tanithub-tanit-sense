@@ -22,6 +22,8 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     storePreferences: {},
     feedbackRecords: [],
     onboardingStep: 1,
+    demoSession: null,
+    authMode: "browser-only",
     scenarioId: "normal-hybrid-ready",
     model: null,
   };
@@ -112,6 +114,105 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
 
   function safeName(value) {
     return String(value || "Store manager").trim().slice(0, 50) || "Store manager";
+  }
+
+  function setDemoAuthStatus(message, stateName = "fallback") {
+    const status = $("#demoAuthStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = stateName;
+  }
+
+  async function requestDemoSession(manager, store) {
+    try {
+      const response = await fetch("/api/v1/demo/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          manager_name: safeName(manager),
+          store_reference: `poc-store:${store.id}:${store.name}`,
+        }),
+      });
+      if (!response.ok) throw new Error(`Demo session unavailable (${response.status})`);
+      const session = await response.json();
+      if (!session.simulated_only || !session.access_token) {
+        throw new Error("Invalid demo session response");
+      }
+      state.demoSession = session;
+      state.authMode = "simulated-api";
+      setDemoAuthStatus(
+        "Simulated authenticated session active. The token is short-lived and kept only in page memory.",
+        "active",
+      );
+      return session;
+    } catch (_error) {
+      state.demoSession = null;
+      state.authMode = "browser-only";
+      setDemoAuthStatus(
+        "Browser-only fallback active. No profile was sent to a backend or identity provider.",
+        "fallback",
+      );
+      return null;
+    }
+  }
+
+  function profilePayloadForStore(store) {
+    const preference = state.storePreferences[store.id] || defaultPreferenceForStore(store);
+    const countryCode = store.country === "Algeria" ? "DZ" : "TN";
+    return {
+      name: store.name,
+      country_code: countryCode,
+      region: store.region,
+      catchment_area: safeProfileText(
+        store.profile?.catchmentNote,
+        "Local area context not provided",
+        200,
+      ),
+      store_format: store.profile?.format || "not-confirmed",
+      primary_category: store.profile?.primaryCategory || null,
+      manager_preferences: {
+        risk_posture: preference.risk,
+        primary_objective: preference.objective,
+        delivery_cadence: preference.delivery,
+        alert_preference: preference.alerts,
+        local_context: preference.localNote,
+      },
+      operational_constraints: {
+        monthly_budget_cap_tnd: null,
+        storage_capacity_units: null,
+        accepted_delivery_days: [],
+        logistics_mode: store.profile?.fulfillment || "not-confirmed",
+      },
+    };
+  }
+
+  async function persistDemoProfile(store) {
+    if (!state.demoSession?.access_token) return false;
+    try {
+      const response = await fetch("/api/v1/store/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${state.demoSession.access_token}`,
+        },
+        body: JSON.stringify(profilePayloadForStore(store)),
+      });
+      if (!response.ok) throw new Error(`Profile simulation failed (${response.status})`);
+      const result = await response.json();
+      store.profilePersistence = "simulated-api";
+      setDemoAuthStatus(
+        `${store.name} profile saved through the simulated authenticated API (${result.created ? "created" : "updated"}).`,
+        "active",
+      );
+      return true;
+    } catch (_error) {
+      store.profilePersistence = "browser-only";
+      setDemoAuthStatus(
+        "The simulated API profile save was unavailable. The store remains browser-only.",
+        "fallback",
+      );
+      return false;
+    }
   }
 
   function safeProfileText(value, fallback, maximumLength = 60) {
@@ -678,7 +779,7 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     return fields.every((field) => field.reportValidity());
   }
 
-  function createOnboardedStore() {
+  async function createOnboardedStore() {
     const newId = Math.max(...stores.map((store) => Number(store.id) || 0), 0) + 1;
     const manager = safeName($("#newManagerName").value);
     const store = {
@@ -715,6 +816,8 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     $("#storeSelect").value = String(newId);
     $("#managerName").value = manager;
     customDropdownInstances.get("storeSelect")?.update();
+    await requestDemoSession(manager, store);
+    await persistDemoProfile(store);
     $("#onboardingForm").reset();
     showExistingStoreLogin();
     openDashboard(manager, newId);
@@ -1671,8 +1774,10 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
       if (instance) instance.update();
     });
 
-    $("#loginForm").addEventListener("submit", (event) => {
+    $("#loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
+      const store = stores.find((item) => item.id === Number($("#storeSelect").value)) || stores[0];
+      await requestDemoSession($("#managerName").value, store);
       openDashboard($("#managerName").value, $("#storeSelect").value);
     });
 
@@ -1682,14 +1787,20 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
       if (currentOnboardingStepIsValid()) setOnboardingStep(state.onboardingStep + 1);
     });
     $("#onboardingBack").addEventListener("click", () => setOnboardingStep(state.onboardingStep - 1));
-    $("#onboardingForm").addEventListener("submit", (event) => {
+    $("#onboardingForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!currentOnboardingStepIsValid()) return;
       if (state.onboardingStep < 3) {
         setOnboardingStep(state.onboardingStep + 1);
         return;
       }
-      createOnboardedStore();
+      const completeButton = $("#completeOnboarding");
+      completeButton.disabled = true;
+      try {
+        await createOnboardedStore();
+      } finally {
+        completeButton.disabled = false;
+      }
     });
 
     $("#activeStoreSelect").addEventListener("change", (event) => {
@@ -1701,6 +1812,11 @@ if (window.__TANIT_SENSE_APP_INITIALIZED__) {
     });
 
     $("#signOutButton").addEventListener("click", () => {
+      state.demoSession = null;
+      state.authMode = "browser-only";
+      setDemoAuthStatus(
+        "Browser-only simulation. The local authenticated adapter will be attempted when you continue.",
+      );
       setSidebarOpen(false);
       $("#appView").hidden = true;
       $("#loginView").hidden = false;

@@ -18,7 +18,9 @@ async def test_dashboard_exposes_phase_one_simulation_experience(
     assert "No direct ERP database coupling" in response.text
     assert "Register a new store" in response.text
     assert "Create simulated store agent" in response.text
-    assert "Browser-session simulation only" in response.text
+    assert "simulated authenticated profile save" in response.text
+    assert 'id="demoAuthStatus"' in response.text
+    assert "Standalone mode remains browser-only" in response.text
     assert "UX scenario" in response.text
     assert "scenarioCartPolicy" in response.text
     assert "cartPolicyNotice" in response.text
@@ -84,6 +86,10 @@ async def test_dashboard_javascript_keeps_ai_and_purchasing_simulated(
     assert '["Uncertainty interval"' in response.text
     assert "function setSidebarOpen(open)" in response.text
     assert 'event.key === "Tab"' in response.text
+    assert 'fetch("/api/v1/demo/session"' in response.text
+    assert 'fetch("/api/v1/store/profile"' in response.text
+    assert "Browser-only fallback active" in response.text
+    assert "state.demoSession.access_token" in response.text
 
 
 @pytest.mark.asyncio
