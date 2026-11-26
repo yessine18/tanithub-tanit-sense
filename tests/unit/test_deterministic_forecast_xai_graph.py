@@ -51,6 +51,7 @@ def _ready() -> CandidateReadinessResult:
         min_order_qty=12,
         unit_retail_price_tnd=40,
         wholesale_price_tnd=20,
+        supplier_available_stock=100,
     )
     return CandidateReadinessResult(
         tenant_id=tenant_id,
@@ -94,7 +95,11 @@ async def test_ready_candidate_runs_forecast_then_consistent_xai() -> None:
     assert result.quantitative_output_produced is True
     assert result.llm_used is False
     assert result.alert_emitted is False
-    assert result.cart_prepared is False
+    assert result.cart_prepared is True
+    assert result.cart_preparation is not None
+    assert result.cart_preparation.proposal is not None
+    assert result.cart_preparation.proposal.state.value == "DRAFT"
+    assert result.cart_preparation.proposal.lines[0].decision.value == "PENDING"
     assert result.purchasing_authorized is False
 
 
@@ -109,6 +114,8 @@ async def test_blocked_candidate_stops_before_forecast_and_xai() -> None:
     assert result.xai is None
     assert result.quantitative_output_produced is False
     assert result.llm_used is False
+    assert result.cart_preparation is None
+    assert result.cart_prepared is False
 
 
 @pytest.mark.asyncio

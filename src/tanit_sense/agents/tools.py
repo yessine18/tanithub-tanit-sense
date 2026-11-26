@@ -147,9 +147,17 @@ class StoreCandidateContext(BaseModel):
     wholesale_price_tnd: float = Field(gt=0.0)
     tiered_prices: dict[int, float] | None = None
     monthly_budget_remaining_tnd: float | None = Field(default=None, ge=0.0)
+    supplier_available_stock: int = Field(default=0, ge=0)
+    supplier_valid_on: date | None = None
+    storage_capacity_units: int | None = Field(default=None, ge=0)
+    accepted_delivery_days: list[int] = Field(default_factory=list, max_length=7)
 
     @model_validator(mode="after")
     def validate_scope_and_platform_quantiles(self) -> StoreCandidateContext:
+        if any(day < 1 or day > 7 for day in self.accepted_delivery_days):
+            raise ValueError("accepted_delivery_days must use ISO weekday values from 1 to 7")
+        if len(set(self.accepted_delivery_days)) != len(self.accepted_delivery_days):
+            raise ValueError("accepted_delivery_days cannot contain duplicates")
         if self.bi_forecast is not None:
             bi = self.bi_forecast
             if bi.grain != ForecastGrain.STORE_SKU:

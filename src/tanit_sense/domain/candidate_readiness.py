@@ -18,6 +18,7 @@ from tanit_sense.agents.tools import (
 from tanit_sense.domain.contracts import AwareDateTime, VersionedContract
 from tanit_sense.domain.evidence_assembly import EvidenceAssemblyState, StoreEvidenceBundle
 from tanit_sense.domain.orchestration_entry import StoreWorkflowTargetType
+from tanit_sense.ingestion.contracts import OperationalConstraints
 
 
 class PlatformQuantitativeMode(StrEnum):
@@ -174,6 +175,7 @@ def build_candidate_readiness(
     operational: OperationalSnapshot | None,
     platform_output: PlatformQuantitativeOutput | None,
     evaluated_at: datetime,
+    operational_constraints: OperationalConstraints | None = None,
 ) -> CandidateReadinessResult:
     """Build one safe candidate or return exact blockers without numerical invention."""
     blockers: list[CandidateBlocker] = []
@@ -300,6 +302,18 @@ def build_candidate_readiness(
         unit_retail_price_tnd=operational.unit_retail_price_tnd,
         wholesale_price_tnd=supplier.base_wholesale_price_tnd,
         monthly_budget_remaining_tnd=operational.monthly_budget_remaining_tnd,
+        supplier_available_stock=supplier.available_stock,
+        supplier_valid_on=supplier.valid_on,
+        storage_capacity_units=(
+            operational_constraints.storage_capacity_units
+            if operational_constraints is not None
+            else None
+        ),
+        accepted_delivery_days=(
+            operational_constraints.accepted_delivery_days
+            if operational_constraints is not None
+            else []
+        ),
     )
     source_references = {
         "operational": operational.provenance_ref,

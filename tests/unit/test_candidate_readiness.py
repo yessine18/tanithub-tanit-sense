@@ -27,6 +27,7 @@ from tanit_sense.domain.orchestration_entry import (
 from tanit_sense.domain.store_agent import build_store_agent_context
 from tanit_sense.forecasting.hybrid import build_hybrid_forecast
 from tanit_sense.ingestion.contracts import (
+    OperationalConstraints,
     StoreLifecycleState,
     StoreProfileRecord,
     SupplierCatalogRecord,
@@ -130,12 +131,20 @@ def test_bi_evidence_maps_to_candidate_without_preferences_as_demand() -> None:
         operational=operational,
         platform_output=None,
         evaluated_at=now,
+        operational_constraints=OperationalConstraints(
+            storage_capacity_units=100,
+            accepted_delivery_days=[7],
+        ),
     )
     assert result.state == CandidateReadinessState.READY
     assert result.candidate is not None
     assert result.candidate.bi_forecast is not None
     assert result.candidate.current_on_hand == 5
     assert result.candidate.min_order_qty == 12
+    assert result.candidate.supplier_available_stock == 200
+    assert result.candidate.supplier_valid_on == now.date()
+    assert result.candidate.storage_capacity_units == 100
+    assert result.candidate.accepted_delivery_days == [7]
     assert "manager_preferences" not in type(result.candidate).model_fields
 
 

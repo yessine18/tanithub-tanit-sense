@@ -8,7 +8,7 @@
     {
       "sku_bcu": "POC-SKU-001",
       "product_title": "Synthetic POC replenishment item",
-      "current_on_hand": 18,
+      "current_on_hand": 12,
       "in_transit_units": 6,
       "committed_units": 4,
       "unit_retail_price_tnd": 49.9,

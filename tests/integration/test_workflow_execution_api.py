@@ -249,6 +249,13 @@ async def test_local_poc_adapter_completes_cold_start_forecast_and_xai(
         assert body["forecast"]["market_evidence"] == market
         assert body["quantitative_output_produced"] is True
         assert body["llm_used"] is False
+        assert body["cart_prepared"] is True
+        cart = body["cart_preparation"]
+        assert cart["proposal"]["state"] == "DRAFT"
+        assert cart["proposal"]["lines"][0]["proposed_quantity"] == 12
+        assert cart["replenishment"]["total_landed_procurement_cost"] == 302.82
+        assert cart["purchasing_authorized"] is False
+        assert body["purchasing_authorized"] is False
         assert response.headers["x-workflow-result-created"] == "true"
     finally:
         get_workflow_input_provider.cache_clear()

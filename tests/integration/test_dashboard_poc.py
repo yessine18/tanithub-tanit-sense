@@ -53,6 +53,7 @@ async def test_dashboard_exposes_phase_one_simulation_experience(
     assert 'id="runBackendWorkflow"' in response.text
     assert "Uncertainty upper bound (P90)" in response.text
     assert "External market evidence" in response.text
+    assert "A draft cart may be prepared" in response.text
 
 
 @pytest.mark.asyncio

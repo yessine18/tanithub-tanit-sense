@@ -152,6 +152,10 @@ async def test_local_demo_runs_and_reads_tenant_scoped_immutable_workflow(
         assert result["forecast"]["final_p50_units"] == 36
         assert result["forecast"]["final_p90_units"] == 54
         assert len(result["xai"]["market_evidence"]) == 2
+        assert result["cart_prepared"] is True
+        assert result["cart_preparation"]["proposal"]["state"] == "DRAFT"
+        assert result["cart_preparation"]["proposal"]["lines"][0]["proposed_quantity"] == 12
+        assert result["purchasing_authorized"] is False
 
         saved = await async_client.get(
             f"/api/v1/workflow-results/{result['workflow_run_id']}", headers=headers

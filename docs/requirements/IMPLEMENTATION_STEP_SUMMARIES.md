@@ -1060,7 +1060,7 @@ Each summary records:
 
 ## Step 30 - POC frontend-to-backend workflow
 
-**Status:** Completed, pending owner acceptance on 2026-11-25
+**Status:** Completed and accepted on 2026-11-26
 
 ### What was done
 
@@ -1094,4 +1094,41 @@ Each summary records:
 ### Next
 
 - Owner review of Step 30 before selecting and defining Step 31.
+
+## Step 31 - Deterministic draft-cart slice
+
+**Status:** Completed, pending owner acceptance on 2026-11-26
+
+### What was done
+
+- Added deterministic replenishment math and constraint checks after forecast/XAI.
+- Added a tenant-scoped draft cart with MOQ, pack, availability, freshness, budget, storage, and
+  delivery checks.
+- Added exact blockers and visible warnings without any LLM calculation.
+
+### What went well
+
+- The synthetic POC now proposes 12 units at 302.82 TND landed cost.
+- Hard constraint failures stop the cart; missing optional settings remain visible warnings.
+- The immutable workflow result carries the same draft proposal and evidence references.
+
+### What went wrong or remains missing
+
+- The disposable frontend does not yet render this backend draft cart.
+- POC inventory, supplier, price, and forecast values remain synthetic.
+
+### Notes and feedback
+
+- Cart state is `DRAFT`; the line remains `PENDING` and has no approved quantity.
+- No LLM, alert, approval, idempotency key, B2B call, or PO submission was added.
+
+### Alerts
+
+- Prices, stock, budget, availability, and delivery must be revalidated before later approval.
+- Never connect a draft proposal directly to purchasing.
+
+### Next
+
+- Owner review of Step 31, then choose whether Step 32 renders the backend cart in the POC or adds
+  deterministic business-alert generation first.
 

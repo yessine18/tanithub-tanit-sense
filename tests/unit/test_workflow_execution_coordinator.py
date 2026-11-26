@@ -138,7 +138,11 @@ async def test_coordinator_uses_provider_inputs_and_persists_result() -> None:
     assert result.state == DeterministicForecastExecutionState.COMPLETED
     assert repository.saved == result
     assert result.llm_used is False
-    assert result.cart_prepared is False
+    assert result.cart_prepared is True
+    assert result.cart_preparation is not None
+    assert result.cart_preparation.proposal is not None
+    assert result.cart_preparation.proposal.lines[0].proposed_quantity > 0
+    assert result.purchasing_authorized is False
 
 
 @pytest.mark.asyncio

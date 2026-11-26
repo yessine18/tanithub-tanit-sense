@@ -88,6 +88,7 @@ class WorkflowExecutionCoordinator:
             operational=supplied.operational,
             platform_output=supplied.platform_output,
             evaluated_at=now,
+            operational_constraints=context.operational_constraints,
         )
         return await self._orchestrator.run_and_persist(
             readiness,

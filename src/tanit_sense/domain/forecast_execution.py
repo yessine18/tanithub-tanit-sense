@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 
 from tanit_sense.agents.tools import HybridForecastEvidence, XAIExplanationEvidence
 from tanit_sense.domain.candidate_readiness import CandidateBlocker
+from tanit_sense.domain.cart_preparation import CartPreparationOutcome
 from tanit_sense.domain.contracts import AwareDateTime, VersionedContract
 
 
@@ -33,7 +34,8 @@ class DeterministicForecastXAIResult(VersionedContract):
     quantitative_output_produced: bool
     llm_used: Literal[False] = False
     alert_emitted: Literal[False] = False
-    cart_prepared: Literal[False] = False
+    cart_preparation: CartPreparationOutcome | None = None
+    cart_prepared: bool = False
     purchasing_authorized: Literal[False] = False
 
     @model_validator(mode="after")
@@ -61,9 +63,22 @@ class DeterministicForecastXAIResult(VersionedContract):
                 raise ValueError("XAI artifact does not match deterministic forecast output")
             if self.forecast.market_evidence != self.xai.market_evidence:
                 raise ValueError("XAI market evidence does not match deterministic forecast output")
+            if self.cart_prepared != (
+                self.cart_preparation is not None and self.cart_preparation.cart_prepared
+            ):
+                raise ValueError("cart_prepared must match the deterministic cart outcome")
+            if self.cart_preparation is not None:
+                proposal = self.cart_preparation.proposal
+                if proposal is not None and (
+                    proposal.tenant_id,
+                    proposal.store_id,
+                ) != (self.tenant_id, self.store_id):
+                    raise ValueError("cart proposal does not match workflow tenant/store")
         elif (
             self.forecast is not None
             or self.xai is not None
+            or self.cart_preparation is not None
+            or self.cart_prepared
             or not self.blockers
             or self.quantitative_output_produced
         ):
